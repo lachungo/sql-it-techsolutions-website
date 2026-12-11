@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Command Center demo: indexes</title>
+<style>
+  tfoot.endrow td { text-align:center; color:#475569; font-weight:600; font-size:12px; padding:10px 8px; background:#f1f5f9; border-top:2px solid var(--line); letter-spacing:.02em; }
+  tfoot.endrow b { color:#334155; }
+  #dbs tr.came td { background:#ecfdf5; box-shadow:inset 0 0 0 9999px rgba(74,222,128,.10); }
+  #dbs tr.came td:first-child { border-left:4px solid #22c55e; font-weight:600; }
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --accent:#2563eb; --good:#047857; --flat:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI", Arial, sans-serif; }
+  header { background:var(--ink); color:#fff; padding:18px 24px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  header .brand { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#93c5fd; }
+  header h1 { margin:2px 0 0; font-size:20px; font-weight:600; }
+  header .right { margin-left:auto; display:flex; gap:10px; align-items:center; }
+  main { padding:16px 24px 40px; max-width:1400px; margin:0 auto; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:flex-end; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .bar label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:3px; }
+  input, select, button { font:inherit; }
+  input[type=number], input[type=text], select { border:1px solid #cbd5e1; border-radius:6px; padding:5px 8px; min-width:90px; background:#fff; }
+  button { border:1px solid #cbd5e1; background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  header select, header button { background:#1e293b; color:#fff; border-color:#334155; }
+  h2 { font-size:16px; margin:22px 0 6px; }
+  .muted { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:13px; }
+  th { text-align:left; background:#f1f5f9; color:#334155; font-weight:600; padding:7px 9px; border-bottom:1px solid var(--line); white-space:nowrap; cursor:pointer; user-select:none; }
+  td { padding:6px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  #ix th, #ix td { padding-left:7px; padding-right:7px; }
+  #ix td { white-space:nowrap; }
+  .sd { white-space:nowrap; }
+  .ixlegend { font-size:12px; margin:6px 0 0; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.queued td { color:var(--muted); }
+  .okdone { color:#6b21a8; font-weight:600; }
+  .recentbar { margin:4px 0 10px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:13px; }
+  .recentbar label { display:flex; gap:6px; align-items:center; cursor:pointer; }
+  tr.recent td { background:#f0fdf4; }
+  .upd { display:inline-block; margin-left:6px; padding:0 6px; border-radius:8px; font-size:11px; font-weight:600; background:#dcfce7; color:#166534; }
+  .upd.vmc { background:#f3e8ff; color:#6b21a8; }
+  tr:hover td { background:#f8fafc; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; background:#f1f5f9; color:#475569; }
+  .s-Queued { background:#e0f2fe; color:#075985; } .s-Planned { background:#ede9fe; color:#5b21b6; } .s-Running { background:#dbeafe; color:#1e40af; }
+  .s-Paused { background:#fef3c7; color:#92400e; } .s-Done { background:#dcfce7; color:#166534; } .s-Failed { background:#fee2e2; color:#991b1b; }
+  .s-Skipped, .s-Cancelled { background:#f1f5f9; color:#475569; }
+  .c-Update { background:#e0f2fe; color:#075985; } .c-Rebuild { background:#fee2e2; color:#991b1b; } .c-Reorganize { background:#fef3c7; color:#92400e; } .c-OK { background:#dcfce7; color:#166534; } .c-Done { background:#f3e8ff; color:#6b21a8; }
+  .activity-panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .ap-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:10px; flex-wrap:wrap; }
+  .ap-ticket { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:3px; min-width:240px; }
+  .activity { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
+  .act { text-align:left; border:1px solid #cbd5e1; border-top:5px solid #94a3b8; border-radius:10px; padding:12px 14px; background:#fff; cursor:pointer;
+         display:block; transition:box-shadow .15s, transform .15s; }
+  .act:hover { box-shadow:0 4px 14px rgba(15,23,42,.12); transform:translateY(-1px); }
+  .act.on { outline:3px solid var(--accent); background:#eff6ff; }
+  .act .t { font-size:15px; font-weight:700; display:flex; justify-content:space-between; align-items:center; }
+  .act .big { font-size:24px; font-weight:700; margin-top:4px; }
+  .act .l { font-size:12.5px; color:#334155; margin-top:3px; }
+  .act-Rebuild { border-top-color:#dc2626; } .act-Reorganize { border-top-color:#f59e0b; }
+  .act-Statistics { border-top-color:#0284c7; } .act-OK { border-top-color:#16a34a; }
+  .pick { margin:14px 0; padding:22px; border:2px dashed #cbd5e1; border-radius:12px; color:#475569; font-size:13.5px; background:#fff; }
+  .pickgrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; text-align:left; }
+  .pickgrid b { color:#0f172a; }
+  .pop { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; z-index:30; }
+  .popbox { background:#fff; border-radius:12px; padding:22px 24px; width:480px; max-width:92vw; box-shadow:0 20px 50px rgba(15,23,42,.3); font-size:14px; color:#334155; }
+  .popbox h3 { margin:0 0 10px; font-size:18px; color:#0f172a; }
+  #ix.okmode .c-est, #ix.okmode .c-prog, #ix.okmode thead th:first-child, #ix.okmode tbody td:first-child { display:none; }
+  #ix.actmode .c-need, #ix.actmode .c-prog, #st.actmode .c-need, #st.actmode .c-prog { display:none; }
+  .prog { min-width:150px; } .prog .pct { width:90px; }
+  .pickbar { display:flex; align-items:flex-end; gap:18px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:10px; }
+  .pickbar label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:3px; min-width:280px; }
+  .pickbar select { font-size:14px; padding:6px 8px; }
+  .addrow { display:flex; align-items:center; gap:14px; margin:12px 0 4px; }
+  .addrow button { padding:9px 20px; font-size:14px; }
+  #q.statmode .q-ix { display:none; }
+  .empty { margin:14px 0; padding:22px 24px; border-radius:12px; background:#fdf2f8; border:1px solid #f5d0fe; color:#86198f; font-size:14.5px; }
+  .empty b { color:#701a75; }
+  .stcrit { margin:6px 0 0; padding:9px 12px; border-radius:8px; background:#f0f9ff; border:1px solid #bae6fd; color:#075985; font-size:13px; font-weight:400; }
+  .act:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+  .nocap { margin-bottom:12px; padding:14px 16px; border-radius:10px; background:#fffbeb; border:1px solid #fde68a; color:#78350f; font-size:14px; }
+  .measure { margin:14px 0; padding:20px 22px; border-radius:12px; background:#fff; border:2px solid #f59e0b; font-size:14px; color:#78350f; }
+  .measure button { margin-top:10px; background:#f59e0b; color:#1f2937; border:none; font-weight:700; padding:8px 16px; }
+  .act .big.none { color:#94a3b8; }
+  .hot { color:var(--bad); font-weight:600; } .warm { color:var(--flat); font-weight:600; }
+  .msg { margin:10px 0 0; padding:8px 12px; border-radius:8px; display:none; white-space:pre-wrap; }
+  .msg.ok { display:block; background:#dcfce7; color:#14532d; } .msg.err { display:block; background:#fee2e2; color:#7f1d1d; }
+  .why { color:#334155; font-size:12px; max-width:520px; }
+  .pct { display:inline-block; width:70px; height:7px; background:#e2e8f0; border-radius:4px; vertical-align:middle; margin-right:6px; }
+  .pct span { display:block; height:7px; background:var(--accent); border-radius:4px; }
+  .env { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.04em; vertical-align:middle; margin-left:8px; }
+  .env-Prod { background:#dc2626; color:#fff; } .env-QA { background:#f59e0b; color:#1f2937; }
+  .env-Dev { background:#2563eb; color:#fff; } .env-Lab { background:#7c3aed; color:#fff; } .env-none { background:#475569; color:#fff; }
+  .prodbar { background:#dc2626; color:#fff; padding:8px 24px; font-weight:600; display:none; }
+  .nwbar { display:none; margin:24px auto; max-width:900px; background:#dc2626; color:#fff; padding:22px 26px; border-radius:12px; font-size:15px; }
+  .nwbar h2 { margin:0 0 8px; font-size:20px; color:#fff; }
+  .nwbar a button { margin-top:12px; background:#fff; color:#991b1b; border:none; font-weight:700; padding:8px 16px; }
+  .runinfo { margin:10px 0 0; padding:9px 12px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; font-size:13px; display:none; }
+  .runinfo.closed { background:#fffbeb; border-color:#fde68a; color:#78350f; }
+  .custrange { display:flex; gap:8px; align-items:flex-end; }
+  .live { margin-top:4px; font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .live .dot { width:7px; height:7px; border-radius:50%; background:#22c55e; }
+  .live.busy .dot { background:#f59e0b; animation:pulse 1s infinite; }
+  .live a { color:var(--accent); cursor:pointer; text-decoration:none; } .live a:hover { text-decoration:underline; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  .custrange input { min-width:190px; }
+  .tk { display:inline-block; margin-top:2px; padding:0 6px; border-radius:6px; font-size:11px; font-weight:600; background:#eef2ff; color:#3730a3; white-space:nowrap; }
+  .tk.none { background:#f1f5f9; color:#64748b; font-weight:400; }
+  /* Add to queue: ticket dialog */
+  .tkm { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; z-index:40; }
+  .tkm .box { background:#fff; border-radius:12px; padding:22px 24px; width:560px; max-width:94vw; box-shadow:0 20px 50px rgba(15,23,42,.3); }
+  .tkm h3 { margin:0 0 6px; font-size:18px; }
+  .tkm ul { margin:6px 0 10px; padding-left:18px; max-height:160px; overflow:auto; font-size:13px; }
+  .tkm label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:#334155; margin-top:8px; }
+  .tkm input { border:1px solid #cbd5e1; border-radius:6px; padding:7px 9px; font:inherit; }
+  .tkgroup { display:flex; align-items:stretch; }
+  .tkpre { display:flex; align-items:center; padding:0 10px; background:#eef2ff; color:#3730a3; font-weight:700; border:1px solid #cbd5e1;
+           border-right:none; border-radius:6px 0 0 6px; font-size:14px; }
+  .tkgroup input { flex:1; border-radius:0 6px 6px 0 !important; font-size:14px; }
+  .tkm .when { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; font-size:13px; }
+  .tkm .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  /* where you are: the database, in a soft luminous green (calm on the dark header) */
+  .here { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border:1px solid rgba(74,222,128,.55); border-radius:8px;
+          background:rgba(74,222,128,.07); color:#86efac; font-weight:500; font-size:14px;
+          text-shadow:0 0 6px rgba(74,222,128,.25); }
+  .here .lbl { color:#a7f3d0; opacity:.75; font-weight:400; }
+  .here .dot { width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 6px rgba(74,222,128,.7); }
+</style><style>
+.demobar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;
+  padding:7px 14px;background:linear-gradient(90deg,#0e7490,#1d4ed8);color:#fff;font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+.demobar a{color:#fff;text-decoration:underline;cursor:pointer;font-weight:600}
+.demobar span{font-weight:400;opacity:.92}
+</style>
+<script src="demo-api.js"></script>
+</head>
+<body>
+<div class="demobar">Demo<span>&middot; a replay of a lab recording (CHIEF_LUI\SQL01, 11 Dec 2026) &middot; nothing here connects to a server &middot; queued work is replayed faster than real time</span>
+<a href="../">Back to the product page</a> <a onclick="iccDemoReset()">Reset demo</a></div>
+<header>
+  <div><div class="brand">SQL-IT-Tech Solutions &middot; Index Maintenance Command Center</div><h1>Select indexes to maintain <span id="instname" style="font-weight:400;color:#93c5fd;font-size:15px"></span><span id="envBadge"></span></h1></div>
+  <div class="right">
+    <select id="db" title="Target database" style="display:none"></select>
+    <span class="here" id="dbHere" title="You are working on this database. To work on another one, use Back to databases list."><span class="dot"></span><span id="dbHereName"></span></span>
+    <a id="report" href="#" target="_blank"><button>Open report</button></a>
+    <button id="capture" title="Take a new capture (vmc.usp_Capture)">Refresh capture</button>
+    <a href="index.html" id="dbListLink"><button title="Back to this instance's databases list, where you opened this database">&#8617; Back to databases list</button></a>
+    <a href="index.html" id="homeLink"><button title="Home: the instances page">&#8962; Home</button></a>
+  </div>
+</header>
+<div class="prodbar" id="prodBar">&#9888; PRODUCTION Environment - Exercise caution, and get the necessary approvals (change ticket) before you queue any work.</div>
+<div class="nwbar" id="nwBar"></div>
+<main id="workArea">
+  <div class="activity-panel">
+    <div class="ap-head">
+      <div><b>Choose an activity</b> <span class="muted" id="capinfo2"></span>
+        <div class="live" id="live"><span class="dot"></span><span id="liveTxt">loading...</span> &middot; <a id="liveNow" title="Refresh the window, the lists and the queue now">&#10227; Refresh now</a></div></div>
+      <div style="display:flex;gap:12px">
+        <label class="ap-ticket" style="min-width:150px">Look back<select id="period">
+          <option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option>
+          <option value="60">60 days</option><option value="90">90 days</option><option value="custom">Custom range...</option></select></label>
+        <div class="custrange" id="custRange" style="display:none">
+          <label class="ap-ticket">From<input type="datetime-local" id="rFrom"></label>
+          <label class="ap-ticket">To<input type="datetime-local" id="rTo"></label>
+          <button id="rApply" title="Use this date and time range">Apply</button>
+        </div>
+      </div>
+    </div>
+    <div class="nocap" id="capNotice" style="display:none"></div>
+    <div class="activity" id="summary"></div>
+  </div>
+  <div class="runinfo" id="runInfo"></div>
+  <div class="msg" id="msg"></div>
+  <div class="measure" id="measureBox" style="display:none"></div>
+  <div class="pick" id="pickHint">
+    <div style="font-size:16px;font-weight:700;color:#0f172a;margin-bottom:10px">What would you like to do?</div>
+    <div class="pickgrid">
+      <div><b>Rebuild</b><br>Indexes whose fragmentation or page density calls for a full rebuild. VMC picks the method that fits the space and the log
+        (in place, move to a spare filegroup, or partition by partition), online and resumable where it can.</div>
+      <div><b>Reorganize</b><br>Indexes that are fragmented but still have dense pages. Compacts them in place, in small transactions, without a new copy.</div>
+      <div><b>Update statistics</b><br>Statistics with enough rows changed, too old, or never built, so the optimizer works from current numbers.</div>
+      <div><b>OK</b><br>Indexes below every threshold. Nothing needs doing: listed so you can see them and choose to leave them alone.</div>
+    </div>
+    <div style="margin-top:12px">Choosing an activity only lists the candidates. Nothing runs until you tick items and add them to the queue,
+      and then only inside the database's maintenance window.</div>
+  </div>
+
+  <div id="ixSection" style="display:none">
+  <div class="recentbar" id="iRecentBar" style="display:none"><label><input type="checkbox" id="iRecent"> also show indexes <b><span id="iRecentWhat">reorganized</span> <span id="iRecentDays">in the last 30 days</span></b>, to confirm the work</label>
+    <span class="muted">one row per index (its latest run), in green below the ones that need it now. You can tick one to run it again; Select all leaves them out.</span></div>
+  <div class="empty" id="ixEmpty" style="display:none"></div>
+  <div id="ixBody">
+  <div class="pickbar">
+    <label>Table<select id="tSel"><option value="">All tables</option></select></label>
+    <span class="muted">VMC has already measured page density, fragmentation, pages and partitions and decided which indexes need this work. Pick a table to narrow the list.</span>
+  </div>
+  <div class="bar" style="display:none">
+    <label>Table contains<input type="text" id="fTable" placeholder="e.g. OrderLine"></label>
+    <label>Min pages<input type="number" id="fPages" value="1000" min="0"></label>
+    <label>Min size (GB)<input type="number" id="fSize" value="0" min="0" step="0.1"></label>
+    <label>Min fragmentation %<input type="number" id="fFrag" value="0" min="0" max="100"></label>
+    <label>Max page density %<input type="number" id="fDens" value="100" min="0" max="100"></label>
+    <label>Partitioned<select id="fPart"><option value="all">all</option><option value="yes">yes</option><option value="no">no</option></select></label>
+    <label>Needs<select id="fCat"><option value="all">all</option><option>Rebuild</option><option>Reorganize</option><option>OK</option></select></label>
+    <label>Rows<select id="fGroup"><option value="index">one per index</option><option value="partition">one per partition</option></select></label>
+    <label>Action<select id="action" title="What the queue item asks for. The planner still checks space and log.">
+      <option value="Auto">Auto (planner decides)</option><option value="Rebuild">Rebuild</option>
+      <option value="Reorganize">Reorganize</option><option value="Statistics">Update statistics only</option></select></label>
+  </div>
+  <div class="msg err" id="watchNote" style="display:none"></div>
+
+  <h2>Indexes <span class="muted" id="ixCount"></span> <span class="muted" id="capinfo"></span></h2>
+  <div class="stcrit" id="okCrit" style="display:none"></div>
+  <table id="ix"><thead><tr>
+    <th style="width:28px"><input type="checkbox" id="all" title="Select all shown"></th>
+    <th data-k="table">Table</th><th data-k="index">Index</th><th data-k="type" title="Type: CI = clustered, NCI = nonclustered">Type</th><th data-k="part" title="Partition">Part.</th>
+    <th data-k="fg" title="Filegroup">FG</th><th class="n" data-k="rows">Rows</th><th class="n" data-k="pages">Pages</th>
+    <th class="n" data-k="size" title="Size now, GB">GB</th><th class="n" data-k="frag" title="Fragmentation %">Frag %</th><th class="n" data-k="dens" title="Page density %">Dens. %</th>
+    <th class="c-need" data-k="cat">Needs</th><th class="n c-est" data-k="est" title="Expected time: estimate from work measured on this database">Est. time</th>
+    <th class="n" data-k="pred" title="Size after a rebuild, GB (predicted from the measured page density)">After GB</th><th data-k="lastRb" title="Last rebuild by VMC">Last rebuild</th><th data-k="lastRo" title="Last reorganize by VMC">Last reorg</th>
+    <th data-k="statsAt" title="When SQL Server last updated the index's statistic (a rebuild updates it, a reorganize does not), and the % sampled">Stats updated</th><th class="c-prog" data-k="qstatus">In progress</th>
+  </tr></thead><tbody></tbody></table>
+  <p class="muted ixlegend">CI = clustered, NCI = nonclustered &middot; Part. = partition &middot; FG = filegroup &middot; GB = size now &middot; Frag = fragmentation &middot; Dens. = page density &middot;
+    After GB = predicted size after a rebuild &middot; dates are month-day time (hover for the full date) &middot; hover any heading for its full name</p>
+  <div class="addrow" id="ixAddRow"><button class="primary" id="add" disabled>Add to queue</button>
+    <span class="muted" id="sel">0 selected</span>
+    <span class="muted">Tick the indexes, then add them: they move to the queue below.</span></div>
+  <p class="muted" id="ixFoot">Adding to the queue writes one item per index with who, when and the ticket. The page does no maintenance itself: it starts the SQL Agent job
+  <b>VMC - Run queue</b>, which plans each item (method and reason) and runs it: rebuilds inside the maintenance window, reorganize and statistics at once. "Rebuilt GB (pred.)" is predicted from the
+  measured page density; "Expected time" is estimated from runs measured on this database; "Statistics last updated" is SQL Server's own date
+  (a rebuild updates the index statistic, a reorganize does not).</p>
+  </div>
+  </div>
+
+  <div id="stSection" style="display:none">
+  <h2>Statistics <span class="muted" id="stinfo"></span></h2>
+  <div class="recentbar"><label><input type="checkbox" id="sRecent"> also show statistics <b>updated <span id="sRecentDays">in the last 30 days</span></b>, to confirm the work</label>
+    <span class="muted">shown in green below the ones that need an update. They need nothing now, but you can tick one to update it again; Select all leaves them out.</span></div>
+  <div class="empty" id="stEmpty" style="display:none"></div>
+  <div id="stBody">
+  <div class="pickbar">
+    <label>Table<select id="sSel"><option value="">All tables</option></select></label>
+    <span class="muted">VMC has already checked when each statistic was last updated and how many rows changed. Pick a table to narrow the list.</span>
+  </div>
+  <div class="bar" style="display:none">
+    <label>Show<select id="sNeed"><option value="all">all</option><option value="Update">needs update</option><option value="OK">OK</option></select></label>
+    <label>Kind<select id="sKind"><option value="all">all</option><option value="index">index statistics</option><option value="column">column statistics</option></select></label>
+  </div>
+  <table id="st" style="margin-top:8px"><thead><tr>
+    <th style="width:28px"><input type="checkbox" id="sall" title="Select all shown"></th>
+    <th data-k="table">Table</th><th data-k="name">Statistic</th><th data-k="kind">Kind</th>
+    <th class="n" data-k="rows">Rows</th><th data-k="updated">Last updated</th><th class="n" data-k="age">Age (days)</th>
+    <th class="n" data-k="pct">% sampled</th><th class="n" data-k="mods">Rows changed since</th><th class="n" data-k="modPct">Changed %</th>
+    <th class="c-need" data-k="need">Needs</th><th data-k="vmc">Last update by VMC</th><th class="c-prog" data-k="queued">In progress</th>
+  </tr></thead><tbody></tbody></table>
+  <div class="addrow"><button class="primary" id="addStats" disabled>Add statistics to queue</button>
+    <span class="muted" id="ssel">0 selected</span>
+    <span class="muted">Tick the statistics, then add them: they move to the queue below.</span></div>
+  <p class="muted" id="stnote"></p>
+  </div>
+  </div>
+
+  <div id="qSection" style="display:none">
+  <h2>Queue<span id="qTitle"></span> <span class="muted">(in progress; live, see the counter at the top)</span>
+    <label style="font-size:13px;font-weight:400;margin-left:12px"><input type="checkbox" id="qFinished"> also show finished in the look-back period</label></h2>
+  <div class="muted" id="qEmpty" style="display:none;margin:6px 0 10px"></div>
+  <table id="q"><thead><tr>
+    <th>#</th><th>Object</th><th>Status</th><th class="q-ix">Method</th><th class="q-ix">From &rarr; to</th><th class="n q-ix">Copy GB (pred.)</th>
+    <th>Progress</th><th>Requested</th><th>Ticket</th><th>Started</th><th>Ended</th><th class="n">Duration</th><th class="q-ix">Why / status</th>
+  </tr></thead><tbody></tbody></table>
+  </div>
+</main>
+<div class="tkm" id="tkModal"><div class="box">
+  <h3 id="tkTitle">Add to queue</h3>
+  <div class="prodbar" id="tkProd" style="display:none;margin:8px 0">&#9888; PRODUCTION Environment - a change ticket is required to queue work here.</div>
+  <div id="tkWhat"></div>
+  <div class="when" id="tkWhen"></div>
+  <label>Change ticket <span class="muted" id="tkReq"></span>
+    <span class="tkgroup"><span class="tkpre" id="tkPre">CHG-</span><input type="text" id="tkTicket" inputmode="numeric" placeholder="number, e.g. 1234" maxlength="40" autocomplete="off"></span></label>
+  <div class="msg" id="tkMsg"></div>
+  <p class="muted" style="font-size:12px;margin:8px 0 0">The ticket is written with every item (vmc.AuditLog) and shown in the queue while it waits and runs,
+  and afterwards next to the last rebuild, reorganize or statistics update.</p>
+  <div class="actions"><button id="tkCancel">Cancel</button><button class="primary" id="tkOk">Add to queue</button></div>
+</div></div>
+<div class="pop" id="pop"><div class="popbox">
+  <h3>&#9432; No report available</h3>
+  <p id="popText"></p>
+  <div style="text-align:right"><button class="primary" id="popOk">OK</button></div>
+</div></div>
+<script>
+const $ = s => document.querySelector(s);
+const QP = new URLSearchParams(location.search), INST = QP.get('instance') || '';
+const withInst = p => INST ? p + (p.includes('?') ? '&' : '?') + 'instance=' + encodeURIComponent(INST) : p;
+let dbList = [];
+const watched = () => { const d = dbList.find(x => x.DatabaseName === $('#db').value); return !!(d && d.IsWatched); };
+let win = null;
+const ts = d => d ? new Date(String(d).replace(' ', 'T')).getTime() : null;
+// done by VMC after the latest capture: no longer counted as needing work (it is re-measured at the next capture)
+const doneSince = d => !!(d && capAt && ts(d) > capAt);
+const DAYN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+async function loadWindow() {
+  let w = null;
+  if (watched()) { try { w = await api('/api/window?db=' + encodeURIComponent($('#db').value)); } catch (e) { w = null; } }
+  win = w;
+  runInfo();
+}
+function needsWindow(act) {
+  if (!win) return true;
+  return act === 'Rebuild' || (act === 'Reorganize' && !!win.ReorgNeedsWindow) || (act === 'Statistics' && !!win.StatsNeedWindow);
+}
+// what a queued item is waiting for, in words
+function waitText(act) {
+  if (!win || !win.WindowName) return 'waiting for the Run queue job';
+  if (!needsWindow(act)) return 'next in line: starts as soon as the Run queue job is free (no window needed)';
+  if (!win.IsEnabled) return 'waits: the maintenance window is disabled';
+  if (win.MinutesLeft == null) return 'waits for the maintenance window: opens ' + esc(win.NextStart || 'later');
+  return 'window open: next in line for the Run queue job';
+}
+function runInfo() {
+  const el = $('#runInfo');
+  if (!watched() || !win || !win.WindowName || !activity || activity === 'OK') { el.style.display = 'none'; return; }
+  const a = $('#action').value, act = a === 'Statistics' ? 'Statistics' : a === 'Reorganize' ? 'Reorganize' : 'Rebuild';
+  const what = act === 'Statistics' ? 'statistics update' : act === 'Reorganize' ? 'reorganize' : 'rebuild';
+  const allowed = act === 'Statistics' ? win.AllowStatistics : act === 'Reorganize' ? win.AllowReorganize : win.AllowRebuild;
+  const days = win.DaysMask === 127 ? 'every day' : DAYN.filter((d, i) => win.DaysMask & (1 << i)).join(', ');
+  const span = `${days}, ${win.StartTime.slice(0,5)} to ${win.EndTime.slice(0,5)}`;
+  const kick = win.StartJobOnRequest ? 'Adding to the queue starts the SQL Agent job <b>VMC - Run queue</b> at once'
+                                     : `The SQL Agent job <b>VMC - Run queue</b> checks every ${win.RunEveryMinutes} minutes`;
+  let html, closed = false;
+  if (!needsWindow(act)) {
+    html = `&#128339; <b>When it runs: now.</b> A ${what} does not wait for the maintenance window: it is online and light.
+      ${kick}, so it starts within seconds${win.StartJobOnRequest ? '' : ' of the next check'}. If another item is running, it starts right after it.
+      Rebuilds are different: they wait for this database's maintenance window (<b>${esc(span)}</b>).`;
+  } else {
+    let when;
+    if (!win.IsEnabled) { when = `<b>the window is disabled</b>, so queued items wait until it is enabled.`; closed = true; }
+    else if (!allowed) { when = `<b>this window does not allow a ${what}</b>, so the item would wait. Choose another action or change the window.`; closed = true; }
+    else if (win.MinutesLeft != null) when = `the window is <b>open now</b> (${win.MinutesLeft} min left), so it starts within seconds (after any item already running).`;
+    else { when = `the window is <b>closed now</b>: it opens <b>${esc(win.NextStart || 'later')}</b>; until then the item stays Queued.`; closed = true; }
+    html = `&#128339; <b>When it runs.</b> A ${what} runs only inside this database's maintenance window (<b>${esc(span)}</b>).
+      ${kick}. For this ${what}: ${when} A resumable rebuild still running when the window ends pauses and continues in the next window.`;
+  }
+  html += ` <span class="muted">To change this database's window: <b>Back to databases list</b> &rarr; <b>Manage maintenance windows</b> on the instance card.</span>`;
+  el.className = 'runinfo' + (closed ? ' closed' : '');
+  el.innerHTML = html;
+  el.style.display = 'block';
+}
+$('#action').addEventListener('change', runInfo);
+function watchNote() {
+  const w = watched(), db = $('#db').value;
+  $('#workArea').style.display = w ? 'block' : 'none';
+  $('#capture').style.display = w && activity ? '' : 'none';
+  $('#report').style.display = w ? '' : 'none';
+  $('#nwBar').style.display = w ? 'none' : 'block';
+  $('#nwBar').innerHTML = w ? '' : `<h2>&#9888; ${esc(db)} is NOT WATCHED</h2>
+    VMC does not capture, plan or maintain this database, so there is nothing to select here.
+    To watch it, go back to the instances page and press its <b>Not Watched</b> button: you choose the maintenance window it may run in.
+    <br><a href="index.html"><button>&larr; Back to the instances page</button></a>`;
+}
+let rows = [], view = [], sortKey = 'size', sortDir = -1, selected = new Set(), th = null, rates = {}, catFilter = 'all';
+const fmtDur = s => s == null ? '' : s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.floor(s/60)} min ${Math.round(s%60)} s` : `${Math.floor(s/3600)} h ${Math.round((s%3600)/60)} min`;
+// a closing row under every table, so the reader knows the list ends there
+function endOf(sel, n, one, many) {
+  const t = document.querySelector(sel); if (!t) return;
+  let f = t.querySelector('tfoot.endrow');
+  if (!f) { f = document.createElement('tfoot'); f.className = 'endrow'; t.appendChild(f); }
+  f.innerHTML = `<tr><td colspan="40">&mdash; End of list &middot; <b>${Number(n).toLocaleString()}</b> ${n === 1 ? one : many} &mdash;</td></tr>`;
+}
+// the change ticket of a VMC run, under its date
+const tkTag = t => t ? `<br><span class="tk" title="change ticket">&#127915; ${esc(t)}</span>` : '';
+function category(r) {
+  if (!th || r.frag == null) return 'OK';
+  if (r.frag >= th.RebuildFrag || (r.dens != null && r.dens < th.RebuildDens)) return 'Rebuild';
+  if (r.frag >= th.ReorgFrag) return 'Reorganize';
+  return 'OK';
+}
+function estimate(r) {
+  if (r.cat === 'OK') return { sec:null, note:'' };
+  const k = rates[r.cat];
+  if (!k || !k.Sec) return { sec:null, note:'no measured runs yet' };
+  return { sec: (r.size * 1024) / (k.MB / k.Sec), note:`estimate from ${k.Runs} ${r.cat.toLowerCase()} run(s) measured on this database (${fmt(k.MB/k.Sec,1)} MB/s)` };
+}
+const fmt = (v, d) => v == null ? '' : Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+function showMsg(t, ok) { const m = $('#msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+
+async function api(path, body) {
+  path = withInst(path);
+  const r = await fetch(path, body ? { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+async function loadDbs() {
+  const dbs = await api('/api/databases');
+  dbList = dbs;
+  $('#db').innerHTML = dbs.map(d => `<option value="${esc(d.DatabaseName)}">${esc(d.DatabaseName)}${d.IsWatched ? '' : ' (not watched)'}</option>`).join('');
+  if (QP.get('db') && dbs.some(d => d.DatabaseName === QP.get('db'))) $('#db').value = QP.get('db');
+  $('#dbHereName').innerHTML = '<span class="lbl">Database:</span> ' + esc($('#db').value);
+  // Back to databases list: this instance's page, scrolled to its databases table, with this database marked
+  $('#dbListLink').href = 'index.html?' + (INST ? 'instance=' + encodeURIComponent(INST) + '&' : '') + 'from=' + encodeURIComponent($('#db').value) + '#databases';
+  $('#report').href = withInst('report.html?db=' + encodeURIComponent($('#db').value));
+  $('#instname').textContent = '\u00B7 ' + (INST || '');
+  loadWindow();
+  try {
+    const info = await api('/api/instance');
+    $('#instname').textContent = '\u00B7 ' + info.name;
+    $('#envBadge').innerHTML = `<span class="env env-${info.env || 'none'}">${info.env ? (info.env === 'Prod' ? '&#9888; ' : '') + info.env : 'environment not set'}</span>`;
+    $('#prodBar').style.display = info.env === 'Prod' ? 'block' : 'none';
+    isProd = info.env === 'Prod';
+    renderActivities();
+    document.title = `${info.env ? '[' + info.env + '] ' : ''}VMC - ${info.name}`;
+  } catch (e) { }
+  watchNote();
+}
+
+async function loadIndexes() {
+  const db = $('#db').value; if (!db) return;
+  const data = await api('/api/indexes?db=' + encodeURIComponent(db));
+  rows = data.rows; th = data.thresholds; rates = {}; for (const k of data.rates) rates[k.Category] = k;
+  const c = data.capture;
+  hasCapture = !!c; capAt = c ? ts(c.EndedAt) : null; capId = c ? c.CaptureRunId : null;
+  $('#capinfo2').innerHTML = c ? `measured by capture ${c.CaptureRunId}, ${esc(c.EndedAt)}` + (c.Stale ? ' <span class="muted">&middot; work finished after this capture is counted as done; Refresh capture re-measures it</span>' : '') : '';
+  $('#capinfo').innerHTML = !c ? '(no capture yet: press Refresh capture)'
+    : `from capture ${c.CaptureRunId}, ${esc(c.EndedAt)}` + (c.Stale ? ' <span class="muted">&middot; work finished after this capture is counted as done; Refresh capture re-measures it</span>' : '');
+  render();
+}
+
+function build() {
+  const byIndex = $('#fGroup').value === 'index';
+  if (!byIndex) return rows.map(r => ({ key:`${r.SchemaName}|${r.TableName}|${r.IndexName}|${r.PartitionNumber}`,
+      schema:r.SchemaName, tableName:r.TableName, table:`${r.SchemaName}.${r.TableName}`, index:r.IndexName, type:r.IndexType,
+      part: r.PartitionCount > 1 ? r.PartitionNumber : null, parts:r.PartitionCount, fg:r.Filegroup, rows:r.RowCount, pages:r.PageCount,
+      size:r.SizeMB/1024, frag:r.AvgFragmentationPct, dens:r.AvgPageDensityPct, pred:r.PredictedRebuiltMB/1024, queued:r.IsQueued,
+      lastAction:r.LastAction, lastAt:r.LastAt, statsAt:r.StatsUpdated, statsPct:r.StatsSamplePct,
+      lastRb:r.LastRebuildAt, lastRo:r.LastReorgAt, rbTk:r.LastRebuildTicket, roTk:r.LastReorgTicket, qstatus:r.QueueStatus, qact:r.QueueAct,
+      afterAt:r.AfterAt, afterFrag:r.AfterFrag, afterDens:r.AfterDens, afterGB:r.AfterSizeMB != null ? r.AfterSizeMB / 1024 : null }));
+  const m = new Map();
+  for (const r of rows) {
+    const k = `${r.SchemaName}|${r.TableName}|${r.IndexName}|`;
+    let g = m.get(k);
+    if (!g) { g = { key:k, schema:r.SchemaName, tableName:r.TableName, table:`${r.SchemaName}.${r.TableName}`, index:r.IndexName, type:r.IndexType,
+                    part:null, parts:r.PartitionCount, fgs:new Set(), rows:0, pages:0, size:0, fragW:0, densW:0, pw:0, pred:0, queued:0,
+                    lastAction:null, lastAt:null, statsAt:r.StatsUpdated, statsPct:r.StatsSamplePct,
+                    lastRb:null, lastRo:null, rbTk:null, roTk:null, qstatus:null, qact:null,
+                    afterAt:r.AfterAt, afterFrag:r.AfterFrag, afterDens:r.AfterDens, afterGB:r.AfterSizeMB != null ? r.AfterSizeMB / 1024 : null }; m.set(k, g); }
+    if (r.LastRebuildAt && (!g.lastRb || r.LastRebuildAt > g.lastRb)) { g.lastRb = r.LastRebuildAt; g.rbTk = r.LastRebuildTicket; }
+    if (r.LastReorgAt && (!g.lastRo || r.LastReorgAt > g.lastRo)) { g.lastRo = r.LastReorgAt; g.roTk = r.LastReorgTicket; }
+    if (r.QueueStatus && !g.qstatus) { g.qstatus = r.QueueStatus; g.qact = r.QueueAct; }
+    if (r.LastAt && (!g.lastAt || r.LastAt > g.lastAt)) { g.lastAt = r.LastAt; g.lastAction = r.LastAction; }
+    g.fgs.add(r.Filegroup); g.rows += r.RowCount || 0; g.pages += r.PageCount || 0; g.size += (r.SizeMB || 0) / 1024;
+    g.pred += (r.PredictedRebuiltMB || 0) / 1024; g.queued = Math.max(g.queued, r.IsQueued || 0);
+    if (r.PageCount) { g.pw += r.PageCount; g.fragW += r.PageCount * (r.AvgFragmentationPct || 0);
+                       if (r.AvgPageDensityPct != null) g.densW += r.PageCount * r.AvgPageDensityPct; }
+  }
+  return [...m.values()].map(g => ({ ...g, fg:[...g.fgs].join(', '), frag: g.pw ? g.fragW / g.pw : null, dens: g.pw ? g.densW / g.pw : null }));
+}
+
+/* ---------------------------------------------------------------- activities */
+let capAt = null, capId = null, qsig = null;
+let activity = null, lastAll = [], hasCapture = false, doneCount = 0, isProd = false, periodSet = false, qrows = [];
+// Look back: a number of days, or a custom From - To range (date and time)
+let custom = null;                                   // { from: ms, to: ms } once Apply is pressed
+function getRange() {
+  if ($('#period').value === 'custom' && custom) return { from: custom.from, to: custom.to, custom: true };
+  const d = +$('#period').value || 30;
+  return { from: Date.now() - d * 86400000, to: Date.now(), custom: false, days: d };
+}
+const periodDays = () => Math.max(1, Math.ceil((Date.now() - getRange().from) / 86400000));
+const shortDt = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+// "in the last 30 days" or "between 2026-12-10 22:00 and 2026-12-11 06:00"
+function rangeText() { const r = getRange(); return r.custom ? `between ${shortDt(r.from)} and ${shortDt(r.to)}` : `in the last ${r.days} days`; }
+function rangeTitle() { const r = getRange(); return r.custom ? `${shortDt(r.from)} to ${shortDt(r.to)}` : `the last ${r.days} days`; }
+const inRange = d => { if (!d) return false; const t = ts(d), r = getRange(); return t >= r.from && t <= r.to; };
+const olderThan = (d, days) => !d || (Date.now() - new Date(String(d).replace(' ', 'T')).getTime()) > days * 86400000;
+// not updated since the start of the look-back range
+const notSinceStart = d => !d || ts(d) < getRange().from;
+function renderActivities() {
+  const db = esc($('#db').value);
+  const notes = [];
+  if (!hasCapture) notes.push(`<b>${db}</b> has not been captured yet, so its indexes and statistics have not been measured.
+    Choose the activity you want below; you will then be asked to measure it.`);
+  $('#capNotice').style.display = notes.length ? 'block' : 'none';
+  $('#capNotice').innerHTML = notes.map(n => '&#9888; ' + n).join('<br>');
+  if (!hasCapture) {
+    const c = (k, title, tag) => `<button class="act act-${k} ${activity === k ? 'on' : ''}" data-act="${k}">
+      <div class="t">${title} <span class="tag c-${tag}">${tag}</span></div><div class="big none">&mdash;</div><div class="l">not measured yet</div></button>`;
+    $('#summary').innerHTML = c('Rebuild', 'Rebuild', 'Rebuild') + c('Reorganize', 'Reorganize', 'Reorganize')
+                            + c('Statistics', 'Update statistics', 'Update') + c('OK', 'OK', 'OK');
+      $('#pickHint').style.display = activity ? 'none' : 'block';
+    syncChrome(); return;
+  }
+  const a = lastAll, pick = c => a.filter(r => r.cat === c);
+  // a card counts what still needs the work: measured as needing it, minus what VMC finished since that measurement
+  const rb = pick('Rebuild').filter(r => !r.done), ro = pick('Reorganize').filter(r => !r.done), ok = pick('OK');
+  const dRb = a.filter(r => r.doneRb).length, dRo = a.filter(r => r.doneRo && !r.doneRb).length;
+  const dSt = srows.filter(r => statNeed(r) === 'Done').length;
+  const dn = k => k ? `<span class="okdone">&#10003; ${k} done since measured</span>` : '0 done since measured';
+  const prog = c => a.filter(r => r.qstatus && (r.qact || r.cat) === c).length;
+  const gb = x => x.reduce((s, r) => s + (r.size || 0), 0), pred = x => x.reduce((s, r) => s + (r.pred || 0), 0);
+  const sec = x => x.reduce((s, r) => s + (r.est || 0), 0), unk = x => x.some(r => r.est == null);
+  const t = x => sec(x) ? '&asymp; ' + fmtDur(sec(x)) + (unk(x) ? ' + unmeasured' : '') : 'no time estimate yet (no measured runs)';
+  const ns = srows.filter(r => statNeed(r) === 'Update');
+  const n = (k, w) => `${fmt(k,0)} ${w}${k === 1 ? '' : (w === 'index' ? 'es' : 's')}`;
+  const card = (c, title, big, lines) => `<button class="act act-${c} ${activity === c ? 'on' : ''}" data-act="${c}">
+      <div class="t">${title} <span class="tag c-${c === 'Statistics' ? 'Update' : c}">${c === 'Statistics' ? 'Update' : c}</span></div>
+      <div class="big">${big}</div>${lines.map(l => `<div class="l">${l}</div>`).join('')}</button>`;
+  $('#summary').innerHTML =
+    card('Rebuild', 'Rebuild', n(rb.length, 'index'), [`${fmt(gb(rb),2)} GB now &rarr; &asymp; ${fmt(pred(rb),2)} GB after (pred.)`,
+         `&asymp; ${fmt(Math.max(0, gb(rb) - pred(rb)),2)} GB freed inside the files`, t(rb), `${prog('Rebuild')} in progress`, dn(dRb)]) +
+    card('Reorganize', 'Reorganize', n(ro.length, 'index'), [`${fmt(gb(ro),2)} GB to compact in place`, t(ro), `${prog('Reorganize')} in progress`, dn(dRo)]) +
+    card('Statistics', 'Update statistics', n(ns.length, 'statistic'), [`of ${fmt(srows.length,0)}: not updated ${getRange().custom ? 'since ' + shortDt(getRange().from) : rangeText()}, or enough rows changed`,
+         `${fmt(ns.filter(r => r.LastUpdated == null).length,0)} never built`,
+         `${srows.filter(r => r.QueueStatus && statNeed(r) === 'Update').length} in progress`, dn(dSt)]) +
+    card('OK', 'OK', n(ok.length, 'index'), [`${fmt(gb(ok),2)} GB in total`, 'below the rebuild and reorganize thresholds']);
+  $('#pickHint').style.display = activity ? 'none' : 'block';
+  syncChrome();
+}
+// what shows depends on the activity: nothing below the cards (no lists, no queue, no Refresh capture) until one is chosen
+function syncChrome() {
+  const on = !!activity, w = watched();
+  $('#capture').style.display = w && on ? '' : 'none';
+  $('#qSection').style.display = on && activity !== 'OK' ? 'block' : 'none';
+  const need = on && !hasCapture;
+  $('#measureBox').style.display = need ? 'block' : 'none';
+  $('#measureBox').innerHTML = need ? `<b>Measure ${esc($('#db').value)} first.</b> To list what needs a
+    ${activity === 'Statistics' ? 'statistics update' : activity === 'OK' ? 'check' : activity.toLowerCase()}, VMC has to capture the database:
+    fragmentation, page density and statistics. It only reads, and takes a minute or more on a large database.
+    <br><button id="measureNow">Refresh capture now</button>` : '';
+  if (need) { $('#ixSection').style.display = 'none'; $('#stSection').style.display = 'none'; }
+}
+$('#report').addEventListener('click', e => {
+  if (watched() && doneCount > 0) return;              // a report exists: open it
+  e.preventDefault(); e.stopPropagation();
+  const db = esc($('#db').value);
+  $('#popText').innerHTML = !watched()
+    ? `<b>${db}</b> is not watched by VMC, so there is no current data to report on.`
+    : `There is no current data to report on for <b>${db}</b>.<br><br>The report shows the maintenance VMC has done:
+       what was planned and why, before-and-after measurements, time, log and progress. VMC has not finished any maintenance on
+       ${db} yet${hasCapture ? '' : ', and it has not been captured'}. The report becomes available once queued items have run.`;
+  $('#pop').style.display = 'flex';
+});
+$('#popOk').addEventListener('click', () => { $('#pop').style.display = 'none'; });
+$('#pop').addEventListener('click', e => { if (e.target.id === 'pop') $('#pop').style.display = 'none'; });
+$('#measureBox').addEventListener('click', e => { if (e.target.id === 'measureNow') $('#capture').click(); });
+// an activity with nothing to list shows only a short "nothing to show" note: no table, no filters, no queue
+function applyEmpty() {
+  if (!activity || !hasCapture) return;
+  const isStats = activity === 'Statistics', days = rangeTitle();
+  const ixConf = !isStats && $('#iRecent').checked ? view.filter(r => r.recent).length : 0;
+  const n = isStats ? sview.filter(r => !r.recent || r.need === 'Update').length : view.length - ixConf, empty = n === 0;
+  const confirmRows = isStats ? sview.length - n : ixConf;
+  const cap = esc(($('#capinfo2').textContent || '').replace(/^measured by /, ''));
+  const msg = {
+    Rebuild: `&#10003; <b>Nothing to show for ${days}.</b> No index needs a rebuild in the latest measurement${cap ? ' (' + cap + ')' : ''}, and no rebuild is in progress.`,
+    Reorganize: `&#10003; <b>Nothing to show for ${days}.</b> No index is in the reorganize band in the latest measurement${cap ? ' (' + cap + ')' : ''}, and no reorganize is in progress.`,
+    Statistics: `&#10003; <b>Nothing to show for ${days}.</b> Every statistic was updated since ${shortDt(getRange().from)}, none has enough rows changed since, and no statistics update is in progress.`,
+    OK: `<b>No index is in the OK band</b> in the latest measurement${cap ? ' (' + cap + ')' : ''}: every index needs a rebuild or a reorganize, or is in progress.`
+  }[activity];
+  const anyOpen0 = qrows.some(r => OPEN.includes(r.Status) && qAct(r) === activity);
+  const what = isStats ? 'statistic that needs an update' : 'index that needs a ' + activity.toLowerCase();
+  const finalMsg = empty && anyOpen0 && activity !== 'OK'
+    ? `&#10003; <b>Every ${what} is already in the queue.</b> Follow it in the queue below; when it finishes and is measured again, anything still needing work comes back to this list.`
+    : msg;
+  if (isStats) { $('#stEmpty').style.display = empty ? 'block' : 'none'; $('#stEmpty').innerHTML = empty ? finalMsg : ''; $('#stBody').style.display = empty && !confirmRows ? 'none' : 'block'; }
+  else { $('#ixEmpty').style.display = empty ? 'block' : 'none'; $('#ixEmpty').innerHTML = empty ? finalMsg : ''; $('#ixBody').style.display = empty && !confirmRows ? 'none' : 'block'; }
+  const anyOpen = qrows.some(r => OPEN.includes(r.Status) && qAct(r) === activity);
+  $('#qSection').style.display = activity !== 'OK' && anyOpen ? 'block' : 'none';
+  if (empty || activity === 'OK') $('#runInfo').style.display = 'none';
+}
+function chooseActivity(a) {
+  activity = a; selected.clear(); ssel.clear();
+  const isStats = a === 'Statistics';
+  $('#ixSection').style.display = isStats ? 'none' : 'block';
+  $('#stSection').style.display = isStats ? 'block' : 'none';
+  if (isStats) { $('#sNeed').value = 'Update'; $('#action').value = 'Statistics'; renderStats(); }
+  else { $('#fCat').value = a; $('#action').value = a === 'OK' ? 'Auto' : a; render(); }
+  renderActivities(); runInfo(); renderQueue(); applyEmpty();
+  if (hasCapture) (isStats ? $('#stSection') : $('#ixSection')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function render() {
+  const tPick = $('#tSel').value;
+  const t = '', minP = +$('#fPages').value || 0, minS = +$('#fSize').value || 0,
+        minF = +$('#fFrag').value || 0, maxD = $('#fDens').value === '' ? 100 : +$('#fDens').value, fp = $('#fPart').value;
+  const all = build().map(r => { r.cat = category(r); r.doneRb = doneSince(r.lastRb); r.doneRo = doneSince(r.lastRo); r.done = r.doneRb || r.doneRo;
+      const e = estimate(r); r.est = e.sec; r.estNote = e.note; return r; })
+    .filter(r => (!t || r.table.toLowerCase().includes(t)) && (r.pages || 0) >= minP && (r.size || 0) >= minS
+              && (r.frag || 0) >= minF && (r.dens == null || r.dens <= maxD)
+              && (fp === 'all' || (fp === 'yes') === (r.parts > 1)));
+  const cf = $('#fCat').value;
+  // an activity lists the indexes that need it, plus those already in progress for it
+  const inAct0 = r => cf === 'all' || (cf === 'OK' ? r.cat === 'OK' && !r.qstatus : r.cat === cf && !r.qstatus && !r.queued && !r.done);
+  // Rebuild / Reorganize: optionally add the indexes VMC already did in the look-back period (to confirm the work)
+  const recentAct = activity === 'Rebuild' || activity === 'Reorganize';
+  const showRecent = recentAct && $('#iRecent').checked;
+  for (const r of all) {
+    const at = activity === 'Rebuild' ? r.lastRb : r.lastRo;
+    r.recent = recentAct && !inAct0(r) && !r.qstatus && !r.queued && inRange(at);
+    r.recentAt = r.recent ? at : null;
+    r.redone = r.recent && (activity === 'Rebuild' ? r.doneRb : r.doneRo);   // done after the capture: its numbers are from before the work
+  }
+  const inAct = r => inAct0(r) || (showRecent && r.recent);
+  $('#iRecentBar').style.display = recentAct ? 'flex' : 'none';
+  $('#iRecentWhat').textContent = activity === 'Rebuild' ? 'rebuilt' : 'reorganized';
+  $('#iRecentDays').textContent = rangeText();
+  const tabs = [...new Set(all.filter(inAct).map(r => r.table))].sort();
+  $('#tSel').innerHTML = `<option value="">All tables (${tabs.length})</option>` + tabs.map(x => `<option ${x === tPick ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  view = all.filter(r => inAct(r) && (!tPick || r.table === tPick));
+  lastAll = all;
+  renderActivities();
+  const conf = r => showRecent && r.recent;
+  view.sort((a, b) => { const x = a[sortKey], y = b[sortKey];
+    return (conf(a) - conf(b)) || (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+  for (const k of [...selected]) if (!view.some(r => r.key === k)) selected.delete(k);
+  const later = `<span class="muted" title="${activity === 'Rebuild' ? 'Rebuilt' : 'Reorganized'} after capture ${capId}, so the old value no longer applies. Refresh capture measures it again.">not re-measured</span>`;
+  // VMC measures every index right after its own run (vmc.ItemOutcome): show that value, marked "after run"
+  const afterCell = (r, k) => {
+    const v = k === 'frag' ? r.afterFrag : r.afterDens;
+    if (v == null || !r.afterAt || ts(r.afterAt) < capAt) return later;
+    return `<span title="measured by VMC right after its run at ${esc(r.afterAt)}; before it was ${fmt(k === 'frag' ? r.frag : r.dens,1)}">${fmt(v,1)}</span>`;
+  };
+  const vmcTag = '<span class="upd vmc">&#10003; by VMC</span>';
+  // short date: month-day and time; the full value is in the tooltip
+  const sd = d => `<span class="sd" title="${esc(d)}">${esc(String(d).slice(5, 16))}</span>`;
+  $('#ix tbody').innerHTML = view.map(r => `<tr class="${r.queued ? 'queued' : conf(r) ? 'recent' : ''}">
+    <td><input type="checkbox" data-key="${esc(r.key)}" ${selected.has(r.key) ? 'checked' : ''} ${r.queued ? 'disabled title="already in the queue"' : conf(r) ? `title="done recently: tick it only if you want to ${activity.toLowerCase()} it again"` : ''}></td>
+    <td>${esc(r.table)}</td><td>${esc(r.index)}</td><td title="${esc(r.type)}">${/^CLUSTERED/i.test(r.type || '') ? 'CI' : /^NONCLUSTERED/i.test(r.type || '') ? 'NCI' : esc(r.type)}</td>
+    <td ${r.parts > 1 ? '' : 'title="not partitioned: one partition"'}>${r.part != null ? r.part : (r.parts > 1 ? `all ${r.parts}` : '1')}</td><td>${esc(r.fg)}</td>
+    <td class="n">${fmt(r.rows,0)}</td><td class="n">${fmt(r.pages,0)}</td><td class="n">${conf(r) && r.redone && r.afterGB != null && r.afterAt && ts(r.afterAt) >= capAt ? `<span title="measured by VMC right after its run; before it was ${fmt(r.size,2)} GB">${fmt(r.afterGB,2)}</span>` : fmt(r.size,2)}</td>
+    <td class="n ${!r.redone && r.frag >= 30 ? 'hot' : !r.redone && r.frag >= 10 ? 'warm' : ''}">${conf(r) && r.redone ? afterCell(r, 'frag') : fmt(r.frag,1)}</td>
+    <td class="n ${!r.redone && r.dens != null && r.dens < 70 ? 'hot' : ''}">${conf(r) && r.redone ? afterCell(r, 'dens') : r.dens == null ? '<span class="muted">not measured (LIMITED)</span>' : fmt(r.dens,1)}</td>
+    <td class="c-need"><span class="tag c-${r.cat}">${r.cat}</span></td>
+    <td class="n c-est" title="${esc(r.estNote || 'no measured runs yet')}">${r.est != null ? '&asymp; ' + fmtDur(r.est) : '<span class="muted">no runs yet</span>'}</td>
+    <td class="n">${fmt(r.pred,2)}</td>
+    <td>${r.lastRb ? sd(r.lastRb) + tkTag(r.rbTk) + (conf(r) && activity === 'Rebuild' ? '<br>' + vmcTag : '') : '<span class="muted" title="never by VMC">never</span>'}</td>
+    <td>${r.lastRo ? sd(r.lastRo) + tkTag(r.roTk) + (conf(r) && activity === 'Reorganize' ? '<br>' + vmcTag : '') : '<span class="muted" title="never by VMC">never</span>'}</td>
+    <td>${r.statsAt ? sd(r.statsAt) + (r.statsPct != null ? '<br><span class="muted">' + fmt(r.statsPct,1) + '% sampled</span>' : '') : '<span class="muted">never built</span>' + (activity === 'OK' ? '<br><span class="muted">see Update statistics</span>' : '')}</td>
+    <td class="prog c-prog">${progCell(r.tableName, r.index, r.qstatus || (r.queued ? 'Queued' : null))}</td></tr>`).join('');
+  endOf('#ix', view.length, 'index', 'indexes');
+  $('#ix').classList.toggle('okmode', activity === 'OK');
+  // OK: nothing to queue, so no tick boxes and no Add to queue; say plainly what OK means
+  const isOk = activity === 'OK';
+  $('#ixAddRow').style.display = isOk ? 'none' : ''; $('#ixFoot').style.display = isOk ? 'none' : '';
+  $('#okCrit').style.display = isOk && th ? 'block' : 'none';
+  if (isOk && th) $('#okCrit').innerHTML = `Listed as <b>OK</b>: index partitions of at least <b>${fmt(th.MinPages ?? 0,0)} pages</b> whose
+    <b>fragmentation is below ${fmt(th.ReorgFrag,0)}%</b> (a reorganize starts at ${fmt(th.ReorgFrag,0)}%, a rebuild at ${fmt(th.RebuildFrag,0)}%)
+    and whose <b>page density is at least ${fmt(th.RebuildDens,0)}%</b> (below that, a rebuild is needed to give back space), in the latest capture.
+    An index is never maintained just because it is old or was never rebuilt: with almost no fragmentation and full pages, a rebuild or a
+    reorganize would only burn log and time. <b>Statistics are judged separately</b>: an OK index whose statistic is never built or out of date
+    is listed under <b>Update statistics</b>. Nothing here needs to be queued. Smaller indexes are not captured (vmc.Config Capture.MinPageCount).`;
+  $('#ix').classList.toggle('actmode', activity === 'Rebuild' || activity === 'Reorganize');
+  const nConf = view.filter(conf).length;
+  $('#ixCount').textContent = activity && activity !== 'OK'
+    ? `${view.length - nConf} need a ${activity.toLowerCase()}` + (nConf ? ` \u00B7 ${nConf} ${activity === 'Rebuild' ? 'rebuilt' : 'reorganized'} ${rangeText()}` : '') + (all.some(r => r.qstatus && (r.qact || r.cat) === activity) ? ' \u00B7 queued and running items are in the queue below' : '') : `${view.length} shown`;
+  updateSel(); applyEmpty();
+}
+function updateSel() { $('#sel').textContent = `${selected.size} selected`; $('#add').disabled = selected.size === 0 || !watched(); }
+
+$('#tSel').addEventListener('change', () => { selected.clear(); render(); });
+$('#sSel').addEventListener('change', () => { ssel.clear(); renderStats(); });
+$('#ix tbody').addEventListener('change', e => { const k = e.target.dataset.key; if (!k) return; e.target.checked ? selected.add(k) : selected.delete(k); updateSel(); });
+$('#all').addEventListener('change', e => { for (const r of view) if (!r.queued && !(r.recent && $('#iRecent').checked)) e.target.checked ? selected.add(r.key) : selected.delete(r.key); render(); });
+document.querySelectorAll('#ix th[data-k]').forEach(h => h.addEventListener('click', () => {
+  const k = h.dataset.k; sortDir = sortKey === k ? -sortDir : (['table','index','type','fg','cat'].includes(k) ? 1 : -1); sortKey = k; render(); }));
+$('#summary').addEventListener('click', e => { const b = e.target.closest('button.act'); if (b) chooseActivity(b.dataset.act); });
+['#fTable','#fPages','#fSize','#fFrag','#fDens','#fPart','#fGroup','#fCat','#iRecent'].forEach(s => $(s).addEventListener('input', () => { selected.clear(); render(); }));
+$('#db').addEventListener('change', () => { selected.clear(); ssel.clear(); activity = null;
+  $('#ixSection').style.display = 'none'; $('#stSection').style.display = 'none'; $('#msg').className = 'msg'; watchNote(); loadWindow(); $('#report').href = withInst('report.html?db=' + encodeURIComponent($('#db').value)); loadIndexes(); loadStats(); loadQueue(); });
+
+// asks for the change ticket (required on production) before anything is queued; resolves to the ticket, '' or null (cancelled)
+function askTicket(names, act) {
+  return new Promise(resolve => {
+    const what = act === 'Statistics' ? 'statistics update' : act.toLowerCase();
+    $('#tkTitle').textContent = `Add ${names.length} ${names.length === 1 ? 'item' : 'items'} to the queue: ${what}`;
+    $('#tkProd').style.display = isProd ? 'block' : 'none';
+    $('#tkWhat').innerHTML = `<ul>${names.slice(0, 12).map(n => `<li>${esc(n)}</li>`).join('')}${names.length > 12 ? `<li class="muted">and ${names.length - 12} more</li>` : ''}</ul>`;
+    $('#tkWhen').innerHTML = '&#128339; ' + (needsWindow(act === 'Auto' ? 'Rebuild' : act)
+        ? `Waits for this database's maintenance window${win && win.MinutesLeft != null ? ': it is open now, so it starts within seconds' : win && win.NextStart ? ': it opens ' + esc(win.NextStart) : ''}.`
+        : 'Starts at once: it does not wait for the maintenance window.');
+    $('#tkReq').textContent = isProd ? '(required for production)' : '(optional outside production)';
+    const pre = (win && win.TicketPrefix != null) ? String(win.TicketPrefix) : 'CHG-';
+    $('#tkPre').textContent = pre; $('#tkPre').style.display = pre ? 'flex' : 'none';
+    $('#tkTicket').placeholder = pre ? 'number, e.g. 1234' : 'e.g. CHG-1234';
+    $('#tkTicket').value = ''; $('#tkMsg').className = 'msg';
+    $('#tkModal').style.display = 'flex'; setTimeout(() => $('#tkTicket').focus(), 50);
+    const done = v => { $('#tkModal').style.display = 'none'; $('#tkOk').onclick = $('#tkCancel').onclick = $('#tkTicket').onkeydown = $('#tkTicket').oninput = null; resolve(v); };
+    $('#tkCancel').onclick = () => done(null);
+    $('#tkOk').onclick = () => {
+      // people type only the number; the prefix (vmc.Config Page.TicketPrefix) makes every ticket the same form
+      let t = $('#tkTicket').value.trim();
+      if (pre && t.toUpperCase().startsWith(pre.toUpperCase())) t = t.slice(pre.length).trim();
+      if (pre && t && !/^\d+$/.test(t)) { $('#tkMsg').textContent = `Enter only the number: ${pre} is added for you.`; $('#tkMsg').className = 'msg err'; return; }
+      if (isProd && !t) { $('#tkMsg').textContent = 'This is a production instance: enter the change ticket number.'; $('#tkMsg').className = 'msg err'; return; }
+      done(t ? pre + t : '');
+    };
+    $('#tkTicket').onkeydown = e => { if (e.key === 'Enter') $('#tkOk').click(); if (e.key === 'Escape') done(null); };
+    $('#tkTicket').oninput = () => { if (pre) $('#tkTicket').value = $('#tkTicket').value.replace(/[^0-9]/g, ''); };
+  });
+}
+$('#add').addEventListener('click', async () => {
+  const items = view.filter(r => selected.has(r.key)).map(r => ({ schema:r.schema, table:r.tableName, index:r.index, partition:r.part }));
+  const ticket = await askTicket(view.filter(r => selected.has(r.key)).map(r => `${r.table}.${r.index}`), $('#action').value);
+  if (ticket === null) return;
+  $('#add').disabled = true;
+  try {
+    const res = await api('/api/request', { db: $('#db').value, ticket: ticket || null, action: $('#action').value, items });
+    selected.clear();
+    showMsg(res.results.map(x => `${x.object}: ${x.result}`).join('\n') + (res.job ? '\n' + res.job : ''), true);
+    await loadIndexes(); await loadStats(); await loadQueue();
+  } catch (e) { showMsg(e.message, false); updateSel(); }
+});
+
+/* ---------------------------------------------------------------- statistics */
+let srows = [], sview = [], sth = null, ssel = new Set(), sKey = 'need', sDir = 1;
+function statNeed(r) {
+  if (!sth) return 'OK';
+  if (doneSince(r.LastVmcUpdate)) return 'Done';                    // VMC updated it after the latest capture
+  if (notSinceStart(r.LastUpdated)) return 'Update';     // not updated since the start of the look-back range (or never)
+  const never = r.LastUpdated == null && (r.TableRows || 0) >= sth.MinMods;
+  const changed = (r.ModificationCounter || 0) >= sth.MinMods
+                  && ((r.ModificationPct || 0) >= sth.ModPct || r.Rows === 0 || (r.AgeDays != null && r.AgeDays >= sth.MaxAgeDays));
+  return never || changed ? 'Update' : 'OK';
+}
+async function loadStats() {
+  const db = $('#db').value; if (!db) return;
+  const d = await api('/api/stats?db=' + encodeURIComponent(db));
+  srows = d.rows; sth = d.thresholds;
+  if (!periodSet && sth && [7,14,30,60,90].includes(sth.RangeDays)) { $('#period').value = String(sth.RangeDays); periodSet = true; }
+
+  renderStats();
+}
+function renderStats() {
+  $('#stinfo').innerHTML = sth ? `<div class="stcrit">Listed for <b>Update statistics</b>: statistics <b>not updated ${getRange().custom ? 'since ' + shortDt(getRange().from) : rangeText()}</b> (or never built),
+    or with at least <b>${fmt(sth.MinMods,0)} rows</b> and <b>${fmt(sth.ModPct,1)}%</b> of rows changed since their last update, or older than ${sth.MaxAgeDays} days with changes.
+    Statistics already in the queue are listed too. Sample used: ${sth.Sample ? sth.Sample + '%' : 'engine default'}. Change the period with <b>Look back</b> above.</div>` : '';
+  const sPick = $('#sSel').value, t = '', need = $('#sNeed').value, kind = $('#sKind').value;
+  const showRecent = $('#sRecent').checked, rg = getRange(), since = rg.from;
+  $('#sRecentDays').textContent = rangeText();
+  sview = srows.map(r => ({ key:`${r.SchemaName}|${r.TableName}|${r.StatsName}`, schema:r.SchemaName, tableName:r.TableName,
+      table:`${r.SchemaName}.${r.TableName}`, name:r.StatsName,
+      kind: r.IsIndexStatistic ? 'index' : (r.IsAutoCreated ? 'column (auto)' : 'column (user)'),
+      rows:(r.Rows ?? r.TableRows), updated:r.LastUpdated, age:r.AgeDays, pct:r.SamplePct, mods:r.ModificationCounter, modPct:r.ModificationPct,
+      queued:r.IsQueued, need:statNeed(r), vmc:r.LastVmcUpdate, vmcTk:r.LastVmcTicket, qstatus:r.QueueStatus }))
+    .map(r => { r.recent = !r.qstatus && !r.queued && ((r.need === 'Done' && inRange(r.vmc)) || (r.need === 'OK' && inRange(r.updated))); return r; })
+    .filter(r => (!t || r.table.toLowerCase().includes(t))
+              && (need === 'all' || (r.need === need && !(activity === 'Statistics' && need === 'Update' && (r.qstatus || r.queued)))
+                  || (showRecent && activity === 'Statistics' && r.recent))
+              && (kind === 'all' || (kind === 'index') === (r.kind === 'index')));
+  const stabs = [...new Set(sview.map(r => r.table))].sort();
+  $('#sSel').innerHTML = `<option value="">All tables (${stabs.length})</option>` + stabs.map(x => `<option ${x === sPick ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  if (sPick) sview = sview.filter(r => r.table === sPick);
+  // the ones to confirm always come after the ones that need work
+  const isConf = r => activity === 'Statistics' && r.recent && r.need !== 'Update';
+  sview.sort((a, b) => { const x = a[sKey], y = b[sKey];
+    return (isConf(a) - isConf(b)) || (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * sDir; });
+  for (const k of [...ssel]) if (!sview.some(r => r.key === k)) ssel.delete(k);
+  const later = `<span class="muted" title="Updated after capture ${capId}, so the old value no longer applies. Refresh capture measures it again.">not re-measured</span>`;
+  $('#st tbody').innerHTML = sview.map(r => { const conf = isConf(r), vd = r.need === 'Done';
+    // a statistic VMC updated after the capture: the capture's numbers are from before the update, so show VMC's date
+    const upd = vd ? esc(r.vmc) + '<span class="upd vmc">&#10003; by VMC</span>'
+              : r.updated ? esc(r.updated) + (!conf ? '' : inRange(r.vmc) ? '<span class="upd vmc">&#10003; by VMC</span>'
+                                                                  : '<span class="upd" title="updated by SQL Server auto-update or another job, not by VMC">&#10003; updated</span>')
+              : '<span class="muted">never built</span>';
+    const age = vd ? Math.max(0, Math.floor((Date.now() - ts(r.vmc)) / 86400000)) : r.age;
+    return `<tr class="${r.queued ? 'queued' : conf ? 'recent' : ''}">
+    <td><input type="checkbox" data-skey="${esc(r.key)}" ${ssel.has(r.key) ? 'checked' : ''} ${r.queued ? 'disabled title="already in the queue"' : conf ? 'title="updated recently: tick it only if you want to update it again"' : ''}></td>
+    <td>${esc(r.table)}</td><td>${esc(r.name)}</td><td>${esc(r.kind)}</td>
+    <td class="n">${fmt(r.rows ?? 0,0)}</td><td>${upd}</td>
+    <td class="n">${age != null ? age : '<span class="muted">n/a (never built)</span>'}</td>
+    <td class="n ${!vd && r.pct != null && r.pct < 1 ? 'warm' : ''}">${vd ? later : r.pct != null ? fmt(r.pct,1) : '<span class="muted">n/a (never built)</span>'}</td>
+    <td class="n">${vd ? later : r.mods != null ? fmt(r.mods,0) : '<span class="muted">n/a (never built)</span>'}</td>
+    <td class="n">${vd ? later : r.modPct != null ? fmt(r.modPct,1) : '<span class="muted">n/a (never built)</span>'}</td>
+    <td class="c-need"><span class="tag c-${r.need}">${r.need}</span></td>
+    <td>${r.vmc ? esc(r.vmc) + tkTag(r.vmcTk) : '<span class="muted">never by VMC</span>'}</td>
+    <td class="prog c-prog">${progCell(r.tableName, r.name, r.qstatus || (r.queued ? 'Queued' : null))}</td></tr>`; }).join('');
+  endOf('#st', sview.length, 'statistic', 'statistics');
+  $('#st').classList.toggle('actmode', activity === 'Statistics');
+  const n = sview.filter(r => r.need === 'Update').length, nc = sview.filter(isConf).length;
+  renderActivities();
+  applyEmpty();
+  $('#stnote').textContent = `${sview.length} statistics shown, ${n} meet the update thresholds${nc ? `, ${nc} updated ${rangeText()} (to confirm)` : ''}. "% sampled" below 1 is highlighted: a resumable rebuild or a default-sample update leaves it there.`;
+  updateSSel();
+}
+function updateSSel() { $('#ssel').textContent = `${ssel.size} selected`; $('#addStats').disabled = ssel.size === 0 || !watched(); }
+$('#st tbody').addEventListener('change', e => { const k = e.target.dataset.skey; if (!k) return; e.target.checked ? ssel.add(k) : ssel.delete(k); updateSSel(); });
+$('#sall').addEventListener('change', e => { for (const r of sview) if (!r.queued && !r.recent) e.target.checked ? ssel.add(r.key) : ssel.delete(r.key); renderStats(); });
+document.querySelectorAll('#st th[data-k]').forEach(h => h.addEventListener('click', () => {
+  const k = h.dataset.k; sDir = sKey === k ? -sDir : (['table','name','kind','need','updated'].includes(k) ? 1 : -1); sKey = k; renderStats(); }));
+['#sNeed','#sKind','#fTable','#sRecent'].forEach(x => $(x).addEventListener('input', () => { ssel.clear(); renderStats(); }));
+$('#addStats').addEventListener('click', async () => {
+  const items = sview.filter(r => ssel.has(r.key)).map(r => ({ schema:r.schema, table:r.tableName, stat:r.name }));
+  const ticket = await askTicket(sview.filter(r => ssel.has(r.key)).map(r => `${r.table} (${r.name})`), 'Statistics');
+  if (ticket === null) return;
+  $('#addStats').disabled = true;
+  try {
+    const res = await api('/api/requeststats', { db: $('#db').value, ticket: ticket || null, items });
+    ssel.clear();
+    showMsg(res.results.map(x => `${x.object}: ${x.result}`).join('\n') + (res.job ? '\n' + res.job : ''), true);
+    await loadStats(); await loadQueue();
+  } catch (e) { showMsg(e.message, false); updateSSel(); }
+});
+
+$('#capture').addEventListener('click', async (ev) => {
+  if (!activity) { ev.stopImmediatePropagation(); $('#summary').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showMsg('Choose an activity first.', false); return; }
+  const b = $('#capture'); b.disabled = true; b.textContent = 'Capturing...';
+  try { const r = await api('/api/capture', { db: $('#db').value }); showMsg(`Capture ${r.CaptureRunId} done: ${r.IndexRows} index partitions, ${r.StatsRows} statistics, ${r.Seconds} s.`, true); await loadIndexes(); await loadStats(); if (activity) chooseActivity(activity); }
+  catch (e) { showMsg(e.message, false); }
+  b.disabled = false; b.textContent = 'Refresh capture';
+});
+
+async function loadQueue() {
+  const db = $('#db').value; if (!db) return;
+  const rg = getRange(), iso = ms => shortDt(ms).replace(' ', 'T') + ':00';
+  const q = await api('/api/queue?db=' + encodeURIComponent(db) + '&from=' + encodeURIComponent(iso(rg.from)) + '&to=' + encodeURIComponent(iso(rg.to)));
+  doneCount = q.filter(r => r.Status === 'Done').length;
+  const sig = db + '|' + q.map(r => r.QueueItemId + ':' + r.Status).join(',');
+  const changed = qsig !== null && qsig !== sig && qsig.split('|')[0] === db;
+  qsig = sig; qrows = q;
+  if (changed) { await loadIndexes(); await loadStats(); }   // an item started or finished: lists and cards follow
+  renderQueue();
+}
+const OPEN = ['Queued', 'Planned', 'Running', 'Paused'];
+// "In progress" cell: Not in progress, or status + progress bar + percent + estimate to complete
+function progCell(table, name, status) {
+  const q = qrows.find(r => OPEN.includes(r.Status) && r.TableName === table && r.ObjectName === name);
+  const st = (q && q.Status) || status;
+  if (!st) return '<span class="muted">Not in progress</span>';
+  let h = `<span class="tag s-${esc(st)}">${esc(st)}</span>`;
+  if (q && q.PercentComplete != null) {
+    h += `<br><span class="pct"><span style="width:${Math.min(100, q.PercentComplete)}%"></span></span>${fmt(q.PercentComplete,1)}%`;
+    if (q.PercentComplete > 0 && q.PercentComplete < 100 && q.PhaseSec)
+      h += `<br><span class="muted">&asymp; ${fmtDur(q.PhaseSec * (100 - q.PercentComplete) / q.PercentComplete)} to complete (estimate)</span>`;
+  } else if (st === 'Queued' || st === 'Planned') h += '<br><span class="muted">' + waitText(q ? qAct(q) : activity) + '</span>';
+  else if (st === 'Paused') h += '<br><span class="muted">paused; resumes in the next window</span>';
+  else if (st === 'Running') h += '<br><span class="muted">starting, no sample yet</span>';
+  return h;
+}
+function qAct(r) {
+  if (r.ItemType === 'Statistics') return 'Statistics';
+  if (r.Method === 'Reorganize' || (!r.Method && r.RequestedAction === 'Reorganize')) return 'Reorganize';
+  if (['InPlace', 'SpareFilegroup', 'PartitionByPartition'].includes(r.Method) || (!r.Method && r.RequestedAction === 'Rebuild')) return 'Rebuild';
+  const ix = lastAll.find(x => x.table.endsWith('.' + r.TableName) && x.index === r.ObjectName);
+  return ix ? ix.cat : 'Rebuild';
+}
+// Duration: how long it has been running, how long it took, or how long it has been waiting
+function durCell(r) {
+  const now = Date.now();
+  if (r.Status === 'Running' && r.StartedAt) return '<b>' + fmtDur((now - ts(r.StartedAt)) / 1000) + '</b><br><span class="muted">so far</span>';
+  if (r.EndedAt && r.StartedAt) return fmtDur(r.WorkSec != null && r.WorkSec > 0 ? r.WorkSec : (ts(r.EndedAt) - ts(r.StartedAt)) / 1000);
+  if (r.Status === 'Paused') return (r.WorkSec != null ? fmtDur(r.WorkSec) : '') + '<br><span class="muted">paused</span>';
+  if (r.RequestedAt) return '<span class="muted">waiting ' + fmtDur(Math.max(0, (now - ts(r.RequestedAt)) / 1000)) + '</span>';
+  return '<span class="muted">not started</span>';
+}
+function renderQueue() {
+  const fin = $('#qFinished').checked, rg = getRange();
+  const q = qrows.filter(r => (!activity || activity === 'OK' || qAct(r) === activity)
+                           // finished items whose run overlaps the look-back range (it was running, or ended, inside it)
+                           && (OPEN.includes(r.Status) || (fin && (ts(r.EndedAt) || Date.now()) >= rg.from && (ts(r.StartedAt || r.RequestedAt)) <= rg.to)));
+  $('#qTitle').textContent = activity && activity !== 'OK' ? ` \u00B7 ${activity === 'Statistics' ? 'statistics updates' : activity.toLowerCase() + 's'}` : '';
+  $('#qEmpty').style.display = q.length ? 'none' : 'block';
+  $('#qEmpty').textContent = fin ? `Nothing in progress, or running or finished ${rangeText()}, for this activity.` : 'Nothing in progress for this activity.';
+  $('#q tbody').innerHTML = q.map(r => `<tr>
+    <td class="n">${r.QueueItemId}</td>
+    <td>${esc(r.TableName)}.${esc(r.ObjectName)}${r.PartitionNumber != null ? ' <span class="muted">p' + r.PartitionNumber + '</span>' : ''}${r.ItemType === 'Statistics' ? ' <span class="muted">(statistic)</span>' : ''}</td>
+    <td><span class="tag s-${esc(r.Status)}">${esc({ Queued:'Queued', Planned:'Queued (planned)', Running:'In progress', Paused:'Paused', Done:'Done', Failed:'Failed', Skipped:'Skipped', Cancelled:'Cancelled' }[r.Status] || r.Status)}</span></td>
+    <td class="q-ix">${esc(r.Method)}${r.Resumable === 'Y' ? ' <span class="muted">resumable</span>' : r.TempdbSort === 'Y' ? ' <span class="muted">sort in tempdb</span>' : ''}${r.RequestedAction ? '<br><span class="muted">asked: ' + esc(r.RequestedAction) + '</span>' : ''}</td>
+    <td class="q-ix">${r.Method === 'Reorganize' ? esc(r.FromFilegroup || '') + '<br><span class="muted">in place</span>'
+                      : r.FromFilegroup ? esc(r.FromFilegroup) + ' &rarr; ' + esc(r.ToFilegroup) : ''}</td>
+    <td class="n q-ix">${r.Method === 'Reorganize' ? '<span class="muted" title="a reorganize compacts in place: no new copy">none</span>' : fmt(r.PredictedCopyGB,2)}</td>
+    <td>${r.PercentComplete != null ? `<span class="pct"><span style="width:${Math.min(100, r.PercentComplete)}%"></span></span>${fmt(r.PercentComplete,1)}% <span class="muted">${esc(r.ProgressSource)}${r.IsEstimate ? ', estimate' : ''}</span>`
+           + (r.PercentComplete > 0 && r.PercentComplete < 100 && r.PhaseSec ? `<br><span class="muted">&asymp; ${fmtDur(r.PhaseSec * (100 - r.PercentComplete) / r.PercentComplete)} left (estimate from this phase's pace)</span>` : '')
+         : r.Status === 'Running' ? (r.ItemType === 'Statistics' ? '<span class="muted">running (SQL Server gives no percentage for UPDATE STATISTICS)</span>' : '<span class="muted">starting / no sample yet</span>')
+         : (r.Status === 'Queued' || r.Status === 'Planned') ? '<span class="muted">' + waitText(qAct(r)) + '</span>'
+         : r.Status === 'Done' && r.WorkSec != null ? `<span class="pct"><span style="width:100%"></span></span>done in ${fmtDur(r.WorkSec)}`
+         : r.Status === 'Paused' && r.WorkSec != null ? `paused after ${fmtDur(r.WorkSec)} of work` : ''}</td>
+    <td>${esc(r.RequestedBy)}<br><span class="muted">${esc(r.RequestedAt)} &middot; ${esc(r.RequestSource)}</span></td>
+    <td>${r.Ticket ? `<span class="tk" title="change ticket">&#127915; ${esc(r.Ticket)}</span>` : '<span class="tk none">none</span>'}</td>
+    <td>${r.StartedAt ? esc(r.StartedAt) : '<span class="muted">not yet</span>'}</td>
+    <td>${r.EndedAt ? esc(r.EndedAt) : '<span class="muted">' + (r.StartedAt ? 'running' : 'not yet') + '</span>'}</td>
+    <td class="n">${durCell(r)}</td>
+    <td class="why q-ix" title="${esc(r.Why)}">${esc(r.Method === 'Reorganize' ? String(r.Why || '').replace(/Predicted: .*?(?=REORGANIZE)/, '') : r.Why)}</td></tr>`).join('');
+  endOf('#q', q.length, 'queue item', 'queue items');
+  $('#q').classList.toggle('statmode', activity === 'Statistics');
+  applyEmpty();
+}
+$('#qFinished').addEventListener('change', renderQueue);
+function rangeChanged() { if (hasCapture) render(); renderStats(); loadQueue(); }
+$('#period').addEventListener('change', () => {
+  const c = $('#period').value === 'custom';
+  $('#custRange').style.display = c ? 'flex' : 'none';
+  if (c) {
+    const loc = ms => shortDt(ms).replace(' ', 'T');
+    if (!$('#rFrom').value) $('#rFrom').value = loc(Date.now() - 86400000);
+    if (!$('#rTo').value) $('#rTo').value = loc(Date.now());
+    $('#rFrom').focus();
+    if (!custom) return;                       // wait for Apply
+  } else custom = null;
+  rangeChanged();
+});
+$('#rApply').addEventListener('click', () => {
+  const f = new Date($('#rFrom').value).getTime(), t = new Date($('#rTo').value).getTime();
+  if (!f || !t || f >= t) { showMsg('Custom range: give a From that is earlier than To.', false); return; }
+  custom = { from: f, to: t };
+  showMsg(`Look back: ${shortDt(f)} to ${shortDt(t)}.`, true);
+  rangeChanged();
+});
+
+(async () => {
+  try {
+    await loadDbs();
+    await loadIndexes(); await loadStats(); await loadQueue();
+    const want = QP.get('focus') === 'stats' ? 'Statistics' : QP.get('cat');
+    if (hasCapture && ['Rebuild', 'Reorganize', 'OK', 'Statistics'].includes(want)) chooseActivity(want);
+  }
+  catch (e) { showMsg(e.message, false); }
+  liveStart();
+})();
+
+/* ---------------------------------------------------------------- live refresh: every 15 s, with a counter and Refresh now */
+const LIVE_SEC = 15;
+let liveNext = 0, liveAt = null, liveBusy = false, lastKick = 0;
+async function liveTick(full) {
+  if (liveBusy) return; liveBusy = true; $('#live').classList.add('busy'); $('#liveTxt').textContent = 'refreshing...';
+  try {
+    await loadWindow();                                  // the window may have opened or closed since the last look
+    if (full) { await loadIndexes(); await loadStats(); }
+    await loadQueue();
+    // a rebuild is waiting and its window is open: start the Run queue job now rather than at its next scheduled check
+    const waiting = qrows.some(r => (r.Status === 'Queued' || r.Status === 'Planned') && qAct(r) === 'Rebuild');
+    const running = qrows.some(r => r.Status === 'Running');
+    if (waiting && !running && win && win.IsEnabled && win.MinutesLeft != null && win.AllowRebuild && Date.now() - lastKick > 60000) {
+      lastKick = Date.now();
+      try { const k = await api('/api/kick', {}); if (k.job === 'started') showMsg('The maintenance window is open: the VMC - Run queue job was started for the waiting rebuild.', true); } catch (e) { }
+    }
+    if (activity === 'Rebuild' || activity === 'Reorganize' || activity === 'Statistics') runInfo();
+    liveAt = new Date();
+  } catch (e) { }
+  liveBusy = false; $('#live').classList.remove('busy');
+  liveNext = LIVE_SEC; liveShow();
+}
+function liveShow() {
+  if (liveBusy) return;
+  const p = n => String(n).padStart(2, '0');
+  $('#liveTxt').textContent = liveAt
+    ? `Live: updated ${p(liveAt.getHours())}:${p(liveAt.getMinutes())}:${p(liveAt.getSeconds())} \u00B7 next refresh in ${liveNext} s`
+    : `Live: refreshes every ${LIVE_SEC} s`;
+}
+function liveStart() {
+  liveAt = new Date(); liveNext = LIVE_SEC; liveShow();
+  setInterval(() => { if (liveBusy) return; liveNext -= 1; if (liveNext <= 0) liveTick(false); else liveShow(); }, 1000);
+}
+$('#liveNow').addEventListener('click', () => liveTick(true));
+</script>
+</body></html>

@@ -82,7 +82,8 @@ h2{font-size:clamp(26px,3vw,36px)}
       <h1>Index Command Center</h1>
       <p>Index maintenance for SQL Server that measures first, lets you choose, asks for the change ticket, and runs only what you queued: rebuilds inside the maintenance window, online and resumable, with live progress and a before-and-after report.</p>
       <div class="btns">
-        <a class="btn pri" href="#demo">Try the demo</a>
+        <a class="btn pri" href="demo/">Open the full demo</a>
+        <a class="btn sec" href="#demo">Quick preview</a>
         <a class="btn sec" href="https://github.com/lachungo/sql-server-index-maintenance-command-center">Source on GitHub</a>
       </div>
     </div>
@@ -156,6 +157,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
 .mod .acts button{min-height:42px;padding:0 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .mod .acts button.go{background:var(--blue);color:#fff;border-color:var(--blue)}
 .err{color:var(--rb);font-size:13px;min-height:18px;margin-top:6px}
+.fullcta{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;background:#0c1426;color:#dbe4f5;border-radius:12px;padding:14px 16px}
+.fullcta b{color:#fff}
 </style>
 <section class="band demo-band" id="demo"><div class="wrap">
   <div class="app" role="region" aria-label="Interactive demo">
@@ -177,6 +180,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
       <div id="listArea"></div>
       <h3 class="qh">Queue <span class="note" id="qnote">(live)</span></h3>
       <div id="queueArea"></div>
+      <div class="fullcta"><div><b>This is a quick preview.</b> The full demo is the real console: instances and health pies, maintenance windows, every database, the queue with live progress, and the HTML report.</div><a class="btn pri" href="demo/">Open the full demo &rarr;</a></div>
       <p class="note" style="margin:12px 0 0">Demo: a replay of measured lab runs on SQL Server 2025 Developer (11 Dec 2026), sped up 4&times; for rebuilds and 15&times; for reorganize. Durations shown are lab time. Nothing here connects to a server.</p>
     </div>
   </div>

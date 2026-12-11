@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Command Center demo: instances</title>
+<style>
+  tfoot.endrow td { text-align:center; color:#475569; font-weight:600; font-size:12px; padding:10px 8px; background:#f1f5f9; border-top:2px solid var(--line); letter-spacing:.02em; }
+  tfoot.endrow b { color:#334155; }
+  #dbs tr.came td { background:#ecfdf5; box-shadow:inset 0 0 0 9999px rgba(74,222,128,.10); }
+  #dbs tr.came td:first-child { border-left:4px solid #22c55e; font-weight:600; }
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --accent:#2563eb;
+          --good:#0aac23; --done:#8fd99a; --red:#dc3c3d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI", Arial, sans-serif; }
+  header { background:var(--ink); color:#fff; padding:18px 24px; }
+  header .brand { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#93c5fd; }
+  header h1 { margin:2px 0 0; font-size:20px; font-weight:600; }
+  .layout { display:grid; grid-template-columns:320px 1fr; gap:20px; padding:18px 24px 40px; max-width:1500px; margin:0 auto; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .inst { position:relative; border:1px solid #cbd5e1; border-left:6px solid #94a3b8; border-radius:10px; padding:14px 14px 12px 16px;
+          margin-bottom:10px; cursor:pointer; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.08);
+          transition:box-shadow .15s, transform .15s, background .15s; }
+  .inst:hover { box-shadow:0 4px 14px rgba(15,23,42,.14); transform:translateY(-1px); }
+  .inst.ready { border-left-color:var(--good); } .inst.issue { border-left-color:var(--red); }
+  .inst.sel { background:#eff6ff; border-color:var(--accent); border-left-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+  .inst .name { font-weight:700; font-size:16px; color:var(--ink); word-break:break-all; }
+  .inst .sub { color:var(--muted); font-size:12px; margin-top:2px; }
+  .inst .row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .pill.ok { background:#dcfce7; color:#166534; } .pill.bad { background:#fee2e2; color:#991b1b; white-space:normal; }
+  .inst .go { font-size:12px; font-weight:600; color:var(--accent); }
+  .inst .envtxt { font-weight:600; font-size:14px; color:#475569; }
+  .inst.prod .envtxt { color:#b91c1c; }
+  .inst .envrow select { width:auto; padding:3px 8px; font-size:12px; }
+  .grp { display:flex; align-items:center; gap:8px; margin:14px 0 8px; padding:5px 10px; border-radius:6px; font-size:12px;
+         font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .grp:first-child { margin-top:0; }
+  .grp .cnt { margin-left:auto; font-weight:600; opacity:.8; }
+  .grp-Prod { background:#fee2e2; color:#991b1b; } .grp-QA { background:#fef3c7; color:#92400e; }
+  .grp-Dev { background:#dbeafe; color:#1e40af; } .grp-Lab { background:#ede9fe; color:#5b21b6; } .grp-none { background:#f1f5f9; color:#475569; }
+  .env { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.04em; }
+  .env-Prod { background:#dc2626; color:#fff; } .env-QA { background:#f59e0b; color:#1f2937; }
+  .env-Dev { background:#2563eb; color:#fff; } .env-Lab { background:#7c3aed; color:#fff; } .env-none { background:#e2e8f0; color:#475569; }
+  .prodbar { background:#dc2626; color:#fff; padding:8px 14px; border-radius:8px; font-weight:600; margin-bottom:12px; display:none; }
+  .st { font-size:12px; } .st.ok { color:#166534; } .st.bad { color:#991b1b; }
+  input, select, button { font:inherit; }
+  input[type=text], select { border:1px solid #cbd5e1; border-radius:6px; padding:5px 8px; background:#fff; width:100%; }
+  button { border:1px solid #cbd5e1; background:#fff; border-radius:6px; padding:5px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button.rm { border:1px solid #fca5a5; background:#fff; color:#991b1b; padding:4px 12px; font-size:12px; font-weight:600; }
+  button.rm:hover { background:#fee2e2; }
+  code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+  label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .msg { margin:8px 0 0; padding:8px 10px; border-radius:8px; display:none; white-space:pre-wrap; font-size:13px; }
+  .msg.ok { display:block; background:#dcfce7; color:#14532d; } .msg.err { display:block; background:#fee2e2; color:#7f1d1d; }
+  .controls { display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; margin-bottom:12px; }
+  .controls label { margin:0; min-width:180px; }
+  .note { color:var(--muted); font-size:12px; }
+  .welcome { padding:26px 28px; }
+  .welcome .lead { font-size:15px; color:#334155; margin:0 0 18px; }
+  .welcome .cards { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-bottom:16px; }
+  .welcome .cards > div { border:1px solid var(--line); border-radius:10px; padding:14px; background:#f8fafc; }
+  .welcome .cards p { margin:6px 0 0; color:#334155; font-size:13px; }
+  .welcome .ic { width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; font-weight:600;
+                 display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+  .warn { color:#92400e; font-size:12px; }
+  .pies { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .pie { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; cursor:pointer; transition:box-shadow .15s; }
+  .pie:hover { box-shadow:0 2px 10px rgba(15,23,42,.10); }
+  .pie h3 { margin:0 0 2px; font-size:15px; } .pie .q { color:var(--muted); font-size:12px; margin-bottom:6px; }
+  .pie svg { display:block; margin:4px auto 6px; }
+  .pie svg path { stroke:#fff; stroke-width:2; }
+  .legend { list-style:none; margin:0; padding:0; font-size:13px; }
+  .legend li { display:grid; grid-template-columns:14px 18px 1fr auto auto; gap:6px; align-items:center; padding:3px 0; }
+  .sw { width:12px; height:12px; border-radius:3px; }
+  .legend .n { font-variant-numeric:tabular-nums; text-align:right; min-width:34px; }
+  .legend .p { font-variant-numeric:tabular-nums; color:var(--muted); text-align:right; min-width:44px; }
+  .open { margin-top:10px; font-size:13px; color:var(--accent); font-weight:600; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:13px; margin-top:16px; }
+  th { text-align:left; background:#f1f5f9; color:#334155; font-weight:600; padding:7px 9px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:6px 9px; border-bottom:1px solid var(--line); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .red { color:var(--red); font-weight:600; }
+  button.nw { border:1px solid #dc2626; background:#fff; color:#b91c1c; font-weight:700; padding:3px 12px; font-size:12px; border-radius:999px; }
+  button.nw:hover { background:#dc2626; color:#fff; }
+  .modal { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; z-index:20; }
+  .modal .box { background:#fff; border-radius:12px; padding:22px 24px; width:520px; max-width:94vw; box-shadow:0 20px 50px rgba(15,23,42,.3); }
+  .modal h3 { margin:0 0 4px; font-size:18px; }
+  .modal .days { display:flex; gap:8px; flex-wrap:wrap; font-size:13px; }
+  .modal .days label { flex-direction:row; align-items:center; gap:4px; color:var(--ink); margin:0; }
+  .modal .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .modal .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+  .wspan2 { font-size:13px; white-space:nowrap; } .wspan { color:var(--muted); font-size:12px; white-space:nowrap; }
+  a.wbtn, a.rbtn { display:inline-block; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; text-decoration:none; white-space:nowrap;
+                   transition:background .15s, color .15s, box-shadow .15s; }
+  a.wbtn { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+  a.wbtn:hover { background:#16a34a; color:#fff; border-color:#16a34a; box-shadow:0 2px 8px rgba(22,163,74,.3); }
+  a.rbtn { background:#fce7f3; color:#9d174d; border:1px solid #f9a8d4; }
+  a.rbtn:hover { background:#db2777; color:#fff; border-color:#db2777; box-shadow:0 2px 8px rgba(219,39,119,.3); }
+  .live { margin-top:6px; font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .live .dot { width:7px; height:7px; border-radius:50%; background:#22c55e; }
+  .live.busy .dot { background:#f59e0b; animation:pulse 1s infinite; }
+  .live a { color:var(--accent); cursor:pointer; text-decoration:none; } .live a:hover { text-decoration:underline; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  a.mw { color:var(--accent); cursor:pointer; text-decoration:none; font-size:13px; } a.mw:hover { text-decoration:underline; }
+  .wclosed { color:#b45309; font-size:12px; } .wopen { color:#15803d; font-size:12px; }
+  a.chg { font-size:12px; margin-left:6px; cursor:pointer; color:var(--accent); text-decoration:underline; }
+  .cwnow { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:13px; }
+  .cwmode { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; font-size:13px; }
+  .cwmode label { flex-direction:row; align-items:center; gap:6px; color:var(--ink); margin:0; }
+  .cwwarn { background:#fffbeb; border:1px solid #fde68a; color:#78350f; border-radius:8px; padding:8px 12px; margin-bottom:8px; font-size:13px; }
+  .cwhist { margin-top:10px; font-size:13px; } .cwhist summary { cursor:pointer; color:var(--accent); }
+  .cwhist table { margin-top:6px; font-size:12px; }
+  #tip { position:fixed; pointer-events:none; background:var(--ink); color:#fff; font-size:12px; padding:6px 9px; border-radius:6px; display:none; max-width:280px; z-index:9; }
+  @media (max-width:1100px) { .layout { grid-template-columns:1fr; } .pies { grid-template-columns:1fr; } }
+</style><style>
+.demobar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;
+  padding:7px 14px;background:linear-gradient(90deg,#0e7490,#1d4ed8);color:#fff;font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+.demobar a{color:#fff;text-decoration:underline;cursor:pointer;font-weight:600}
+.demobar span{font-weight:400;opacity:.92}
+</style>
+<script src="demo-api.js"></script>
+</head>
+<body>
+<div class="demobar">Demo<span>&middot; a replay of a lab recording (CHIEF_LUI\SQL01, 11 Dec 2026) &middot; nothing here connects to a server &middot; queued work is replayed faster than real time</span>
+<a href="../">Back to the product page</a> <a onclick="iccDemoReset()">Reset demo</a></div>
+<header>
+  <div class="brand">SQL-IT-Tech Solutions &middot; Index Maintenance Command Center</div>
+  <h1>Instances and index health</h1>
+</header>
+<div class="layout">
+  <aside>
+    <div class="panel">
+      <h2>Add an instance</h2>
+      <label>Instance (SERVER, SERVER\INSTANCE or SERVER,PORT)<input type="text" id="newName" placeholder="e.g. PRODSQL01\SALES"></label>
+      <label>Environment<select id="newEnv"><option value="">Choose...</option><option>Prod</option><option>QA</option><option>Dev</option><option>Lab</option></select></label>
+      <button class="primary" id="addBtn">Add instance</button>
+      <div class="msg" id="addMsg"></div>
+      <p class="note">The page checks the instance with your Windows login and shows what it finds (reachable,
+      VMC installed). Its pies fill once VMC (VLDBMaint with Step 11) is installed there.
+      Removing an instance only takes it off this list.</p>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>Instances</h2>
+      <div id="list"><span class="note">Checking instances...</span></div>
+      <p class="note" style="margin-bottom:0">Click an instance to see its health.</p>
+    </div>
+  </aside>
+
+  <main>
+    <div id="welcome" class="panel welcome">
+      <h2 style="font-size:20px;margin-bottom:6px">Welcome to the Index Maintenance Command Center</h2>
+      <p class="lead">One place to see, instance by instance, whether index and statistics maintenance is keeping up,
+      and to act on it without guesswork.</p>
+      <div class="cards">
+        <div><div class="ic">1</div><b>Pick an instance</b><p>Choose one from the list on the left, or add one at the top.
+          The page connects with your Windows login and checks that VMC is installed there.</p></div>
+        <div><div class="ic">2</div><b>Read three pie charts</b><p><b>Rebuild</b>, <b>Reorganize</b> and <b>Update statistics</b>:
+          green is healthy or maintained in your time range; <span style="color:var(--red);font-weight:600">red</span> is work
+          the latest measurement says is needed and has not been done since.</p></div>
+        <div><div class="ic">3</div><b>Act on the red</b><p>Click a chart to open the index page for that instance, already filtered.
+          Tick what to maintain; a SQL Agent job plans it (space, log, method, with the reason written down) and runs it in the maintenance window.</p></div>
+      </div>
+      <p class="note">Every number comes from measurements stored on that instance (captures of fragmentation, page density and statistics)
+      and from the work VMC recorded. Nothing on this page changes a database: it reads, and it lets you queue requests.
+      Healthy indexes are never flagged just because time has passed.</p>
+    </div>
+
+    <div id="healthView" style="display:none">
+    <div class="prodbar" id="prodBar">&#9888; PRODUCTION Environment - Exercise caution, and get the necessary approvals before you queue any work.</div>
+    <div class="panel">
+      <div class="controls">
+        <div><div class="note">Instance</div><div style="display:flex;gap:10px;align-items:center"><span id="instTitle" style="font-size:17px;font-weight:600">&mdash;</span><span id="instEnv"></span></div></div>
+        <label>Database<select id="db"><option value="">All databases</option></select></label>
+        <label>Time range<select id="days">
+          <option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option>
+          <option value="60">Last 60 days</option><option value="90">Last 90 days</option></select></label>
+        <button id="refresh">Refresh</button>
+      </div>
+      <div id="capNote" class="note"></div>
+      <div class="live" id="live"><span class="dot"></span><span id="liveTxt">loading...</span> &middot; <a id="liveNow" title="Refresh the pies and the databases list now">&#10227; Refresh now</a></div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="pies" style="margin-top:14px">
+      <div class="pie" data-cat="Rebuild"><h3>Rebuild</h3><div class="q">Indexes whose fragmentation or page density calls for a rebuild</div><div class="chart"></div></div>
+      <div class="pie" data-cat="Reorganize"><h3>Reorganize</h3><div class="q">Indexes in the reorganize band (fragmented, pages still dense)</div><div class="chart"></div></div>
+      <div class="pie" data-cat="Statistics"><h3>Update statistics</h3><div class="q">Statistics that meet the update thresholds</div><div class="chart"></div></div>
+    </div>
+
+    <table id="dbs"><thead><tr>
+      <th>Database</th><th>Measured (capture)</th><th class="n">Indexes</th>
+      <th class="n">Rebuild: red</th><th class="n">Reorganize: red</th><th class="n">Statistics</th><th class="n">Statistics: red</th>
+      <th class="n">Open queue items</th><th>Watched by VMC</th><th></th>
+    </tr></thead><tbody></tbody></table>
+    <p class="note">Red = the latest capture measured that the work is needed, and VMC has not done it since that capture
+    (work done earlier does not count: the index changed again after it). The time range sets what counts as "done in range",
+    and how many of the red were not touched at all in that time.
+    "Done in range" for indexes counts work VMC recorded (SQL Server keeps no date of the last rebuild or reorganize);
+    for statistics it is SQL Server's own last-updated date. Healthy indexes stay green however long ago they were touched:
+    an index that does not need work is not maintained just because time passed.</p>
+    </div>
+  </main>
+</div>
+<div id="tip"></div>
+<div class="modal" id="cwModal"><div class="box" style="width:600px">
+  <h3>Maintenance window</h3>
+  <div class="note" id="cwInst" style="margin-bottom:10px"></div>
+  <div class="prodbar" id="cwProd" style="display:none;margin-bottom:12px">&#9888; PRODUCTION Environment - Exercise caution. Setting a window runs nothing; the change ticket is asked when work is queued.</div>
+  <label>Database<select id="cwDbSel"></select></label>
+  <div class="cwnow" id="cwNow"></div>
+  <div class="note" style="margin-bottom:4px">Days</div>
+  <div class="days" id="cwDays"></div>
+  <div class="two" style="margin-top:8px">
+    <label>Starts<input type="time" id="cwStart" value="22:00"></label>
+    <label>Ends (earlier than start = crosses midnight)<input type="time" id="cwEnd" value="04:00"></label>
+  </div>
+  <div class="days" style="margin-top:8px">
+    <label><input type="checkbox" id="cwAr" checked> allows rebuild</label>
+    <label><input type="checkbox" id="cwAo" checked> allows reorganize</label>
+    <label><input type="checkbox" id="cwAs" checked> allows statistics</label>
+    <label><input type="checkbox" id="cwEn" checked> enabled</label>
+  </div>
+  <p class="note">This sets the window of the database chosen above only. Rebuilds run only inside it; reorganize and statistics do not wait
+  for it (vmc.Config). Items already queued follow the new window at the runner's next check: nothing is re-queued. Setting a window runs nothing,
+  so no change ticket is asked here: it is asked when someone queues a rebuild, reorganize or statistics update. Every change is written to
+  <code>vmc.AuditLog</code> with who, when and the old and new window.</p>
+  <div class="msg" id="cwMsg"></div>
+  <details class="cwhist"><summary>Recent window changes for this database</summary><div id="cwHist" class="note">loading...</div></details>
+  <div class="actions"><button id="cwCancel">Cancel</button><button class="primary" id="cwSave">Save window</button></div>
+</div></div>
+<div class="modal" id="watchModal"><div class="box">
+  <h3>Watch <span id="wDb"></span></h3>
+  <div class="note" id="wInst" style="margin-bottom:12px"></div>
+  <div class="prodbar" id="wProd" style="display:none;margin-bottom:12px">&#9888; PRODUCTION Environment - Exercise caution, and get the necessary approvals before you watch a production database. Watching runs nothing; the change ticket is asked when work is queued.</div>
+  <label>Maintenance window (VMC only starts work for this database inside it)<select id="wWin"></select></label>
+  <div id="wNew" style="display:none">
+    <input type="hidden" id="wName" value="">
+    <div class="note" style="margin-bottom:4px">Days</div>
+    <div class="days" id="wDays"></div>
+    <div class="two" style="margin-top:8px">
+      <label>Starts<input type="time" id="wStart" value="22:00"></label>
+      <label>Ends (earlier than start = crosses midnight)<input type="time" id="wEnd" value="04:00"></label>
+    </div>
+  </div>
+  <input type="hidden" id="wTicket" value="">
+  <p class="note">Watching only registers the database (<code>vmc.TargetDatabase</code>, enabled). Nothing runs until someone queues work for it;
+  then the SQL Agent job runs it only inside this window. Spare filegroups FG_Spare_A / FG_Spare_B are created only when a move needs them.</p>
+  <div class="msg" id="wMsg"></div>
+  <div class="actions"><button id="wCancel">Cancel</button><button class="primary" id="wSave">Start watching</button></div>
+</div></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const fmt = (v, d) => v == null ? '' : Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+let instances = [], cur = null, home = '', health = [];
+const C = { good:'#0aac23', done:'#8fd99a', red:'#dc3c3d', empty:'#e2e8f0' };
+
+function show(id, t, ok) { const m = $(id); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+async function api(path, body) {
+  const r = await fetch(path, body ? { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+/* ------------------------------------------------ instances */
+async function loadInstances(selectName) {
+  const d = await api('/api/instances');
+  instances = d.instances; home = d.home;
+  if (!cur) $('#days').value = String([7,14,30,60,90].includes(d.defaultDays) ? d.defaultDays : 30);
+  // nothing is selected until the user clicks one, except when coming back to the databases list
+  const want = selectName || (cur && cur.name) || (location.hash === '#databases' ? d.home : null);
+  renderList();
+  const pick = want && instances.find(i => i.name === want);
+  if (pick) select(pick.name); else { cur = null; showWelcome(); }
+}
+const ENVS = ['Prod', 'QA', 'Dev', 'Lab'];
+const envBadge = e => e ? `<span class="env env-${e}">${e === 'Prod' ? '&#9888; ' : ''}${e}</span>` : '<span class="env env-none">not set</span>';
+function renderList() {
+  const groups = [...ENVS, null].map(e => ({ env: e, items: instances.filter(i => (i.env || null) === e) })).filter(g => g.items.length);
+  $('#list').innerHTML = groups.map(g => `
+    <div class="grp grp-${g.env || 'none'}">${g.env ? g.env + (g.env === 'Prod' ? ' &middot; production' : '') : 'Environment not set'}
+      <span class="cnt">${g.items.length}</span></div>` + g.items.map(i => {
+    const sel = cur && cur.name === i.name;
+    return `
+    <div class="inst ${i.ok ? 'ready' : 'issue'} ${sel ? 'sel' : ''} ${i.env === 'Prod' ? 'prod' : ''}" data-name="${esc(i.name)}" title="Show the health of ${esc(i.name)}">
+      <div class="name">${esc(i.name)} <span class="envtxt">(${esc(i.env || 'environment not set')})</span></div>
+      <div class="sub">${i.version ? 'SQL Server ' + esc(i.version) + (i.edition ? ' &middot; ' + esc(i.edition) : '') : ''}</div>
+      <div class="row">
+        <span class="pill ${i.ok ? 'ok' : 'bad'}">${i.ok ? '&#10003; VMC ready' : '&#9888; ' + esc(i.status)}</span>
+        <button class="rm" data-remove="${esc(i.name)}">Remove</button>
+      </div>
+      <div class="row envrow"><span class="note">Environment</span>
+          <select data-env="${esc(i.name)}">${i.env ? '' : '<option value="">Choose...</option>'}${ENVS.map(e => `<option ${e === i.env ? 'selected' : ''}>${e}</option>`).join('')}</select></div>
+      ${i.ok ? `<a class="go mw" data-mw="${esc(i.name)}" style="margin-top:8px;display:inline-block" title="Set the maintenance window of each database on ${esc(i.name)}">&#128339; Manage maintenance windows &rarr;</a>` : ''}
+    </div>`; }).join('')).join('') || '<span class="note">No instances yet. Add one above.</span>';
+}
+$('#list').addEventListener('change', async e => {
+  const n = e.target.dataset.env; if (!n || !e.target.value) return;
+  const i = instances.find(x => x.name === n);
+  if (e.target.value === 'Prod' || (i && i.env === 'Prod')) {
+    if (!window.confirm(`Mark ${n} as ${e.target.value}?`)) { renderList(); return; }
+  }
+  try { const r = await api('/api/instances/env', { name: n, env: e.target.value }); show('#addMsg', r.result, true); await loadInstances(cur && cur.name); }
+  catch (err) { show('#addMsg', err.message, false); }
+});
+$('#list').addEventListener('click', async e => {
+  const rm = e.target.dataset.remove;
+  if (rm) {
+    e.stopPropagation();
+    if (!window.confirm(`Remove ${rm} from this list?\n\nOnly the list changes: nothing on ${rm} is touched, and you can add it back at any time.`)) return;
+    try { const r = await api('/api/instances/remove', { name: rm }); show('#addMsg', r.result, true); if (cur && cur.name === rm) cur = null; await loadInstances(); }
+    catch (err) { show('#addMsg', err.message, false); }
+    return;
+  }
+  if (e.target.closest('select')) return;
+  const mw = e.target.closest('[data-mw]');
+  if (mw) { e.stopPropagation(); if (!cur || cur.name !== mw.dataset.mw) await select(mw.dataset.mw); openWindowDialog(null); return; }
+  const card = e.target.closest('.inst'); if (card) select(card.dataset.name);
+});
+$('#addBtn').addEventListener('click', async () => {
+  const name = $('#newName').value.trim(), env = $('#newEnv').value;
+  if (!name) { show('#addMsg', 'Type the instance name.', false); return; }
+  if (!env) { show('#addMsg', 'Choose the environment (Prod, QA, Dev or Lab) so the instance is grouped and labelled correctly.', false); return; }
+  const b = $('#addBtn'); b.disabled = true; b.textContent = 'Checking...';
+  try {
+    const r = await api('/api/instances', { name, env });
+    show('#addMsg', r.result, true); $('#newName').value = ''; $('#newEnv').value = '';
+    await loadInstances(name);
+  } catch (err) { show('#addMsg', err.message, false); }
+  b.disabled = false; b.textContent = 'Add instance';
+});
+
+/* ------------------------------------------------ health */
+function showWelcome() { $('#welcome').style.display = 'block'; $('#healthView').style.display = 'none'; renderList(); }
+async function select(name) {
+  cur = instances.find(i => i.name === name); renderList();
+  $('#welcome').style.display = 'none'; $('#healthView').style.display = 'block';
+  $('#instTitle').textContent = cur ? cur.name : '\u2014';
+  $('#instEnv').innerHTML = cur ? envBadge(cur.env) : '';
+  $('#prodBar').style.display = cur && cur.env === 'Prod' ? 'block' : 'none';
+  $('#msg').className = 'msg';
+  if (!cur || !cur.ok) {
+    health = []; draw();
+    if (cur) {
+      const m = $('#msg'); m.className = 'msg err';
+      m.innerHTML = `<b>${esc(cur.name)}</b>: ${esc(cur.status)}` + (/^Unreachable/.test(cur.status) ? '' :
+        `<br>To install VMC there, run Step 4, Step 7, Step 8 and Step 11 against it, for example:<br>
+         <code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\VMC_Install_Instance.ps1 -SqlInstance '${esc(cur.name)}'</code><br>
+         then press Refresh.`);
+      $('#db').innerHTML = '<option value="">All databases</option>';
+    }
+    return;
+  }
+  await loadHealth(true);
+  // came back from a database page: show the databases table and mark the database you were on
+  if (location.hash === '#databases') {
+    const from = LQ.get('from');
+    const row = from && [...document.querySelectorAll('#dbs tbody tr')].find(tr => tr.cells[0] && tr.cells[0].textContent.trim() === from);
+    if (row) row.classList.add('came');
+    ($('#dbs')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', location.pathname + (cur ? '?instance=' + encodeURIComponent(cur.name) : ''));
+  }
+}
+async function loadHealth(resetDb) {
+  if (!cur) return;
+  try {
+    const [d] = await Promise.all([api(`/api/health?instance=${encodeURIComponent(cur.name)}&days=${$('#days').value}`), loadWindows()]);
+    health = d.rows; liveAt = new Date(); liveNext = LIVE_SEC; liveShow();
+    if (resetDb) {
+      $('#db').innerHTML = '<option value="">All databases</option>' +
+        health.map(r => `<option value="${esc(r.DatabaseName)}">${esc(r.DatabaseName)}${r.IsWatched ? '' : ' (not watched)'}</option>`).join('');
+    }
+    draw();
+  } catch (err) { show('#msg', err.message, false); }
+}
+$('#days').addEventListener('change', () => loadHealth(false));
+$('#db').addEventListener('change', draw);
+$('#refresh').addEventListener('click', async () => { await loadInstances(); });
+
+function rowsShown() { const db = $('#db').value; return health.filter(r => !db || r.DatabaseName === db); }
+function sum(rows, k) { return rows.reduce((a, r) => a + (r[k] || 0), 0); }
+
+function draw() {
+  const rows = rowsShown(), days = $('#days').value;
+  const caps = rows.filter(r => r.CapturedAt);
+  const oldest = caps.reduce((a, r) => Math.max(a, r.CaptureAgeHours || 0), 0);
+  const stale = rows.some(r => r.CaptureStale);
+  $('#capNote').innerHTML = !rows.length ? (cur && cur.ok ? `<span class="warn">&#9888; No user databases found on ${esc(cur.name)}. System databases (master, model, msdb, tempdb), VLDBMaint, database snapshots and databases that are not ONLINE are not listed.</span>` : '') :
+    (caps.length ? `Measured state from the latest capture of ${caps.length} of ${rows.length} database(s) (oldest ${fmt(oldest,1)} h ago). Range: work done since ${esc((rows[0].RangeStart || '').slice(0,16))}.`
+       + (caps.length < rows.length ? ` ${rows.length - caps.length} database(s) have no capture yet and count as empty: open one and press Refresh capture.` : '')
+       : 'No capture yet: open a database and press Refresh capture.')
+    + (stale ? ' <span class="warn">&#9888; Some indexes were maintained after their capture: take a new capture for the current state.</span>' : '');
+  const pies = [
+    { cat:'Rebuild', noun:'index', red: sum(rows,'RebuildRed'), old: sum(rows,'RebuildRedOld'), done: sum(rows,'RebuildDone'), good: sum(rows,'RebuildHealthy'), gb: sum(rows,'RebuildRedGB'),
+      lred:'Needs a rebuild now, not rebuilt since it was measured', ldone:`Rebuilt in the last ${days} days, healthy now`, lgood:'Healthy (measured)' },
+    { cat:'Reorganize', noun:'index', red: sum(rows,'ReorgRed'), old: sum(rows,'ReorgRedOld'), done: sum(rows,'ReorgDone'), good: sum(rows,'ReorgHealthy'), gb: sum(rows,'ReorgRedGB'),
+      lred:'Needs a reorganize now, not done since it was measured', ldone:`Reorganized or rebuilt in the last ${days} days`, lgood:'Not in the reorganize band' },
+    { cat:'Statistics', noun:'statistic', red: sum(rows,'StatsRed'), old: sum(rows,'StatsRedOld'), done: sum(rows,'StatsDone'), good: sum(rows,'StatsHealthy'), gb:null,
+      lred:'Needs an update now, not updated since it was measured', ldone:`Updated in the last ${days} days`, lgood:'Below the update thresholds' }
+  ];
+  document.querySelectorAll('.pie').forEach((el, i) => {
+    const p = pies[i], tot = p.red + p.done + p.good;
+    const parts = [ { v:p.good, c:C.good, l:p.lgood, icon:'&#10003;' }, { v:p.done, c:C.done, l:p.ldone, icon:'&#8635;' }, { v:p.red, c:C.red, l:p.lred, icon:'&#10007;' } ];
+    const okPct = tot ? 100 * (p.good + p.done) / tot : null;
+    el.querySelector('.chart').innerHTML = donut(parts, tot, okPct) +
+      `<ul class="legend">${parts.map(x => `<li><span class="sw" style="background:${x.c}"></span><span>${x.icon}</span><span>${esc(x.l)}</span>
+        <span class="n">${fmt(x.v,0)}</span><span class="p">${tot ? fmt(100 * x.v / tot, 1) + '%' : ''}</span></li>`).join('')}</ul>` +
+      (p.red ? `<div class="note" style="margin-top:6px">${fmt(p.old,0)} of the red ${p.old === 1 ? 'was' : 'were'} not touched at all in the last ${days} days.</div>` : '') +
+      `<div class="open">${p.red ? `${fmt(p.red,0)} ${p.noun}${p.red === 1 ? '' : (p.noun === 'index' ? 'es' : 's')} in red${p.gb ? ' (' + fmt(p.gb,2) + ' GB)' : ''} &middot; ` : ''}Open the ${p.cat === 'Statistics' ? 'statistics' : p.cat.toLowerCase()} list &rarr;</div>`;
+    el.dataset.red = p.red;
+  });
+  $('#dbs tbody').innerHTML = rows.map(r => `<tr>
+    <td>${esc(r.DatabaseName)}</td>
+    <td>${r.CapturedAt ? esc(r.CapturedAt.slice(0,16)) + ` <span class="note">(${fmt(r.CaptureAgeHours,1)} h ago)</span>` : '<span class="note">no capture yet</span>'}</td>
+    <td class="n">${fmt(r.Indexes,0)}</td>
+    <td class="n ${r.RebuildRed ? 'red' : ''}">${fmt(r.RebuildRed,0)}</td>
+    <td class="n ${r.ReorgRed ? 'red' : ''}">${fmt(r.ReorgRed,0)}</td>
+    <td class="n">${fmt(r.StatsCount,0)}</td>
+    <td class="n ${r.StatsRed ? 'red' : ''}">${fmt(r.StatsRed,0)}</td>
+    <td class="n">${fmt(r.OpenQueueItems,0)}</td>
+    <td>${r.IsWatched ? `<a class="wbtn" href="${link('', r.DatabaseName)}" title="Open ${esc(r.DatabaseName)}: choose rebuild, reorganize or update statistics">&#10003; Watched &rarr;</a>` : `<button class="nw" data-watch="${esc(r.DatabaseName)}" title="Start watching this database">Not Watched</button>`}</td>
+    <td style="white-space:nowrap">${r.IsWatched ? `<a class="rbtn" href="${repLink(r.DatabaseName)}" target="_blank" title="Open the maintenance report of ${esc(r.DatabaseName)} in a new tab">&#128196; View Report</a>` : ''}</td></tr>`).join('');
+  { const t = document.querySelector('#dbs'); let f = t.querySelector('tfoot.endrow');
+    if (!f) { f = document.createElement('tfoot'); f.className = 'endrow'; t.appendChild(f); }
+    f.innerHTML = `<tr><td colspan="40">&mdash; End of list &middot; <b>${rows.length}</b> ${rows.length === 1 ? 'database' : 'databases'} &mdash;</td></tr>`; }
+}
+
+function donut(parts, tot, okPct) {
+  const cx = 90, cy = 90, R = 78, r = 50;
+  const mid = `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="24" font-weight="600" fill="#0f172a">${okPct == null ? '&mdash;' : fmt(okPct, 0) + '%'}</text>
+               <text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="11" fill="#64748b">${okPct == null ? 'no data' : 'green'}</text>`;
+  if (!tot) return `<svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="no data"><circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${C.empty}" stroke-width="${R - r}"/>${mid}</svg>`;
+  const nz = parts.filter(p => p.v > 0);
+  const label = parts.map(p => `${p.l}: ${p.v}`).join('; ');
+  if (nz.length === 1)
+    return `<svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="${esc(label)}"><circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${nz[0].c}" stroke-width="${R - r}"
+             data-tip="${esc(nz[0].l)}: ${nz[0].v} (100%)"/>${mid}</svg>`;
+  let a0 = -Math.PI / 2, out = '';
+  for (const p of parts) {
+    if (!p.v) continue;
+    const a1 = a0 + 2 * Math.PI * p.v / tot, big = a1 - a0 > Math.PI ? 1 : 0;
+    const P = (rad, a) => `${(cx + rad * Math.cos(a)).toFixed(2)} ${(cy + rad * Math.sin(a)).toFixed(2)}`;
+    out += `<path d="M ${P(R, a0)} A ${R} ${R} 0 ${big} 1 ${P(R, a1)} L ${P(r, a1)} A ${r} ${r} 0 ${big} 0 ${P(r, a0)} Z" fill="${p.c}"
+              data-tip="${esc(p.l)}: ${p.v} (${fmt(100 * p.v / tot, 1)}%)"/>`;
+    a0 = a1;
+  }
+  return `<svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="${esc(label)}">${out}${mid}</svg>`;
+}
+
+/* ------------------------------------------------ maintenance window per database: column + Change dialog */
+let winRows = [], winOf = {};
+async function loadWindows() {
+  if (!cur || !cur.ok) { winRows = []; winOf = {}; return; }
+  try {
+    const d = await api(`/api/windows?instance=${encodeURIComponent(cur.name)}`);
+    winRows = d.rows || []; winOf = {};
+    for (const x of (d.dbs || [])) winOf[x.DatabaseName] = x.WindowName;
+  } catch (e) { winRows = []; winOf = {}; }
+}
+function winCell(r) {
+  if (!r.IsWatched) return '<span class="note">not watched</span>';
+  const w = winRows.find(x => x.WindowName === winOf[r.DatabaseName]);
+  if (!w) return '<span class="note">loading...</span>';
+  return `<span class="wspan2">${esc(w.Span)}</span>${w.IsEnabled ? '' : ' <span class="wclosed">disabled</span>'}
+    <a class="chg" data-chwin="${esc(r.DatabaseName)}" title="Change the maintenance window of ${esc(r.DatabaseName)}">Change</a>`;
+}
+const DAYS2 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+$('#cwDays').innerHTML = DAYS2.map((d, i) => `<label><input type="checkbox" value="${i}"> ${d}</label>`).join('');
+let cwDbName = null;
+function cwLoadDb(db) {
+  cwDbName = db;
+  const w = winRows.find(x => x.WindowName === winOf[db]);
+  $('#cwNow').innerHTML = w ? `Now: <b>${esc(w.Span)}</b>${w.IsEnabled ? '' : ' &middot; <span class="wclosed">disabled</span>'}` : 'Now: no window';
+  document.querySelectorAll('#cwDays input').forEach(c => c.checked = w ? !!(w.DaysMask & (1 << Number(c.value))) : Number(c.value) >= 5);
+  $('#cwStart').value = w ? w.StartTime : '22:00'; $('#cwEnd').value = w ? w.EndTime : '04:00';
+  $('#cwAr').checked = w ? !!w.AllowRebuild : true; $('#cwAo').checked = w ? !!w.AllowReorganize : true; $('#cwAs').checked = w ? !!w.AllowStatistics : true;
+  $('#cwEn').checked = w ? !!w.IsEnabled : true;
+  $('#cwMsg').className = 'msg';
+  cwHistory();
+}
+async function cwHistory() {
+  $('#cwHist').textContent = 'loading...';
+  try {
+    const h = (await api(`/api/window/history?instance=${encodeURIComponent(cur.name)}&db=${encodeURIComponent(cwDbName)}`)).rows || [];
+    $('#cwHist').innerHTML = !h.length ? 'No window changes recorded yet.' :
+      `<table><thead><tr><th>When</th><th>Who</th><th>Ticket</th><th>What</th></tr></thead><tbody>${h.map(x =>
+        `<tr><td style="white-space:nowrap">${esc(x.EventAt)}</td><td>${esc(x.EventBy)}</td><td>${esc(x.Ticket) || '<span class="note">none</span>'}</td><td>${esc(x.Detail)}</td></tr>`).join('')}</tbody></table>`;
+  } catch (e) { $('#cwHist').textContent = e.message; }
+}
+// open from a row's Change (db given) or from the instance card (db = null: first watched database, picker shown)
+async function openWindowDialog(db) {
+  if (!cur || !cur.ok) return;
+  await loadWindows();
+  const watchedDbs = Object.keys(winOf).sort((a, b) => a.localeCompare(b));
+  $('#cwInst').textContent = `on ${cur.name}${cur.env ? ' (' + cur.env + ')' : ''}`;
+  $('#cwProd').style.display = cur.env === 'Prod' ? 'block' : 'none';
+  if (!watchedDbs.length) { show('#msg', `No database on ${cur.name} is watched yet: use Not Watched in the databases table first.`, false); return; }
+  $('#cwDbSel').innerHTML = watchedDbs.map(d => `<option ${d === (db || watchedDbs[0]) ? 'selected' : ''}>${esc(d)}</option>`).join('');
+  cwLoadDb(db || watchedDbs[0]);
+  $('#cwModal').style.display = 'flex';
+}
+$('#cwDbSel').addEventListener('change', () => cwLoadDb($('#cwDbSel').value));
+document.addEventListener('click', e => {
+  const db = e.target.dataset && e.target.dataset.chwin; if (!db) return;
+  e.preventDefault(); openWindowDialog(db);
+});
+$('#cwCancel').addEventListener('click', () => { $('#cwModal').style.display = 'none'; });
+$('#cwSave').addEventListener('click', async () => {
+  const ticket = null;   // no change ticket for a window: it is asked when work is queued
+  const spec = { mask: [...document.querySelectorAll('#cwDays input:checked')].reduce((a, c) => a | (1 << Number(c.value)), 0),
+                 start: $('#cwStart').value, end: $('#cwEnd').value,
+                 allowRebuild: $('#cwAr').checked, allowReorg: $('#cwAo').checked, allowStats: $('#cwAs').checked, enabled: $('#cwEn').checked };
+  if (!spec.mask) { show('#cwMsg', 'Choose at least one day.', false); return; }
+  if (!spec.start || !spec.end || spec.start === spec.end) { show('#cwMsg', 'Give a start and an end that are not the same time.', false); return; }
+  if (!(spec.allowRebuild || spec.allowReorg || spec.allowStats)) { show('#cwMsg', 'Allow at least one kind of work.', false); return; }
+  if (cur.env === 'Prod' && !window.confirm(`PRODUCTION instance ${cur.name}: change the maintenance window of ${cwDbName}?`)) return;
+  const b = $('#cwSave'); b.disabled = true;
+  try {
+    const r = await api(`/api/window/change?instance=${encodeURIComponent(cur.name)}`, { db: cwDbName, mode: 'set', ticket, edit: spec });
+    $('#cwModal').style.display = 'none';
+    show('#msg', r.result, true);
+    await loadHealth(false);
+  } catch (err) { show('#cwMsg', err.message, false); }
+  b.disabled = false;
+});
+
+/* ------------------------------------------------ Not Watched -> watch dialog */
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+let wDbName = null, windows = [];
+$('#wDays').innerHTML = DAYS.map((d, i) => `<label><input type="checkbox" value="${i}" ${i >= 5 ? 'checked' : ''}> ${d}</label>`).join('');
+document.addEventListener('click', async e => {
+  const db = e.target.dataset && e.target.dataset.watch; if (!db) return;
+  wDbName = db;
+  $('#wDb').textContent = db; $('#wInst').textContent = `on ${cur.name}${cur.env ? ' (' + cur.env + ')' : ''}`;
+  $('#wProd').style.display = cur.env === 'Prod' ? 'block' : 'none';
+  $('#wMsg').className = 'msg'; $('#wTicket').value = '';
+  try {
+    windows = (await api(`/api/windows?instance=${encodeURIComponent(cur.name)}`)).rows || [];
+  } catch (err) { windows = []; }
+  $('#wWin').innerHTML = windows.filter((w, i, a) => a.findIndex(x => x.Span === w.Span) === i)     // one choice per schedule
+      .map(w => `<option value="${esc(w.WindowName)}">${esc(w.Span)}${w.IsEnabled ? '' : ' (disabled)'}</option>`).join('')
+    + '<option value="__new">+ Another schedule...</option>';
+  $('#wNew').style.display = windows.length ? 'none' : 'block';
+  if (!windows.length) $('#wWin').value = '__new';
+  $('#watchModal').style.display = 'flex';
+});
+$('#wWin').addEventListener('change', () => { $('#wNew').style.display = $('#wWin').value === '__new' ? 'block' : 'none'; });
+$('#wCancel').addEventListener('click', () => { $('#watchModal').style.display = 'none'; });
+$('#wSave').addEventListener('click', async () => {
+  const body = { db: wDbName, window: $('#wWin').value, ticket: $('#wTicket').value.trim() || null };
+  if (body.window === '__new') {
+    const mask = [...document.querySelectorAll('#wDays input:checked')].reduce((a, c) => a | (1 << Number(c.value)), 0);
+    body.newWindow = { name: $('#wName').value.trim(), mask, start: $('#wStart').value, end: $('#wEnd').value };
+    if (!mask || !body.newWindow.start || !body.newWindow.end) { show('#wMsg', 'Give the window at least one day, a start and an end.', false); return; }
+  }
+  if (cur.env === 'Prod' && !window.confirm(`Start watching ${wDbName} on PRODUCTION instance ${cur.name}?`)) return;
+  const b = $('#wSave'); b.disabled = true;
+  try {
+    const r = await api(`/api/watch?instance=${encodeURIComponent(cur.name)}`, body);
+    $('#watchModal').style.display = 'none';
+    show('#msg', r.result, true);
+    await loadHealth(false);
+  } catch (err) { show('#wMsg', err.message, false); }
+  b.disabled = false;
+});
+
+/* tooltip on slices */
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest('[data-tip]'), tip = $('#tip');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = 'block';
+  tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+});
+
+/* click a pie: open the index page for this instance, filtered */
+function repLink(db) {
+  const q = new URLSearchParams(); q.set('db', db);
+  if (cur && cur.name !== home) q.set('instance', cur.name);
+  return 'report.html?' + q.toString();
+}
+function link(cat, db) {
+  const q = new URLSearchParams();
+  if (cur && cur.name !== home) q.set('instance', cur.name);
+  if (db) q.set('db', db);
+  if (cat === 'Rebuild' || cat === 'Reorganize') q.set('cat', cat);
+  if (cat === 'Statistics') q.set('focus', 'stats');
+  return 'indexes.html' + (q.toString() ? '?' + q : '');
+}
+document.querySelectorAll('.pie').forEach(el => el.addEventListener('click', () => {
+  if (!cur || !cur.ok) return;
+  const cat = el.dataset.cat, rows = rowsShown();
+  const key = cat === 'Rebuild' ? 'RebuildRed' : cat === 'Reorganize' ? 'ReorgRed' : 'StatsRed';
+  // all databases: open the one with the most red in this category
+  const db = $('#db').value || (rows.slice().sort((a, b) => (b[key] || 0) - (a[key] || 0))[0] || {}).DatabaseName;
+  location.href = link(cat, db);
+}));
+
+/* live refresh of the pies and the databases list: every 60 s, with a counter and Refresh now (paused while a dialog is open) */
+const LIVE_SEC = 60;
+let liveNext = LIVE_SEC, liveAt = null, liveBusy = false;
+const dialogOpen = () => [...document.querySelectorAll('.modal')].some(m => m.style.display === 'flex');
+async function liveTick() {
+  if (liveBusy || !cur || !cur.ok) { liveNext = LIVE_SEC; return; }
+  liveBusy = true; $('#live').classList.add('busy'); $('#liveTxt').textContent = 'refreshing...';
+  try { await loadHealth(false); liveAt = new Date(); } catch (e) { }
+  liveBusy = false; $('#live').classList.remove('busy'); liveNext = LIVE_SEC; liveShow();
+}
+function liveShow() {
+  if (liveBusy) return;
+  const p = n => String(n).padStart(2, '0');
+  $('#liveTxt').textContent = !cur || !cur.ok ? 'Live: refreshes every 60 s once an instance is open'
+    : liveAt ? `Live: updated ${p(liveAt.getHours())}:${p(liveAt.getMinutes())}:${p(liveAt.getSeconds())} \u00B7 next refresh in ${liveNext} s`
+    : `Live: refreshes every ${LIVE_SEC} s`;
+}
+setInterval(() => { if (liveBusy || dialogOpen()) return; liveNext -= 1; if (liveNext <= 0) liveTick(); else liveShow(); }, 1000);
+$('#liveNow').addEventListener('click', () => liveTick());
+const LQ = new URLSearchParams(location.search);
+loadInstances(LQ.get('instance') || undefined).catch(err => show('#msg', err.message, false));
+</script>
+</body></html>

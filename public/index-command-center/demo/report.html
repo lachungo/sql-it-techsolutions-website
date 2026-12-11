@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Index Command Center demo: report</title></head>
+<body><p style="font:15px system-ui;margin:24px">Loading the report...</p>
+<script>
+{
+  const db = new URLSearchParams(location.search).get('db') || 'RetailLab';
+  const bar = `<style>
+.demobar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;
+  padding:7px 14px;background:linear-gradient(90deg,#0e7490,#1d4ed8);color:#fff;font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+.demobar a{color:#fff;text-decoration:underline;cursor:pointer;font-weight:600}
+.demobar span{font-weight:400;opacity:.92}
+</style><div class="demobar">Demo<span>&middot; a replay of a lab recording (CHIEF_LUI&#92;SQL01, 11 Dec 2026) &middot; nothing here connects to a server &middot; queued work is replayed faster than real time</span>
+<a href="../">Back to the product page</a> <a href="index.html">Back to the demo</a></div>`
+    .replace('queued work is replayed faster than real time', 'this report is exactly as the lab produced it');
+  fetch('data/' + encodeURIComponent(db) + '.report.html').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
+    t = t.includes('<body>') ? t.replace('<body>', '<body>' + bar) : bar + t;
+    document.open(); document.write(t); document.close();
+  }).catch(() => { document.body.innerHTML = '<p style="font:15px system-ui;margin:24px">No report was recorded for this database. <a href="index.html">Back to the demo</a></p>'; });
+}
+</script></body></html>
