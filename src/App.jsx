@@ -55,6 +55,7 @@ export default function SQLITTechSolutionsWebsite() {
     {
       title: "SQL Server VLDB Index Maintenance & Orchestration Platform",
       category: "Enterprise database architecture",
+      demo: "/index-command-center/",
       desc: "Custom queue-based index maintenance orchestration platform built for multi-terabyte SQL Server environments featuring AG-aware execution, resumable maintenance windows, progress tracking, drive-space protection, transaction log management, and recovery workflows.",
     },
     {
@@ -121,6 +122,7 @@ export default function SQLITTechSolutionsWebsite() {
   ];
 
   const navItems = [
+    ["/index-command-center/", "Index Command Center"],
     ["#services", "Services"],
     ["#case-studies", "Case Studies"],
     ["#testimonials", "Client Experience"],
@@ -136,6 +138,7 @@ const githubProjects = [
     outcome:
       "Enterprise-grade VLDB maintenance orchestration platform engineered for 32TB+ SQL Server Always On environments. Features intelligent fragmentation analysis, queue-based execution, resumable index operations, AG-aware routing, observability-driven scheduling, transaction log protection, and autonomous recovery workflows. Designed to reduce maintenance windows while avoiding costly Azure Hyperscale adoption and third-party maintenance tools.",
     href: "https://github.com/lachungo/sql-server-vldb-index-maintenance-framework",
+    demo: "/index-command-center/",
     image: "/sql-server-vldb-index-maintenance-orchestration.png",
   },
   {
@@ -512,6 +515,14 @@ const githubProjects = [
                 <div className="text-sm font-medium text-cyan-300">{project.category}</div>
                 <h3 className="mt-3 text-2xl font-semibold text-white">{project.title}</h3>
                 <p className="mt-4 leading-7 text-slate-300">{project.desc}</p>
+                {project.demo && (
+                  <a
+                    href={project.demo}
+                    className="mt-5 inline-block rounded-full bg-gradient-to-r from-cyan-300 to-blue-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:brightness-110"
+                  >
+                    Try the live demo →
+                  </a>
+                )}
                 
               </div>
             ))}
@@ -629,6 +640,14 @@ const githubProjects = [
                     >
                       View project →
                     </a>
+                    {project.demo && (
+                      <a
+                        href={project.demo}
+                        className="mt-4 ml-4 inline-block rounded-full bg-gradient-to-r from-cyan-300 to-blue-500 px-4 py-1.5 text-sm font-semibold text-slate-950 hover:brightness-110"
+                      >
+                        Live demo: Index Command Center →
+                      </a>
+                    )}
                   </div>
                 </div>
               ))}
