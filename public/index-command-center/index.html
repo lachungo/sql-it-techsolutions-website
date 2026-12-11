@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Command Center | SQL-IT-Tech Solutions LLC</title>
+<meta name="description" content="Index Command Center: index maintenance for SQL Server that measures first, queues with a change ticket, and runs rebuilds online and resumable inside the maintenance window. Interactive demo.">
+<meta name="claude:search" content="Product page for Index Command Center, a SQL Server index maintenance tool by SQL-IT-Tech Solutions. It has a short description and an interactive demo console where you pick rebuild, reorganize or update statistics, add indexes to a queue with a change ticket, and watch progress bars run. It looks like a software product landing page with an embedded admin console.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a software product page for DBAs and hiring managers, calm and exact
+   IDEA the product's own console, running in the page: the demo is the picture
+   PICTURE an app window with activity cards, the index list, the queue and live progress bars
+   COLOUR the site's own brand: deep #050b14 ground, cyan-to-blue accent; the console is a light app window; red/amber/blue/green only for activities
+   TYPE IBM Plex Sans 700 + IBM Plex Sans, Plex Mono for SQL names
+   LAYOUT nav, short title and line over the full-width console; below: how it works, measured results, rules, contact */
+:root{color-scheme:dark;--bg:#050b14;--ink:#e2e8f0;--mut:#94a3b8;--line:#1c2a40;--card:#0b1626;--soft:#08121f;--deep:#07111f;--blue:#2563eb;--cy:#22d3ee;--rb:#dc2626;--ro:#d97706;--st:#0284c7;--ok:#16a34a;--vmc:#7c3aed}
+/* the console and its dialog are a light app window, as in the product */
+.app,.mod .box{--ink:#0f172a;--mut:#5b6474;--line:#e3e8ef;--card:#ffffff;--soft:#f4f6f9;color:var(--ink)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--cy)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,36px)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{background:rgba(7,17,31,.92);color:#e6ebf5;padding:12px max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:40;backdrop-filter:blur(12px)}
+.nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.01em}
+.brand .tile{width:44px;height:44px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#020617;background:linear-gradient(135deg,#67e8f9,#38bdf8 50%,#3b82f6);box-shadow:0 8px 20px rgba(6,182,212,.2)}
+.brand small{display:block;font-weight:400;color:#93a4c3;font-size:12px;letter-spacing:0}
+.nav nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav nav a{color:#c9d3e6;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+.nav nav a.on{background:#1b2742;color:#fff}
+.nav nav a:hover{color:#fff}
+.nav nav .soon{font-size:11px;color:#7f8fb0;margin-left:4px}
+</style>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/" aria-label="SQL-IT-Tech Solutions LLC home">
+    <span class="tile">SQL</span>
+    <span>SQL-IT-Tech Solutions LLC<small>Atlanta, GA &middot; Senior SQL Server Consulting &middot; Cloud Modernization</small></span>
+  </a>
+  <nav aria-label="Products">
+    <a href="/">&larr; Home</a>
+    <a class="on" href="#top">Index Command Center</a>
+    <a href="#more">RCA Toolkit Command Center<span class="soon">soon</span></a>
+    <a href="#more">Always On Command Center<span class="soon">soon</span></a>
+    <a href="#contact">Contact</a>
+  </nav>
+</div></header>
+
+<style>
+.hero{background:var(--bg);color:#e9eef8;padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;padding-bottom:26px}
+.hero h1{font-size:clamp(34px,4.6vw,52px);color:#fff}
+.hero p{color:#b9c5db;font-size:17px;max-width:62ch;margin:12px 0 0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(16,185,129,.08));border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px 12px}
+.facts b{display:block;color:#fff;font-size:20px;white-space:nowrap}
+.facts span{font-size:13px;color:#9fb0cd}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#020617}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sec{border-color:#34446a;color:#e5ebf7;background:transparent}
+.btn.sec:hover{border-color:#5b6f9c}
+@media(max-width:860px){.hero .top{grid-template-columns:1fr}}
+@media(max-width:480px){.facts{grid-template-columns:1fr 1fr}.facts div:last-child{grid-column:span 2}}
+</style>
+<section class="band hero" id="top"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Index Command Center</h1>
+      <p>Index maintenance for SQL Server that measures first, lets you choose, asks for the change ticket, and runs only what you queued: rebuilds inside the maintenance window, online and resumable, with live progress and a before-and-after report.</p>
+      <div class="btns">
+        <a class="btn pri" href="#demo">Try the demo</a>
+        <a class="btn sec" href="https://github.com/lachungo/sql-server-index-maintenance-command-center">Source on GitHub</a>
+      </div>
+    </div>
+    <div class="facts" aria-label="Measured in the lab">
+      <div><b>40.8% &rarr; 0.0%</b><span>fragmentation, 7.59 GB clustered index, online resumable rebuild</span></div>
+      <div><b>78.4% &rarr; 98.1%</b><span>page density after that rebuild</span></div>
+      <div><b>1 s</b><span>from Add to queue to In progress for a reorganize</span></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.demo-band{background:var(--bg);padding-top:0}
+.app{border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:var(--soft);box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.08)}
+.chrome{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#e9edf3;border-bottom:1px solid var(--line)}
+.chrome i{width:11px;height:11px;border-radius:50%;display:inline-block;background:#f87171}.chrome i+i{background:#fbbf24}.chrome i+i+i{background:#34d399}
+.chrome .url{margin-left:10px;flex:1;background:var(--card);border-radius:7px;padding:3px 10px;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ahead{background:var(--deep);color:#dbe4f5;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ahead .t{font-weight:600;color:#fff}.ahead .t small{display:block;font-weight:500;color:#7ea7ff;font-size:11px;letter-spacing:.04em}
+.ahead .env{background:#6d28d9;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
+.ahead .here{margin-left:auto;border:1px solid rgba(74,222,128,.55);background:rgba(74,222,128,.07);color:#86efac;border-radius:8px;padding:5px 12px;font-size:14px;display:flex;gap:7px;align-items:center}
+.ahead .here::before{content:"";width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.7)}
+.ahead button{background:#1b2742;border:1px solid #2c3b5e;color:#e6ecf7;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.abody{padding:16px}
+.note{font-size:13px;color:var(--mut)}
+.winbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.toggle button{border:0;background:none;padding:7px 14px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer;min-height:36px}
+.toggle button.on{background:var(--blue);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.act{text-align:left;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink);min-height:44px}
+.act:hover{box-shadow:0 4px 14px rgba(15,23,42,.08)}
+.act.on{outline:2px solid var(--blue);outline-offset:1px}
+.act .k{display:flex;justify-content:space-between;font-weight:600}
+.act .tag{font-size:11px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-weight:600}
+.act .big{font-size:26px;font-weight:700;margin:6px 0 2px;letter-spacing:-.02em}
+.act .l{font-size:13px;color:var(--mut)}
+.act .d{font-size:13px;color:var(--vmc);font-weight:600}
+@media(max-width:820px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.act .tag{display:none}.act .big{font-size:22px}}
+.when{margin:12px 0;border:1px solid #bfdbfe;background:color-mix(in srgb,#dbeafe 60%,var(--card));border-radius:10px;padding:9px 12px;font-size:14px}
+.when.closed{border-color:#fde68a;background:color-mix(in srgb,#fef3c7 70%,var(--card))}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--soft)}
+td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+tr.done td{background:color-mix(in srgb,#22c55e 9%,var(--card))}
+tfoot td{text-align:center;font-size:12px;color:var(--mut);font-weight:600;background:var(--soft)}
+.hot{color:var(--rb);font-weight:600}.warm{color:var(--ro);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-q{background:#e0f2fe;color:#075985}.p-w{background:#fef3c7;color:#92400e}.p-r{background:#dbeafe;color:#1d4ed8}.p-d{background:#dcfce7;color:#166534}
+.tk{display:inline-block;padding:0 6px;border-radius:6px;font-size:12px;font-weight:600;background:#eef2ff;color:#3730a3;white-space:nowrap}
+.vm{display:inline-block;padding:0 6px;border-radius:8px;font-size:11px;font-weight:600;background:#f3e8ff;color:#6b21a8}
+.bar{display:inline-block;width:90px;height:8px;border-radius:5px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--blue);transition:width .25s linear}
+.addrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.add{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:0 16px;min-height:42px;font:inherit;font-weight:600;cursor:pointer}
+.add:disabled{opacity:.45;cursor:default}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
+.qh{margin:18px 0 0;font-size:17px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:14px;color:var(--mut);font-size:14px;margin-top:10px}
+.mod{position:fixed;inset:0;background:rgba(12,20,38,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mod .box{background:var(--card);color:var(--ink);border-radius:14px;padding:22px;width:480px;max-width:100%;box-shadow:0 20px 50px rgba(12,20,38,.35)}
+.mod h3{font-size:19px;margin-bottom:8px}
+.mod ul{margin:6px 0 10px;padding-left:18px;font-size:14px}
+.tkg{display:flex;margin-top:6px}
+.tkg span{display:flex;align-items:center;padding:0 12px;background:#eef2ff;color:#3730a3;font-weight:700;border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px}
+.tkg input{flex:1;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:0 8px 8px 0;background:var(--card);color:var(--ink)}
+.mod .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.mod .acts button{min-height:42px;padding:0 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.mod .acts button.go{background:var(--blue);color:#fff;border-color:var(--blue)}
+.err{color:var(--rb);font-size:13px;min-height:18px;margin-top:6px}
+</style>
+<section class="band demo-band" id="demo"><div class="wrap">
+  <div class="app" role="region" aria-label="Interactive demo">
+    <div class="chrome"><i></i><i></i><i></i><span class="url">localhost:8765/indexes?db=RetailLab</span></div>
+    <div class="ahead">
+      <div class="t"><small>SQL-IT-TECH SOLUTIONS &middot; INDEX COMMAND CENTER</small>Select indexes to maintain &middot; CHIEF_LUI\SQL01 <span class="env">Lab</span></div>
+      <span class="here">Database: RetailLab</span>
+      <button id="reset" title="Start the demo again">Reset demo</button>
+    </div>
+    <div class="abody">
+      <div class="winbar">
+        <div><b>Choose an activity</b> <span class="note">measured by capture 101, 2026-12-11 07:53</span></div>
+        <div class="toggle" role="group" aria-label="Maintenance window">
+          <button id="wOpen" class="on">Window open</button><button id="wClosed">Window closed</button>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="when" id="when"></div>
+      <div id="listArea"></div>
+      <h3 class="qh">Queue <span class="note" id="qnote">(live)</span></h3>
+      <div id="queueArea"></div>
+      <p class="note" style="margin:12px 0 0">Demo: a replay of measured lab runs on SQL Server 2025 Developer (11 Dec 2026), sped up 4&times; for rebuilds and 15&times; for reorganize. Durations shown are lab time. Nothing here connects to a server.</p>
+    </div>
+  </div>
+</div></section>
+
+<div class="mod" id="tkm" role="dialog" aria-modal="true" aria-labelledby="tkTitle"><div class="box">
+  <h3 id="tkTitle">Add to the queue</h3>
+  <ul id="tkList"></ul>
+  <div class="when" id="tkWhen" style="margin:8px 0"></div>
+  <label for="tkNum" style="font-size:14px;font-weight:600">Change ticket <span class="note">(type the number; required on production)</span></label>
+  <div class="tkg"><span>CHG-</span><input id="tkNum" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234" maxlength="10"></div>
+  <div class="err" id="tkErr"></div>
+  <div class="acts"><button id="tkCancel">Cancel</button><button class="go" id="tkOk">Add to queue</button></div>
+</div></div>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:22px}
+.step{border-top:3px solid var(--cy);padding-top:12px}
+.step svg{width:40px;height:40px;display:block;margin-bottom:8px}
+.step h3{font-size:18px;margin-bottom:6px}
+.step p{margin:0;color:var(--mut);font-size:15px}
+@media(max-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.how{grid-template-columns:1fr}}
+</style>
+<section class="band" id="how"><div class="wrap">
+  <h2>Measure, choose, queue, run</h2>
+  <div class="how">
+    <div class="step"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="22" width="6" height="14" rx="1.5" fill="#93c5fd"/><rect x="14" y="14" width="6" height="22" rx="1.5" fill="#60a5fa"/><rect x="24" y="6" width="6" height="30" rx="1.5" fill="#2563eb"/><path d="M3 37h34" stroke="#64748b" stroke-width="2"/></svg>
+      <h3>Measure</h3><p>A capture records size, page density, fragmentation and statistics for every index in the database. Every number on screen comes from it.</p></div>
+    <div class="step"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="8" rx="2" fill="#dc2626"/><rect x="4" y="17" width="32" height="8" rx="2" fill="#d97706"/><rect x="4" y="28" width="32" height="8" rx="2" fill="#16a34a"/></svg>
+      <h3>Choose</h3><p>Indexes fall into Rebuild, Reorganize, Update statistics or OK by thresholds kept in a config table. You tick what you want; nothing is chosen for you.</p></div>
+    <div class="step"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="9" width="32" height="22" rx="4" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/><path d="M11 20h18M11 25h10" stroke="#3730a3" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="14.5" r="1.8" fill="#3730a3"/></svg>
+      <h3>Queue with a ticket</h3><p>Add to queue asks for the change ticket (required on production). It is stored with every item, shown while it waits and runs, and printed in the report.</p></div>
+    <div class="step"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#1e3a5f" stroke-width="5"/><path d="M20 5a15 15 0 0 1 13 22.5" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/><path d="M20 12v8l5 3" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+      <h3>Run in the window</h3><p>Rebuilds run online and resumable inside the database's maintenance window; reorganize and statistics start at once. A SQL Agent job does the work, with live percent.</p></div>
+  </div>
+</div></section>
+
+<style>
+.res{background:var(--soft);border-block:1px solid rgba(255,255,255,.06)}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+.db{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.db h3{font-size:17px}.db .sub{font-size:13px;color:var(--mut);margin:2px 0 10px}
+.drow{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.track{position:relative;height:20px}
+.track::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line)}
+.track .seg{position:absolute;top:8px;height:4px;background:color-mix(in srgb,var(--cy) 50%,transparent);border-radius:2px}
+.track .a,.track .b{position:absolute;top:3px;width:14px;height:14px;border-radius:50%;margin-left:-7px}
+.track .a{background:var(--card);border:3px solid #64748b}.track .b{background:var(--cy)}
+.drow .v{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.find{display:grid;gap:12px}
+.find div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.find b{display:block;font-size:22px;letter-spacing:-.01em}
+.find p{margin:4px 0 0;color:var(--mut);font-size:15px}
+@media(max-width:860px){.rgrid{grid-template-columns:1fr}}
+</style>
+<section class="band res" id="results"><div class="wrap">
+  <h2>Measured before and after, in the lab</h2>
+  <div class="rgrid">
+    <div>
+      <div class="db" id="dumbbells"></div>
+      <p class="note">Values from VMC's own captures just before and after each run on CHIEF_LUI\SQL01, RetailLab, 11 Dec 2026.</p>
+    </div>
+    <div class="find">
+      <div><b>~0.7% vs 100%</b><p>Rows sampled for the index statistic after a resumable rebuild, against a non-resumable one. VMC records it and offers a separate statistics update.</p></div>
+      <div><b>11.77 GB vs 7.93 GB</b><p>Log measured against log predicted on the lab's largest move. Log backups at 50% used keep the log in check during long runs.</p></div>
+      <div><b>No gain? It says so</b><p>Indexes that come out less than 1% smaller and under one point denser are flagged as candidates to stop maintaining.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:20px 0 0;padding:0;list-style:none}
+.rules li{padding-left:28px;position:relative;font-size:16px}
+.rules li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--ok)}
+.rules li::after{content:"";position:absolute;left:5px;top:8px;width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+@media(max-width:860px){.rules{grid-template-columns:1fr}}
+</style>
+<section class="band" id="rules"><div class="wrap">
+  <h2>Rules it keeps</h2>
+  <ul class="rules">
+    <li>Never deletes a backup, never shrinks a file.</li>
+    <li>Pauses or stops only its own session, verified by session id.</li>
+    <li>Nothing hard-coded: thresholds, windows and limits live in a config table.</li>
+    <li>Online and resumable where SQL Server allows; a rebuild still running at the window's end pauses and resumes in the next window.</li>
+    <li>Checks space and log before every item and verifies the index definition is unchanged after it.</li>
+    <li>Only measured numbers on screen; predictions are labelled.</li>
+  </ul>
+</div></section>
+
+<style>
+.cta{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(59,130,246,.06)),var(--deep);color:#e6ebf5;border-top:1px solid rgba(255,255,255,.06)}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.cta h2{color:#fff}.cta p{color:#b9c5db;margin:10px 0 0}
+.more{display:grid;gap:10px}
+.more div{background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px}
+.more b{color:#fff}.more span{display:block;color:#9fb0cd;font-size:14px}
+.foot{background:#060d18;color:#64748b;font-size:14px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.08)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+.foot a{color:#c9d3e6}
+@media(max-width:860px){.cta .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band cta" id="contact"><div class="wrap">
+  <div>
+    <h2>Talk about your VLDB maintenance</h2>
+    <p>Louis Achungo, senior SQL Server DBA and architect, 25 years. Email achungolm@gmail.com, call 678-629-4984, or connect on LinkedIn.</p>
+    <div class="btns"><a class="btn pri" href="mailto:achungolm@gmail.com">Email achungolm@gmail.com</a><a class="btn sec" href="https://www.linkedin.com/in/louis-achungo/">LinkedIn</a><a class="btn sec" href="https://github.com/lachungo/">GitHub</a></div>
+  </div>
+  <div class="more" id="more">
+    <div><b>RCA Toolkit Command Center</b><span>Root cause for "the database is slow": blocking, waits, plans, Query Store. Page coming soon.</span></div>
+    <div><b>Always On Command Center</b><span>Sync logins, jobs and objects across availability group replicas. Page coming soon.</span></div>
+  </div>
+</div></section>
+<footer class="foot"><div class="wrap"><span>&copy; 2026 SQL-IT-Tech Solutions LLC &middot; Atlanta, GA &middot; Database Administration &middot; Cloud Migration &middot; Performance Tuning</span><span><a href="/">sql-it-techsolutions.com</a></span></div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const f = (v, d) => v == null ? '' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const dur = s => { s = Math.round(s); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s'; };
+
+/* Measured in the lab (RetailLab, captures 79 to 101, 11 Dec 2026). after = VMC's own after-run capture; null = not measured. */
+const SEED = [
+  { id:'rbd', cat:'Rebuild', table:'dbo.RebuildDemo', ix:'PK_RebuildDemo', type:'CI', rows:19111486, pages:990146, gb:7.59, frag:40.8, dens:78.4, pred:5.95, sec:132, speed:4, after:{ gb:6.24, frag:0.0, dens:98.1 } },
+  { id:'ssa', cat:'Rebuild', table:'dbo.Sale', ix:'IX_Sale_Store_SoldAt', type:'NCI', rows:2001367, pages:6662, gb:0.05, frag:36.5, dens:81.6, pred:0.04, sec:2, speed:1, after:null },
+  { id:'rgd', cat:'Reorganize', table:'dbo.ReorgDemo', ix:'PK_ReorgDemo', type:'CI', rows:9486456, pages:439488, gb:3.37, frag:20.9, dens:88.5, pred:2.98, sec:400, speed:15, after:{ gb:3.09, frag:0.2, dens:95.5 } },
+  { id:'sp',  cat:'Reorganize', table:'dbo.Sale', ix:'IX_Sale_Product', type:'NCI', rows:2001367, pages:10440, gb:0.08, frag:24.1, dens:87.4, pred:0.07, sec:3, speed:1, after:null },
+  { id:'iu',  cat:'Reorganize', table:'dbo.Inventory', ix:'IX_Inventory_UpdatedAt', type:'NCI', rows:800000, pages:1721, gb:0.01, frag:16.3, dens:91.9, pred:0.01, sec:2, speed:1, after:null },
+  { id:'sq',  cat:'Statistics', table:'dbo.Sale', ix:'ST_Sale_Qty', type:'column', rows:2001367, sec:1, speed:1, after:null },
+  { id:'ps',  cat:'OK', table:'dbo.Sale', ix:'PK_Sale', type:'CI', rows:2001367, gb:0.12, frag:0.0, dens:99.6, pred:0.12 },
+  { id:'sb',  cat:'OK', table:'dbo.Sale', ix:'IX_Sale_Basket', type:'NCI', rows:2001367, gb:0.06, frag:0.0, dens:99.9, pred:0.06 },
+  { id:'pi',  cat:'OK', table:'dbo.Inventory', ix:'PK_Inventory', type:'CI', rows:800000, gb:0.03, frag:0.0, dens:99.6, pred:0.03 },
+  { id:'isp', cat:'OK', table:'dbo.Inventory', ix:'IX_Inventory_Store_Product', type:'NCI', rows:800000, gb:0.02, frag:1.1, dens:99.5, pred:0.02 }
+];
+const ACTS = [
+  { k:'Rebuild', title:'Rebuild', c:'var(--rb)', noun:'index' },
+  { k:'Reorganize', title:'Reorganize', c:'var(--ro)', noun:'index' },
+  { k:'Statistics', title:'Update statistics', c:'var(--st)', noun:'statistic' },
+  { k:'OK', title:'OK', c:'var(--ok)', noun:'index' }
+];
+let items, activity, picked, open, seq, clock;
+function reset() {
+  items = SEED.map(x => ({ ...x, st:'need', pct:0, lab:0, ticket:null, qid:null, at:null }));
+  activity = 'Rebuild'; picked = new Set(); open = true; seq = 34; clock = Date.now();
+  $('#wOpen').classList.add('on'); $('#wClosed').classList.remove('on');
+  draw();
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : (w === 'index' ? 'es' : 's')}`;
+const needs = k => items.filter(x => x.cat === k && x.st === 'need');
+const isRb = x => x.cat === 'Rebuild';
+const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+
+function drawCards() {
+  $('#cards').innerHTML = ACTS.map(a => {
+    const all = items.filter(x => x.cat === a.k), n = needs(a.k), d = all.filter(x => x.st === 'done').length;
+    const prog = all.filter(x => x.st === 'queued' || x.st === 'running').length;
+    const gb = n.reduce((s, x) => s + (x.gb || 0), 0);
+    const lines = a.k === 'OK' ? [`${f(gb,2)} GB in total`, 'below every threshold']
+      : a.k === 'Statistics' ? ['not updated recently, or enough rows changed', `${prog} in progress`]
+      : [`${f(gb,2)} GB ${a.k === 'Rebuild' ? 'now' : 'to compact in place'}`, `${prog} in progress`];
+    return `<button class="act ${activity === a.k ? 'on' : ''}" style="--c:${a.c}" data-a="${a.k}">
+      <div class="k">${a.title}<span class="tag">${a.k === 'Statistics' ? 'Update' : a.k}</span></div>
+      <div class="big">${plural(n.length, a.noun)}</div>
+      ${lines.map(l => `<div class="l">${l}</div>`).join('')}
+      ${a.k !== 'OK' ? `<div class="${d ? 'd' : 'l'}">${d ? '&#10003; ' : ''}${d} done since measured</div>` : ''}</button>`;
+  }).join('');
+}
+function drawWhen() {
+  const el = $('#when');
+  if (activity === 'OK') { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  const rb = activity === 'Rebuild';
+  el.className = 'when' + (rb && !open ? ' closed' : '');
+  el.innerHTML = rb
+    ? (open ? '&#128339; <b>When it runs.</b> A rebuild runs only inside this database\'s maintenance window (every day, 07:37 to 19:37). The window is <b>open now</b>, so it starts within seconds.'
+            : '&#128339; <b>When it runs.</b> A rebuild runs only inside this database\'s maintenance window. The window is <b>closed now</b>: a queued rebuild waits. Switch <i>Window open</i> above to watch it start.')
+    : '&#128339; <b>When it runs: now.</b> A ' + (activity === 'Statistics' ? 'statistics update' : 'reorganize') + ' does not wait for the maintenance window: it starts as soon as it is queued.';
+}
+function drawList() {
+  const rows = items.filter(x => x.cat === activity && (x.st === 'need' || x.st === 'done'));
+  rows.sort((a, b) => (a.st === 'done') - (b.st === 'done'));
+  const stats = activity === 'Statistics', ok = activity === 'OK';
+  if (!rows.length) { $('#listArea').innerHTML = `<div class="empty">&#10003; Nothing left to ${activity === 'Statistics' ? 'update' : activity.toLowerCase()}: everything listed here is queued, running or done.</div>`; return; }
+  const head = stats
+    ? '<tr><th></th><th>Table</th><th>Statistic</th><th>Kind</th><th class="n">Rows</th><th>Last update by VMC</th></tr>'
+    : `<tr>${ok ? '' : '<th></th>'}<th>Table</th><th>Index</th><th>Type</th><th class="n">Rows</th><th class="n">GB</th><th class="n">Frag %</th><th class="n">Dens. %</th><th class="n">After GB</th>${ok ? '' : '<th>Last ' + (activity === 'Rebuild' ? 'rebuild' : 'reorg') + '</th>'}</tr>`;
+  const body = rows.map(x => {
+    const done = x.st === 'done', a = done ? x.after : null;
+    const cb = ok ? '' : `<td><input type="checkbox" data-p="${x.id}" ${picked.has(x.id) ? 'checked' : ''} aria-label="Select ${esc(x.ix)}"></td>`;
+    const last = done ? `${x.at}<br><span class="tk">&#127915; ${esc(x.ticket || 'none')}</span> <span class="vm">&#10003; by VMC</span>` : '<span class="note">never</span>';
+    if (stats) return `<tr class="${done ? 'done' : ''}">${cb}<td>${esc(x.table)}</td><td class="mono">${esc(x.ix)}</td><td>${x.type}</td><td class="n">${f(x.rows,0)}</td><td>${last}</td></tr>`;
+    const nr = '<span class="note">not re-measured</span>';
+    const fr = done ? (a ? f(a.frag,1) : nr) : `<span class="${x.frag >= 30 ? 'hot' : x.frag >= 10 ? 'warm' : ''}">${f(x.frag,1)}</span>`;
+    const de = done ? (a ? f(a.dens,1) : nr) : f(x.dens,1);
+    const gb = done && a ? f(a.gb,2) : f(x.gb,2);
+    return `<tr class="${done ? 'done' : ''}">${cb}<td>${esc(x.table)}</td><td class="mono">${esc(x.ix)}</td><td>${x.type}</td><td class="n">${f(x.rows,0)}</td><td class="n">${gb}</td><td class="n">${fr}</td><td class="n">${de}</td><td class="n">${f(x.pred,2)}</td>${ok ? '' : `<td>${last}</td>`}</tr>`;
+  }).join('');
+  const nNeed = rows.filter(x => x.st === 'need').length, nDone = rows.length - nNeed;
+  $('#listArea').innerHTML = `<div class="tbl scroll"><table><thead>${head}</thead><tbody>${body}</tbody>
+    <tfoot><tr><td colspan="12">End of list &middot; ${nNeed} ${ok ? 'OK' : 'to do'}${nDone ? ' &middot; ' + nDone + ' done (green)' : ''}</td></tr></tfoot></table></div>` +
+    (ok ? '<p class="note" style="margin:8px 0 0">OK: fragmentation below 10% and page density above the rebuild threshold. Nothing to queue.</p>'
+        : `<div class="addrow"><button class="add" id="add" ${picked.size ? '' : 'disabled'}>Add to queue</button><span class="note">${picked.size} selected &middot; tick, then add: items move to the queue below.</span></div>`);
+}
+function drawQueue() {
+  const q = items.filter(x => x.qid).sort((a, b) => b.qid - a.qid);
+  $('#qnote').textContent = q.some(x => x.st === 'running') ? '(live: refreshing)' : '(live)';
+  if (!q.length) { $('#queueArea').innerHTML = '<div class="empty">Nothing queued yet. Pick an activity, tick an index and press Add to queue.</div>'; return; }
+  const lbl = { queued:'<span class="pill p-q">Queued</span>', waiting:'<span class="pill p-w">Queued: waits for window</span>', running:'<span class="pill p-r">In progress</span>', done:'<span class="pill p-d">Done</span>' };
+  $('#queueArea').innerHTML = `<div class="tbl scroll"><table><thead><tr><th class="n">#</th><th>Object</th><th>Status</th><th>Progress</th><th>Ticket</th><th class="n">Duration (lab)</th></tr></thead><tbody>` +
+    q.map(x => {
+      const w = x.st === 'queued' && isRb(x) && !open ? 'waiting' : x.st;
+      const prog = x.st === 'running' ? `<span class="bar"><span style="width:${x.pct.toFixed(1)}%"></span></span>${f(x.pct,1)}% <span class="note">${x.cat === 'Statistics' ? 'running' : isRb(x) ? 'index_resumable_operations' : 'dm_exec_requests'}</span>`
+        : x.st === 'done' ? `<span class="bar"><span style="width:100%"></span></span>done` : w === 'waiting' ? '<span class="note">waits for the maintenance window</span>' : '<span class="note">next in line</span>';
+      const d = x.st === 'running' ? `<b>${dur(x.lab)}</b> <span class="note">so far</span>` : x.st === 'done' ? dur(x.lab) : '<span class="note">not started</span>';
+      return `<tr><td class="n">${x.qid}</td><td class="mono">${esc(x.table.replace('dbo.', ''))}.${esc(x.ix)}</td><td>${lbl[w]}</td><td>${prog}</td><td><span class="tk">&#127915; ${esc(x.ticket || 'none')}</span></td><td class="n">${d}</td></tr>`;
+    }).join('') + `</tbody><tfoot><tr><td colspan="6">End of list &middot; ${q.length} queue item${q.length === 1 ? '' : 's'}</td></tr></tfoot></table></div>`;
+}
+function draw() { drawCards(); drawWhen(); drawList(); drawQueue(); }
+
+/* the runner: one item at a time; rebuilds only while the window is open */
+function tick() {
+  const now = Date.now(), dt = (now - clock) / 1000; clock = now;
+  let run = items.find(x => x.st === 'running');
+  if (!run) {
+    run = items.filter(x => x.st === 'queued' && (!isRb(x) || open)).sort((a, b) => a.qid - b.qid)[0];
+    if (run) { run.st = 'running'; run.lab = 0; run.pct = 0; draw(); }
+  }
+  if (run) {
+    run.lab += dt * run.speed;
+    run.pct = Math.min(100, 100 * run.lab / run.sec);
+    if (run.pct >= 100) { run.st = 'done'; run.lab = run.sec; run.at = 'today ' + hhmm(); draw(); }
+    else drawQueue();
+  }
+}
+
+/* ticket dialog */
+let pendingIds = [];
+function askTicket() {
+  const sel = items.filter(x => picked.has(x.id));
+  pendingIds = sel.map(x => x.id);
+  $('#tkTitle').textContent = `Add ${plural(sel.length, 'item').replace('items', 'items')} to the queue: ${activity === 'Statistics' ? 'update statistics' : activity.toLowerCase()}`;
+  $('#tkList').innerHTML = sel.map(x => `<li class="mono">${esc(x.table)}.${esc(x.ix)}</li>`).join('');
+  $('#tkWhen').className = 'when' + (activity === 'Rebuild' && !open ? ' closed' : '');
+  $('#tkWhen').innerHTML = activity === 'Rebuild' ? (open ? '&#128339; Window open: starts within seconds.' : '&#128339; Window closed: it waits for the window.') : '&#128339; Starts at once: does not wait for the window.';
+  $('#tkNum').value = ''; $('#tkErr').textContent = '';
+  $('#tkm').style.display = 'flex'; setTimeout(() => $('#tkNum').focus(), 30);
+}
+function closeTicket() { $('#tkm').style.display = 'none'; }
+function confirmTicket() {
+  const n = $('#tkNum').value.trim();
+  if (!/^\d+$/.test(n)) { $('#tkErr').textContent = 'Enter the ticket number: CHG- is added for you.'; return; }
+  for (const id of pendingIds) { const x = items.find(i => i.id === id); x.st = 'queued'; x.qid = seq++; x.ticket = 'CHG-' + n; }
+  picked.clear(); closeTicket(); draw();
+}
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'); if (a) { activity = a.dataset.a; picked.clear(); draw(); return; }
+  if (e.target.id === 'add') askTicket();
+});
+document.addEventListener('change', e => { const p = e.target.dataset && e.target.dataset.p; if (!p) return; e.target.checked ? picked.add(p) : picked.delete(p); drawList(); });
+$('#tkCancel').addEventListener('click', closeTicket);
+$('#tkOk').addEventListener('click', confirmTicket);
+$('#tkNum').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); });
+$('#tkNum').addEventListener('keydown', e => { if (e.key === 'Enter') confirmTicket(); if (e.key === 'Escape') closeTicket(); });
+$('#tkm').addEventListener('click', e => { if (e.target.id === 'tkm') closeTicket(); });
+$('#wOpen').addEventListener('click', () => { open = true; $('#wOpen').classList.add('on'); $('#wClosed').classList.remove('on'); draw(); });
+$('#wClosed').addEventListener('click', () => { open = false; $('#wClosed').classList.add('on'); $('#wOpen').classList.remove('on'); draw(); });
+$('#reset').addEventListener('click', reset);
+
+/* before and after, measured */
+const DB = [
+  { name:'PK_RebuildDemo', sub:'Online resumable rebuild, 19.1 M rows', rows:[['Fragmentation %',40.8,0.0,0,100,1],["Page density %",78.4,98.1,0,100,1],["Size GB",7.59,6.24,0,8,2]] },
+  { name:'PK_ReorgDemo', sub:'Reorganize in place, 9.5 M rows', rows:[['Fragmentation %',20.9,0.2,0,100,1],['Page density %',88.5,95.5,0,100,1],['Size GB',3.37,3.09,0,8,2]] }
+];
+$('#dumbbells').innerHTML = DB.map((d, i) => `<h3 class="mono"${i ? ' style="margin-top:16px"' : ''}>${d.name}</h3><div class="sub">${d.sub}</div>` +
+  d.rows.map(([l, a, b, lo, hi, dp]) => {
+    const pa = 100 * (a - lo) / (hi - lo), pb = 100 * (b - lo) / (hi - lo);
+    return `<div class="drow"><span class="note">${l}</span><div class="track" aria-label="${l}: ${a} before, ${b} after"><span class="seg" style="left:${Math.min(pa, pb)}%;width:${Math.abs(pb - pa)}%"></span><span class="a" style="left:${pa}%"></span><span class="b" style="left:${pb}%"></span></div><span class="v">${f(a,dp)} &rarr; ${f(b,dp)}</span></div>`;
+  }).join('')).join('') + '<p class="note" style="margin:10px 0 0">Grey ring: before. Cyan dot: after.</p>';
+
+reset();
+setInterval(tick, 250);
+}
+</script>
+</body>
+</html>
