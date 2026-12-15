@@ -151,12 +151,12 @@ const githubProjects = [
     image: "/rca-command-center/img/incident.jpg",
   },
   {
-    title: "Always On Monitor for SQL Server",
+    title: "Always On Monitor Command Center for SQL Server",
     outcome:
       "AG-aware health, forensics and guided remediation: a failover verdict for every replica, topology with live log flow, six transaction-log rules, Object Guard for drops and mass deletes, and Diagnose, Fix, Verify runbooks. Alerts close only on measured recovery. Proven in the lab on suspended and frozen DR replicas, planned failovers, a full log and a 300,000-row delete recovered from a standby.",
     href: "https://github.com/lachungo/sql-server-always-on-command-center",
     demo: "/always-on-command-center/",
-    demoLabel: "Live demo: Always On Monitor",
+    demoLabel: "Live demo: Always On Monitor Command Center",
     image: "/always-on-command-center/img/suspended.jpg",
   },
   {

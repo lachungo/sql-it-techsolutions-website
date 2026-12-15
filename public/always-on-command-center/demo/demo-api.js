@@ -1,4 +1,4 @@
-/* Always On Monitor - website demo.
+/* Always On Monitor Command Center - website demo.
    Replays the snapshots the dashboard read during a lab recording (Docker AG aglab_ag on agsql1-3):
    the page reads each one exactly as it reads data.js from the monitor. Times are moved to now, so
    "Updated 5 s ago" and "open 2 min" read as they did live. Nothing connects to a server; changes are disabled. */
