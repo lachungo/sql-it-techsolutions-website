@@ -203,6 +203,34 @@ tr:last-child td{border-bottom:0}
 .steps b{color:#fff}
 @media(max-width:900px){.cform{grid-template-columns:1fr}}
 @media(max-width:560px){.fgrid{grid-template-columns:1fr}.fgrid .full{grid-column:auto}}
+.careerbtn{cursor:pointer;font:inherit;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.careerbtn:hover,.careerbtn[aria-expanded=true]{border-color:#22d3ee;color:#fff}
+.careerbtn span{color:#22d3ee;margin-left:4px;letter-spacing:0}
+.arch{position:relative}
+.arch .tile{cursor:pointer;outline:none}
+.arch .tile rect{transition:stroke .15s,filter .15s}
+.arch .tile:hover rect,.arch .tile:focus rect,.arch .tile.on rect{stroke:#22d3ee;stroke-width:2;filter:drop-shadow(0 0 8px rgba(34,211,238,.45))}
+.pop{position:fixed;z-index:50;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow:auto;text-align:left;background:#0d1a2e;border:1px solid #2f4f7a;border-radius:14px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(34,211,238,.12)}
+.pop .k{display:block;color:#22d3ee;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.pop b{display:block;color:#fff;font-size:18px;margin-top:2px}
+.pop q{display:block;margin-top:8px;color:#cbd5e1;font-size:15px;line-height:1.5;quotes:none}
+.pop a{display:inline-block;margin-top:10px;font-weight:600;font-size:14px;text-decoration:none}
+.pop.dock{position:fixed;left:4vw!important;right:4vw;bottom:12px;top:auto!important;width:auto;max-height:60vh;overflow:auto}
+.career{position:fixed;z-index:60;top:0;right:0;bottom:0;height:100vh;height:100dvh;width:min(560px,100vw);overflow-y:auto;overscroll-behavior:contain;text-align:left;background:linear-gradient(180deg,#0b1728,#07111f);border-left:1px solid #2f4f7a;box-shadow:-24px 0 70px rgba(0,0,0,.6);padding:clamp(22px,3vh,40px) clamp(20px,2.4vw,34px) 34px;transform:translateX(102%);transition:transform .22s ease}
+.career.in{transform:none}
+.career .x{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:10px;border:1px solid #2c3b5e;background:#0f1d33;color:#e2e8f0;font-size:24px;line-height:1;cursor:pointer}
+.career h2{font-size:clamp(26px,2.4vw,34px);color:#fff;margin-top:6px}
+.career .who{color:#7dd3fc;margin:6px 0 0;font-weight:600}
+.career .sum{color:#cbd5e1;margin:12px 0 0}
+.tl{list-style:none;margin:20px 0 0;padding:0 0 0 18px;border-left:2px solid #1f3556;display:grid;gap:14px}
+.tl li{position:relative;color:#b9c5db;font-size:14.5px;line-height:1.5}
+.tl li::before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:#07111f;border:2px solid #22d3ee}
+.tl li span{display:block;color:#7f8fb0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tl li b{display:block;color:#fff;font-size:15.5px}
+.career .cert{color:#cbd5e1;font-size:14.5px;margin:18px 0 0}
+.career .cert b{color:#fff}
+@media (min-width:2000px){.career{width:720px}.tl li{font-size:17px}.tl li b{font-size:18px}.career .sum{font-size:18px}.pop{width:480px}.pop q{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.career{transition:none}}
 </style>
 </head>
 <body>

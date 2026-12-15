@@ -203,6 +203,34 @@ tr:last-child td{border-bottom:0}
 .steps b{color:#fff}
 @media(max-width:900px){.cform{grid-template-columns:1fr}}
 @media(max-width:560px){.fgrid{grid-template-columns:1fr}.fgrid .full{grid-column:auto}}
+.careerbtn{cursor:pointer;font:inherit;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.careerbtn:hover,.careerbtn[aria-expanded=true]{border-color:#22d3ee;color:#fff}
+.careerbtn span{color:#22d3ee;margin-left:4px;letter-spacing:0}
+.arch{position:relative}
+.arch .tile{cursor:pointer;outline:none}
+.arch .tile rect{transition:stroke .15s,filter .15s}
+.arch .tile:hover rect,.arch .tile:focus rect,.arch .tile.on rect{stroke:#22d3ee;stroke-width:2;filter:drop-shadow(0 0 8px rgba(34,211,238,.45))}
+.pop{position:fixed;z-index:50;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow:auto;text-align:left;background:#0d1a2e;border:1px solid #2f4f7a;border-radius:14px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(34,211,238,.12)}
+.pop .k{display:block;color:#22d3ee;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.pop b{display:block;color:#fff;font-size:18px;margin-top:2px}
+.pop q{display:block;margin-top:8px;color:#cbd5e1;font-size:15px;line-height:1.5;quotes:none}
+.pop a{display:inline-block;margin-top:10px;font-weight:600;font-size:14px;text-decoration:none}
+.pop.dock{position:fixed;left:4vw!important;right:4vw;bottom:12px;top:auto!important;width:auto;max-height:60vh;overflow:auto}
+.career{position:fixed;z-index:60;top:0;right:0;bottom:0;height:100vh;height:100dvh;width:min(560px,100vw);overflow-y:auto;overscroll-behavior:contain;text-align:left;background:linear-gradient(180deg,#0b1728,#07111f);border-left:1px solid #2f4f7a;box-shadow:-24px 0 70px rgba(0,0,0,.6);padding:clamp(22px,3vh,40px) clamp(20px,2.4vw,34px) 34px;transform:translateX(102%);transition:transform .22s ease}
+.career.in{transform:none}
+.career .x{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:10px;border:1px solid #2c3b5e;background:#0f1d33;color:#e2e8f0;font-size:24px;line-height:1;cursor:pointer}
+.career h2{font-size:clamp(26px,2.4vw,34px);color:#fff;margin-top:6px}
+.career .who{color:#7dd3fc;margin:6px 0 0;font-weight:600}
+.career .sum{color:#cbd5e1;margin:12px 0 0}
+.tl{list-style:none;margin:20px 0 0;padding:0 0 0 18px;border-left:2px solid #1f3556;display:grid;gap:14px}
+.tl li{position:relative;color:#b9c5db;font-size:14.5px;line-height:1.5}
+.tl li::before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:#07111f;border:2px solid #22d3ee}
+.tl li span{display:block;color:#7f8fb0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tl li b{display:block;color:#fff;font-size:15.5px}
+.career .cert{color:#cbd5e1;font-size:14.5px;margin:18px 0 0}
+.career .cert b{color:#fff}
+@media (min-width:2000px){.career{width:720px}.tl li{font-size:17px}.tl li b{font-size:18px}.career .sum{font-size:18px}.pop{width:480px}.pop q{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.career{transition:none}}
 </style>
 </head>
 <body>
@@ -224,7 +252,7 @@ tr:last-child td{border-bottom:0}
 
 <section class="home-hero" id="top">
   <h1>Enterprise SQL Architecture. Simplified.</h1>
-  <span class="badge">SQL Server DBA &amp; Architect &middot; 25 years</span>
+  <button type="button" class="badge careerbtn" id="careerbtn" aria-haspopup="dialog" aria-controls="career">SQL Server DBA &amp; Architect &middot; 25 years <span aria-hidden="true">&#9432;</span></button>
 <figure class="arch" aria-label="Diagram: applications connect through an AG listener to the primary replica, which sends its log to a synchronous HA replica and an asynchronous DR replica, all watched by the three command centers">
 <svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" role="img">
   <defs>
@@ -288,9 +316,9 @@ tr:last-child td{border-bottom:0}
 
     <!-- command centers watching -->
     <g font-size="12" font-weight="600">
-      <g transform="translate(282 44)"><rect width="206" height="40" rx="10" fill="url(#gCard)" stroke="#2b4a73"/><circle cx="20" cy="20" r="6" fill="#22d3ee"/><text x="112" y="25" fill="#e2e8f0">VLDB Index Maintenance</text></g>
-      <g transform="translate(397 400)"><rect width="206" height="40" rx="10" fill="url(#gCard)" stroke="#2b4a73"/><circle cx="20" cy="20" r="6" fill="#a78bfa"/><text x="112" y="25" fill="#e2e8f0">Performance RCA</text></g>
-      <g transform="translate(512 44)"><rect width="206" height="40" rx="10" fill="url(#gCard)" stroke="#2b4a73"/><circle cx="20" cy="20" r="6" fill="#4ade80"/><text x="112" y="25" fill="#e2e8f0">Always On High Availability</text></g>
+      <g class="tile" data-k="index" tabindex="0" role="button" aria-label="VLDB Index Maintenance: what it does" transform="translate(282 44)"><rect width="206" height="40" rx="10" fill="url(#gCard)" stroke="#2b4a73"/><circle cx="20" cy="20" r="6" fill="#22d3ee"/><text x="112" y="25" fill="#e2e8f0">VLDB Index Maintenance</text></g>
+      <g class="tile" data-k="rca" tabindex="0" role="button" aria-label="Performance RCA: what it does" transform="translate(397 400)"><rect width="206" height="40" rx="10" fill="url(#gCard)" stroke="#2b4a73"/><circle cx="20" cy="20" r="6" fill="#a78bfa"/><text x="112" y="25" fill="#e2e8f0">Performance RCA</text></g>
+      <g class="tile" data-k="aocc" tabindex="0" role="button" aria-label="Always On High Availability: what it does" transform="translate(512 44)"><rect width="206" height="40" rx="10" fill="url(#gCard)" stroke="#2b4a73"/><circle cx="20" cy="20" r="6" fill="#4ade80"/><text x="112" y="25" fill="#e2e8f0">Always On High Availability</text></g>
     </g>
     <path d="M390 84L470 180M610 84L540 180M500 400V330" stroke="#3b5b8a" stroke-width="1.5" stroke-dasharray="3 5" fill="none"/>
   </g>
@@ -299,6 +327,101 @@ tr:last-child td{border-bottom:0}
   <p>From 3 AM incidents to multi-terabyte maintenance and cloud migrations, I keep SQL Server fast, available and recoverable, and I build the tools that prove it.</p>
   <div class="btns"><a class="btn pri" href="/command-centers/">See the Command Centers</a><a class="btn sec" href="/contact/">Book a consultation</a></div>
 </section>
+
+<div class="pop" id="pop" role="tooltip" hidden><span class="k" id="pop-k"></span><b id="pop-n"></b><q id="pop-q"></q><a id="pop-a" href="#">See the page &rarr;</a></div>
+<aside class="career" id="career" role="dialog" aria-modal="false" aria-labelledby="career-h" hidden>
+  <button type="button" class="x" id="career-x" aria-label="Close">&times;</button>
+  <div class="kicker">Professional career</div>
+  <h2 id="career-h">Louis Achungo</h2>
+  <p class="who">Senior SQL Server DBA and architect &middot; 25 years &middot; Atlanta, GA</p>
+  <p class="sum">Hands-on DBA first, architect second: high availability and DR, performance tuning, very large databases and migrations to Azure and AWS, in banking, healthcare and technology. Often the first or only DBA, and the one who leaves behind tools, runbooks and evidence.</p>
+  <ol class="tl">
+    <li><span>2026 &ndash; now</span><b>Consultant, SQL-IT-Tech Solutions LLC</b>Senior SQL Server DBA for a financial-services client: on-premises to Azure SQL Managed Instance migration, Always On and failover groups, and VLDB index orchestration for a 32 TB availability group.</li>
+    <li><span>2026</span><b>Database Architect, Waystar</b>Led a team of 8 DBAs. Tuned a critical procedure from 13 minutes&ndash;1 hour per run to about 13 seconds.</li>
+    <li><span>2022 &ndash; 2026</span><b>Lead SQL Server DBA, Park National Bank</b>The bank&rsquo;s first DBA; zero downtime during his tenure. Built the AWS environment and led SQL Server to RDS and Aurora PostgreSQL migration; built the Azure SQL Database and Managed Instance estate; Azure DevOps CI/CD, failover groups and geo-replication.</li>
+    <li><span>Alongside</span><b>Consulting: Intel, Huntington Bank, CO-OP Financial Services, LucidHealth</b>After-hours migration work, overnight ETL administration and long-running database support.</li>
+    <li><span>2016 &ndash; 2017</span><b>Opus</b>Led two junior DBAs.</li>
+    <li><span>2014 &ndash; 2015</span><b>Senior Enterprise Architect &amp; Lead DBA, Jackson Healthcare</b>Sole DBA for the estate.</li>
+    <li><span>2007 &ndash; 2014</span><b>Lead SQL DBA, The Catlin Group</b>UK-to-US replication and log shipping; when the Louisiana data center was hit, single-handedly moved the data to a new DR center in Connecticut.</li>
+    <li><span>2005 &ndash; 2007</span><b>Lead SQL DBA, Saint Joseph&rsquo;s Hospital, Atlanta</b>Built the web tool doctors used to read EKG data from the database.</li>
+    <li><span>2003 &ndash; 2005</span><b>Senior SQL DBA, Alogent</b>Upgraded every instance from SQL Server 7.0 to 2000 to 2005; clustering for HA.</li>
+    <li><span>2000 &ndash; 2003</span><b>Atlanta Bonded Warehouse</b>Where it started: database administration, development and HA/DR.</li>
+  </ol>
+  <p class="cert"><b>Certification:</b> Microsoft DP-300, Azure Database Administrator Associate (renewal in progress).</p>
+  <div class="btns"><a class="btn pri" href="/contact/">Book a consultation</a><a class="btn sec" href="https://www.linkedin.com/in/louis-achungo/">Full profile on LinkedIn</a></div>
+</aside>
+<script>
+(function () {
+  const D = {"index": {"cat": "VLDB Index Maintenance", "name": "VLDB Index Command Center", "href": "/index-command-center/", "q": "<i>&ldquo;Rebuild only what was measured, chosen and approved. Index maintenance for multi-terabyte SQL Server databases: it measures fragmentation, page density and statistics first, lets a DBA choose, asks for the change ticket, and runs rebuilds online and resumable inside each database&rsquo;s maintenance window, with live progress and a before-and-after report.&rdquo;</i>"}, "rca": {"cat": "Performance RCA Toolkit", "name": "RCA Toolkit Command Center", "href": "/rca-command-center/", "q": "<i>&ldquo;From &lsquo;the app is slow&rsquo; to a root cause you can defend. It lines up blocking, waits, plans, Query Store, deadlocks and the transaction log against one incident window and answers what a DBA is really asked: what is the cause, what is only a symptom, what started first, and what can be ruled out. Read-only and deterministic: the same evidence always gives the same verdict, with its reasons shown.&rdquo;</i>"}, "aocc": {"cat": "Always On High Availability", "name": "Always On Monitor Command Center", "href": "/always-on-command-center/", "q": "<i>&ldquo;Availability groups you can trust the business to. Can I fail over to this replica right now, what exactly is wrong, which query do I run, and did it work? Always On Monitor Command Center answers each with evidence: failover verdicts, topology with live log flow, six transaction-log rules, Object Guard for drops and mass deletes, and guided Diagnose, Fix, Verify runbooks. Alerts close only on measured recovery.&rdquo;</i>"}};
+  const arch = document.querySelector('.arch'), pop = document.getElementById('pop');
+  document.body.appendChild(pop);
+  let hideT = null, cur = null, shownAt = 0;
+  function place(tile) {
+    if (matchMedia('(max-width:760px)').matches) { pop.style.left = ''; pop.style.top = ''; pop.classList.add('dock'); return; }
+    pop.classList.remove('dock');
+    const A0 = arch.getBoundingClientRect(), side = Math.floor(Math.max(A0.left, innerWidth - A0.right) - 16 - 12);
+    pop.style.width = side >= 300 ? Math.min(420, side) + 'px' : ''; pop.style.maxHeight = '';
+    const r = tile.getBoundingClientRect(), A = A0, w = pop.offsetWidth, h = pop.offsetHeight, W = innerWidth, H = innerHeight, g = 16;
+    const yMid = Math.max(8, Math.min(H - h - 8, r.top + r.height / 2 - h / 2));
+    const leftHalf = r.left + r.width / 2 < A.left + A.width / 2;
+    let x, y;
+    if (leftHalf && A.left - g - w >= 4) { x = A.left - g - w; y = yMid; }           // beside the diagram, left
+    else if (!leftHalf && A.right + g + w <= W - 4) { x = A.right + g; y = yMid; }    // beside the diagram, right
+    else if (A.left - g - w >= 4) { x = A.left - g - w; y = yMid; }
+    else if (A.right + g + w <= W - 4) { x = A.right + g; y = yMid; }
+    else {                                                                            // no room beside it: below or above the tile
+      if (A.bottom + 12 + h <= H - 8) { x = Math.max(8, Math.min(W - w - 8, A.left + A.width / 2 - w / 2)); y = A.bottom + 12; }   // below the whole diagram
+      else { pop.classList.add('dock'); pop.style.left = ''; pop.style.top = ''; pop.style.width = ''; pop.style.maxHeight = Math.max(160, H - A.bottom - 20) + 'px'; return; }
+    }
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  }
+  function show(tile) {
+    clearTimeout(hideT); const d = D[tile.dataset.k]; if (!d) return; shownAt = Date.now();
+    document.getElementById('pop-k').textContent = d.cat; document.getElementById('pop-n').textContent = d.name;
+    document.getElementById('pop-q').innerHTML = d.q; document.getElementById('pop-a').href = d.href;
+    pop.hidden = false; cur = tile; tile.classList.add('on'); place(tile);
+  }
+  function hide(now) {
+    clearTimeout(hideT);
+    const go = () => { pop.hidden = true; if (cur) cur.classList.remove('on'); cur = null; };
+    if (now) go(); else hideT = setTimeout(go, 220);
+  }
+  document.querySelectorAll('.arch .tile').forEach(t => {
+    t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(t); });
+    t.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+    t.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { e.stopPropagation(); show(t); } });
+    t.addEventListener('focus', () => show(t));
+    t.addEventListener('blur', () => setTimeout(() => { if (!pop.contains(document.activeElement)) hide(true); }, 0));
+    t.addEventListener('click', (e) => { e.stopPropagation(); if (cur === t && !pop.hidden && Date.now() - shownAt > 400) hide(true); else show(t); });
+    t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.href = D[t.dataset.k].href; } if (e.key === 'Escape') hide(true); });
+  });
+  pop.addEventListener('pointerenter', () => clearTimeout(hideT));
+  pop.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+  document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !(e.target.closest && e.target.closest('.arch .tile'))) hide(true); });
+  addEventListener('scroll', () => { if (!pop.hidden && !pop.classList.contains('dock')) hide(true); }, { passive: true });
+  addEventListener('resize', () => { if (cur && !pop.hidden) place(cur); });
+
+  // career panel: hover on a mouse, tap on a touch screen, Esc or click outside closes it
+  const btn = document.getElementById('careerbtn'), panel = document.getElementById('career');
+  const hoverable = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  let cT = null;
+  function openC() { clearTimeout(cT); panel.hidden = false; requestAnimationFrame(() => panel.classList.add('in')); btn.setAttribute('aria-expanded', 'true'); }
+  function closeC(now) {
+    clearTimeout(cT);
+    const go = () => { panel.classList.remove('in'); btn.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!panel.classList.contains('in')) panel.hidden = true; }, 200); };
+    if (now) go(); else cT = setTimeout(go, 300);
+  }
+  if (hoverable) {
+    btn.addEventListener('mouseenter', openC); btn.addEventListener('mouseleave', () => closeC());
+    panel.addEventListener('mouseenter', () => clearTimeout(cT)); panel.addEventListener('mouseleave', () => closeC());
+  }
+  btn.addEventListener('click', (e) => { e.stopPropagation(); panel.hidden || !panel.classList.contains('in') ? openC() : closeC(true); });
+  btn.addEventListener('focus', () => { if (!hoverable) return; openC(); });
+  document.getElementById('career-x').addEventListener('click', () => { closeC(true); btn.focus(); });
+  document.addEventListener('click', (e) => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) closeC(true); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeC(true); hide(true); } });
+})();
+</script>
 
 <section class="worked" aria-label="Experience includes">
   <span class="badge">Experience includes</span>
