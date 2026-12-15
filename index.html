@@ -125,22 +125,23 @@ tr:last-child td{border-bottom:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
-.home-hero{text-align:center;padding:clamp(22px,3vh,40px) max(5vw,16px) clamp(32px,5vh,56px);background:radial-gradient(ellipse at 50% 0%,rgba(34,211,238,.10),transparent 60%),var(--bg)}
+.home-hero{text-align:center;padding:clamp(16px,2.4vh,30px) max(5vw,16px) clamp(18px,2.8vh,30px);background:radial-gradient(ellipse at 50% 0%,rgba(34,211,238,.10),transparent 60%),var(--bg)}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:6px;background:#0f1d33;border:1px solid #23314f;color:#cbd5e1;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.home-hero h1{font-size:clamp(34px,4.6vw,64px);color:#fff;margin:0 auto;max-width:none}
+.home-hero h1{font-size:clamp(28px,3vw,44px);color:#fff;margin:0 auto;max-width:none}
 .home-hero p{color:#b9c5db;font-size:clamp(16px,1.5vw,19px);max-width:62ch;margin:clamp(14px,2.2vh,24px) auto 0}
 .home-hero .btns{justify-content:center;margin-top:clamp(14px,2.2vh,22px)}
 .home-hero .btn{min-height:50px;padding:0 24px;font-size:16px}
-.arch{margin:clamp(14px,2.4vh,26px) auto 0;width:100%;max-width:min(1000px,calc(42vh * 2.128));border-radius:22px;overflow:hidden;border:1px solid #1c2a40;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(34,211,238,.06)}
+.arch{margin:clamp(14px,2.4vh,26px) auto 0;width:100%;max-width:min(1000px,calc(38vh * 2.128));border-radius:22px;overflow:hidden;border:1px solid #1c2a40;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(34,211,238,.06)}
 .arch svg{display:block;width:100%;height:auto}
 .arch .flow{stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
 .arch .flow.slow{animation-duration:2.4s}
 @keyframes dash{to{stroke-dashoffset:-28}}
+@media (max-height:820px) and (min-width:761px){.arch{max-width:min(1000px,calc(31vh * 2.128))}.home-hero p{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){.arch .flow{animation:none}.arch animateMotion{display:none}}
 .home-hero .badge{margin-top:clamp(10px,1.6vh,16px)}
-.worked{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px max(5vw,16px);text-align:center;background:#060e1a}
+.worked{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(12px,2vh,22px) max(5vw,16px);text-align:center;background:#060e1a}
 .worked .badge{background:transparent;border:0;padding:0;color:#7f8fb0}
-.worked ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 40px}
+.worked ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 40px}
 .worked li{color:#e2e8f0;font-size:clamp(17px,1.6vw,21px);font-weight:600;letter-spacing:-.01em;opacity:.85}
 .center{text-align:center}
 .center h2{margin-top:14px}
