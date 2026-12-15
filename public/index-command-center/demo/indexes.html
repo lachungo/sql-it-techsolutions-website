@@ -124,6 +124,8 @@
           text-shadow:0 0 6px rgba(74,222,128,.25); }
   .here .lbl { color:#a7f3d0; opacity:.75; font-weight:400; }
   .here .dot { width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 6px rgba(74,222,128,.7); }
+  /* narrower screens (TVs with display scaling, small laptops): wide tables scroll inside their own box */
+  @media (max-width:1240px) { table { display:block; max-width:100%; overflow-x:auto; } }
 </style><style>
 .demobar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;
   padding:7px 14px;background:linear-gradient(90deg,#0e7490,#1d4ed8);color:#fff;font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
@@ -563,15 +565,8 @@ function syncChrome() {
   if (need) { $('#ixSection').style.display = 'none'; $('#stSection').style.display = 'none'; }
 }
 $('#report').addEventListener('click', e => {
-  if (watched() && doneCount > 0) return;              // a report exists: open it
   e.preventDefault(); e.stopPropagation();
-  const db = esc($('#db').value);
-  $('#popText').innerHTML = !watched()
-    ? `<b>${db}</b> is not watched by VMC, so there is no current data to report on.`
-    : `There is no current data to report on for <b>${db}</b>.<br><br>The report shows the maintenance VMC has done:
-       what was planned and why, before-and-after measurements, time, log and progress. VMC has not finished any maintenance on
-       ${db} yet${hasCapture ? '' : ', and it has not been captured'}. The report becomes available once queued items have run.`;
-  $('#pop').style.display = 'flex';
+  vmcOpenReport($('#db').value, INST);    // asks for the period, opens the report only when it has data
 });
 $('#popOk').addEventListener('click', () => { $('#pop').style.display = 'none'; });
 $('#pop').addEventListener('click', e => { if (e.target.id === 'pop') $('#pop').style.display = 'none'; });
@@ -985,5 +980,133 @@ function liveStart() {
   setInterval(() => { if (liveBusy) return; liveNext -= 1; if (liveNext <= 0) liveTick(false); else liveShow(); }, 1000);
 }
 $('#liveNow').addEventListener('click', () => liveTick(true));
+</script>
+<style>
+  .rpm { position:fixed; inset:0; background:rgba(15,23,42,.5); display:none; align-items:center; justify-content:center; z-index:60; }
+  .rpbox { background:#fff; color:#0f172a; border-radius:12px; padding:22px 24px; width:560px; max-width:94vw; max-height:92vh; overflow-y:auto;
+           box-shadow:0 20px 50px rgba(15,23,42,.35); font:14px/1.45 "Segoe UI", Arial, sans-serif; }
+  .rpbox h3 { margin:0 0 12px; font-size:18px; }
+  .rpmeta { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .rpmeta div { background:#0f172a; border-radius:8px; padding:7px 11px; }
+  .rpmeta span { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#93c5fd; }
+  .rpmeta b { display:block; color:#fff; font-weight:600; word-break:break-word; }
+  .rplbl { font-weight:600; margin:2px 0 8px; }
+  .rpchoices { display:flex; flex-wrap:wrap; gap:8px; }
+  .rpbox .rpchoices label { display:inline-flex; flex-direction:row; margin:0; color:#0f172a; align-items:center; gap:6px; border:1px solid #cbd5e1; border-radius:999px; padding:5px 12px; cursor:pointer; font-size:13px; }
+  .rpbox .rpchoices label:has(input:checked) { border-color:#2563eb; background:#eff6ff; color:#1e3a8a; font-weight:600; }
+  .rpchoices input { margin:0; }
+  .rpcustom { display:none; gap:10px; margin-top:10px; flex-wrap:wrap; }
+  .rpbox .rpcustom label { display:flex; flex-direction:column; gap:3px; margin:0; font-size:12px; color:#64748b; }
+  .rpbox .rpcustom input { width:auto; border:1px solid #cbd5e1; border-radius:6px; padding:5px 8px; font:inherit; color:#0f172a; }
+  .rpstat { margin-top:14px; padding:10px 12px; border-radius:8px; font-size:13px; background:#f1f5f9; color:#334155; min-height:20px; }
+  .rpstat.ok { background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+  .rpstat.warn { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+  .rpstat.none { background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; }
+  .rpstat.bad { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+  .rpstat button { margin-top:8px; }
+  .rpact { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  .rpbox button { border:1px solid #cbd5e1; background:#fff; border-radius:8px; padding:7px 14px; font:inherit; font-weight:600; cursor:pointer; color:#0f172a; }
+  .rpbox button.rpgo { background:#2563eb; border-color:#2563eb; color:#fff; }
+  .rpbox button:disabled { opacity:.45; cursor:not-allowed; }
+  @media (max-width:560px) { .rpmeta { grid-template-columns:1fr; } }
+</style>
+<div class="rpm" id="rpModal" role="dialog" aria-modal="true" aria-labelledby="rpTitle"><div class="rpbox">
+  <h3 id="rpTitle">&#128196; Open the maintenance report</h3>
+  <div class="rpmeta"><div><span>Instance</span><b id="rpInst"></b></div><div><span>Database</span><b id="rpDb"></b></div></div>
+  <div id="rpAsk">
+    <div class="rplbl">How far back do you want to go?</div>
+    <div class="rpchoices" id="rpChoices"></div>
+    <div class="rpcustom" id="rpCustom">
+      <label>From <input type="datetime-local" id="rpFrom"></label>
+      <label>To <input type="datetime-local" id="rpTo"></label>
+    </div>
+  </div>
+  <div class="rpstat" id="rpStat"></div>
+  <div class="rpact"><button id="rpBack">&larr; Back</button><button class="rpgo" id="rpGo" disabled>Open report</button></div>
+</div></div>
+<script>
+(() => {
+  const REPORT = 'report.html', SCOPE = '/api/reportscope';
+  const g = id => document.getElementById(id);
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const p2 = n => String(n).padStart(2, '0');
+  const local = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  const nice = s => s ? String(s).replace('T', ' ').slice(0, 16) : '';
+  let ctx = null, seq = 0, built = false;
+
+  function pick() { const r = document.querySelector('input[name=rpPick]:checked'); return r ? r.value : 'all'; }
+  function range() {
+    const v = pick(), now = new Date();
+    if (v === 'all') return { from: '', to: '', text: 'everything recorded' };
+    if (v === 'custom') { const f = g('rpFrom').value, t = g('rpTo').value;
+      return { from: f, to: t, text: (f ? nice(f) : 'the first record') + ' to ' + (t ? nice(t) : 'now') }; }
+    const f = new Date(now.getTime() - Number(v) * 864e5);
+    return { from: local(f), to: local(now), text: nice(local(f)) + ' to ' + nice(local(now)) };
+  }
+  function url(base, r) {
+    const q = new URLSearchParams(); q.set('db', ctx.db);
+    if (r.from) q.set('from', r.from); if (r.to) q.set('to', r.to); if (ctx.inst) q.set('instance', ctx.inst);
+    return base + '?' + q.toString();
+  }
+  function stat(kind, html) { const s = g('rpStat'); s.className = 'rpstat' + (kind ? ' ' + kind : ''); s.innerHTML = html; }
+  function build(presets, def) {
+    const lbl = d => Number(d) === 1 ? 'Last 24 hours' : 'Last ' + d + ' days';
+    const opts = presets.map(d => ({ v: String(d), t: lbl(d) })).concat([{ v: 'all', t: 'Everything recorded' }, { v: 'custom', t: 'Custom range' }]);
+    g('rpChoices').innerHTML = opts.map(o => '<label><input type="radio" name="rpPick" value="' + e(o.v) + '"' + (o.v === String(def) ? ' checked' : '') + '>' + e(o.t) + '</label>').join('');
+    if (!document.querySelector('input[name=rpPick]:checked')) document.querySelector('input[name=rpPick]').checked = true;
+    built = true;
+  }
+  async function check() {
+    const my = ++seq, r = range();
+    g('rpGo').disabled = true;
+    g('rpCustom').style.display = pick() === 'custom' ? 'flex' : 'none';
+    if (pick() === 'custom' && r.from && r.to && r.from > r.to) { stat('warn', 'The period starts after it ends: choose a <b>From</b> that is before <b>To</b>.'); return; }
+    stat('', 'Checking what VMC recorded for this period&hellip;');
+    let d;
+    try { const res = await fetch(url(SCOPE, r), { cache: 'no-store' }); d = await res.json(); if (!res.ok || d.error) throw new Error(d.error || res.statusText); }
+    catch (x) { if (my === seq) stat('bad', 'Could not check the period: ' + e(x.message)); return; }
+    if (my !== seq) return;
+    g('rpInst').textContent = d.Instance || ctx.inst || '';
+    if (!built) { build(d.Presets || [], d.DefaultDays); if (pick() !== 'all') return check(); }
+    if (!d.AllItems) {
+      g('rpAsk').style.display = 'none'; g('rpGo').style.display = 'none';
+      stat('none', '&#9432; <b>There is no data to report.</b> VMC has not recorded any maintenance for <b>' + e(ctx.db) + '</b> on <b>' + e(d.Instance) +
+        '</b> yet. Queue work from the index page; the report becomes available once items have run.');
+      return;
+    }
+    g('rpAsk').style.display = ''; g('rpGo').style.display = '';
+    if (!d.Items) {
+      stat('warn', '&#9888; <b>No data for this period</b> (' + e(r.text) + '). Please choose another range.<br>Recorded work for <b>' + e(ctx.db) +
+        '</b> runs from <b>' + e(nice(d.AllFirstAt)) + '</b> to <b>' + e(nice(d.AllLastAt)) + '</b>.<br><button id="rpUseAll">Use that range</button>');
+      g('rpUseAll').onclick = () => {
+        document.querySelector('input[name=rpPick][value=custom]').checked = true;
+        g('rpFrom').value = String(d.AllFirstAt).replace(' ', 'T').slice(0, 16);
+        const t = new Date(String(d.AllLastAt).replace(' ', 'T')); t.setMinutes(t.getMinutes() + 1);
+        g('rpTo').value = local(t); check();
+      };
+      return;
+    }
+    stat('ok', '&#10003; <b>' + d.Items + ' item' + (d.Items === 1 ? '' : 's') + '</b> in this period (' + e(r.text) + '): ' + (d.Done || 0) + ' done &middot; ' +
+      (d.Skipped || 0) + ' skipped &middot; ' + (d.Failed || 0) + ' failed &middot; ' + (d.Open || 0) + ' open.<br>Work in the period: ' +
+      e(nice(d.FirstAt)) + ' to ' + e(nice(d.LastAt)) + '.');
+    g('rpGo').disabled = false;
+  }
+  function close() { g('rpModal').style.display = 'none'; seq++; }
+  window.vmcOpenReport = (db, inst) => {
+    ctx = { db: db, inst: inst || '' };
+    g('rpDb').textContent = db; g('rpInst').textContent = inst || '';
+    g('rpAsk').style.display = ''; g('rpGo').style.display = '';
+    g('rpModal').style.display = 'flex';
+    if (!g('rpTo').value) { const n = new Date(); g('rpTo').value = local(n); g('rpFrom').value = local(new Date(n.getTime() - 7 * 864e5)); }
+    check();
+  };
+  g('rpChoices').addEventListener('change', check);
+  g('rpFrom').addEventListener('change', check);
+  g('rpTo').addEventListener('change', check);
+  g('rpBack').addEventListener('click', close);
+  g('rpModal').addEventListener('click', ev => { if (ev.target.id === 'rpModal') close(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && g('rpModal').style.display === 'flex') close(); });
+  g('rpGo').addEventListener('click', () => { if (g('rpGo').disabled) return; window.open(url(REPORT, range()), '_blank'); close(); });
+})();
 </script>
 </body></html>

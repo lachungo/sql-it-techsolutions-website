@@ -13,7 +13,7 @@
   header { background:var(--ink); color:#fff; padding:18px 24px; }
   header .brand { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#93c5fd; }
   header h1 { margin:2px 0 0; font-size:20px; font-weight:600; }
-  .layout { display:grid; grid-template-columns:320px 1fr; gap:20px; padding:18px 24px 40px; max-width:1500px; margin:0 auto; }
+  .layout { display:grid; grid-template-columns:320px minmax(0, 1fr); gap:20px; padding:18px 24px 40px; max-width:1500px; margin:0 auto; }
   .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; }
   h2 { font-size:15px; margin:0 0 10px; }
   .inst { position:relative; border:1px solid #cbd5e1; border-left:6px solid #94a3b8; border-radius:10px; padding:14px 14px 12px 16px;
@@ -63,7 +63,12 @@
   .welcome .ic { width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; font-weight:600;
                  display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
   .warn { color:#92400e; font-size:12px; }
-  .pies { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .pies { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
+  .layout > * { min-width:0; }
+  .tblwrap { max-width:100%; overflow-x:auto; }
+  .tblwrap > table { margin-top:16px; }
+  #dbs th { white-space:normal; vertical-align:bottom; line-height:1.25; }
+  #dbs td, #dbs th { padding-left:7px; padding-right:7px; }
   .pie { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; cursor:pointer; transition:box-shadow .15s; }
   .pie:hover { box-shadow:0 2px 10px rgba(15,23,42,.10); }
   .pie h3 { margin:0 0 2px; font-size:15px; } .pie .q { color:var(--muted); font-size:12px; margin-bottom:6px; }
@@ -82,6 +87,16 @@
   .red { color:var(--red); font-weight:600; }
   button.nw { border:1px solid #dc2626; background:#fff; color:#b91c1c; font-weight:700; padding:3px 12px; font-size:12px; border-radius:999px; }
   button.nw:hover { background:#dc2626; color:#fff; }
+  a.tostart { margin-left:auto; align-self:center; font-size:13px; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap; }
+  a.tostart:hover { text-decoration:underline; }
+  .emptyinst h3 { margin:0 0 6px; font-size:18px; }
+  .emptyinst p { margin:6px 0; }
+  .emptyinst .efound { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  .emptyinst ul { margin:6px 0 0; padding-left:20px; }
+  .emptyinst li { margin:3px 0; }
+  .emptyinst .ehead { font-weight:600; margin-top:12px; }
+  .emptyinst .eagent { background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:9px 12px; margin-top:12px; }
+  .emptyinst .actions { display:flex; gap:10px; margin-top:16px; }
   .modal { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; z-index:20; }
   .modal .box { background:#fff; border-radius:12px; padding:22px 24px; width:520px; max-width:94vw; box-shadow:0 20px 50px rgba(15,23,42,.3); }
   .modal h3 { margin:0 0 4px; font-size:18px; }
@@ -111,7 +126,7 @@
   .cwhist { margin-top:10px; font-size:13px; } .cwhist summary { cursor:pointer; color:var(--accent); }
   .cwhist table { margin-top:6px; font-size:12px; }
   #tip { position:fixed; pointer-events:none; background:var(--ink); color:#fff; font-size:12px; padding:6px 9px; border-radius:6px; display:none; max-width:280px; z-index:9; }
-  @media (max-width:1100px) { .layout { grid-template-columns:1fr; } .pies { grid-template-columns:1fr; } }
+  @media (max-width:1100px) { .layout { grid-template-columns:minmax(0, 1fr); } .pies { grid-template-columns:minmax(0, 1fr); } }
 </style><style>
 .demobar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;
   padding:7px 14px;background:linear-gradient(90deg,#0e7490,#1d4ed8);color:#fff;font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
@@ -208,29 +223,33 @@
           <option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option>
           <option value="60">Last 60 days</option><option value="90">Last 90 days</option></select></label>
         <button id="refresh">Refresh</button>
+        <a id="toStart" class="tostart" href="index.html" title="Back to the start page">&larr; Start page</a>
       </div>
       <div id="capNote" class="note"></div>
       <div class="live" id="live"><span class="dot"></span><span id="liveTxt">loading...</span> &middot; <a id="liveNow" title="Refresh the pies and the databases list now">&#10227; Refresh now</a></div>
       <div class="msg" id="msg"></div>
     </div>
 
+    <div class="panel emptyinst" id="hvEmpty" style="display:none;margin-top:14px"></div>
+    <div id="hvData">
     <div class="pies" style="margin-top:14px">
       <div class="pie" data-cat="Rebuild"><h3>Rebuild</h3><div class="q">Indexes whose fragmentation or page density calls for a rebuild</div><div class="chart"></div></div>
       <div class="pie" data-cat="Reorganize"><h3>Reorganize</h3><div class="q">Indexes in the reorganize band (fragmented, pages still dense)</div><div class="chart"></div></div>
       <div class="pie" data-cat="Statistics"><h3>Update statistics</h3><div class="q">Statistics that meet the update thresholds</div><div class="chart"></div></div>
     </div>
 
-    <table id="dbs"><thead><tr>
+    <div class="tblwrap"><table id="dbs"><thead><tr>
       <th>Database</th><th>Measured (capture)</th><th class="n">Indexes</th>
       <th class="n">Rebuild: red</th><th class="n">Reorganize: red</th><th class="n">Statistics</th><th class="n">Statistics: red</th>
       <th class="n">Open queue items</th><th>Watched by VMC</th><th></th>
-    </tr></thead><tbody></tbody></table>
+    </tr></thead><tbody></tbody></table></div>
     <p class="note">Red = the latest capture measured that the work is needed, and VMC has not done it since that capture
     (work done earlier does not count: the index changed again after it). The time range sets what counts as "done in range",
     and how many of the red were not touched at all in that time.
     "Done in range" for indexes counts work VMC recorded (SQL Server keeps no date of the last rebuild or reorganize);
     for statistics it is SQL Server's own last-updated date. Healthy indexes stay green however long ago they were touched:
     an index that does not need work is not maintained just because time passed.</p>
+    </div>
     </div>
   </main>
 </div>
@@ -285,7 +304,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const fmt = (v, d) => v == null ? '' : Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
-let instances = [], cur = null, home = '', health = [];
+let instances = [], cur = null, home = '', health = [], found = null, agentXps = null;
 const C = { good:'#0aac23', done:'#8fd99a', red:'#dc3c3d', empty:'#e2e8f0' };
 
 function show(id, t, ok) { const m = $(id); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
@@ -366,6 +385,11 @@ $('#addBtn').addEventListener('click', async () => {
 
 /* ------------------------------------------------ health */
 function showWelcome() { $('#welcome').style.display = 'block'; $('#healthView').style.display = 'none'; renderList(); }
+function toStart() { cur = null; health = []; found = null; agentXps = null; history.replaceState(null, '', location.pathname); showWelcome(); window.scrollTo(0, 0); }
+document.addEventListener('click', e => {
+  if (e.target.closest('#toStart') || e.target.closest('#ebHome')) { e.preventDefault(); toStart(); }
+  else if (e.target.closest('#ebRefresh')) { e.preventDefault(); $('#refresh').click(); }
+});
 async function select(name) {
   cur = instances.find(i => i.name === name); renderList();
   $('#welcome').style.display = 'none'; $('#healthView').style.display = 'block';
@@ -399,7 +423,7 @@ async function loadHealth(resetDb) {
   if (!cur) return;
   try {
     const [d] = await Promise.all([api(`/api/health?instance=${encodeURIComponent(cur.name)}&days=${$('#days').value}`), loadWindows()]);
-    health = d.rows; liveAt = new Date(); liveNext = LIVE_SEC; liveShow();
+    health = d.rows; found = d.found || null; agentXps = d.agentXps; liveAt = new Date(); liveNext = LIVE_SEC; liveShow();
     if (resetDb) {
       $('#db').innerHTML = '<option value="">All databases</option>' +
         health.map(r => `<option value="${esc(r.DatabaseName)}">${esc(r.DatabaseName)}${r.IsWatched ? '' : ' (not watched)'}</option>`).join('');
@@ -414,16 +438,47 @@ $('#refresh').addEventListener('click', async () => { await loadInstances(); });
 function rowsShown() { const db = $('#db').value; return health.filter(r => !db || r.DatabaseName === db); }
 function sum(rows, k) { return rows.reduce((a, r) => a + (r[k] || 0), 0); }
 
+function agentNote(name) {
+  return agentXps === 0 ? `&#9888; <b>SQL Server Agent is not running on ${esc(name)}</b> (Agent XPs disabled). VMC runs queued work, captures and
+    progress sampling through SQL Agent jobs, so they will wait until Agent is started (SQL Server Configuration Manager &rarr; SQL Server Agent &rarr; Start).` : '';
+}
+function emptyInstance() {
+  const n = esc(cur.name), f = found || [];
+  const engine = f.filter(x => x.Reason === 'engine'), sys = f.filter(x => x.Reason === 'system'),
+        snap = f.filter(x => x.Reason === 'snapshot'), state = f.filter(x => x.Reason === 'state');
+  const items = []
+    .concat(engine.map(x => `<li><b>${esc(x.DatabaseName)}</b>: VMC's own engine database (its captures, queue and reports). VMC never maintains it, so it is not listed.</li>`))
+    .concat(sys.length ? [`<li>${sys.length} system database${sys.length === 1 ? '' : 's'} (${sys.map(x => esc(x.DatabaseName)).join(', ')}): not maintained by VMC.</li>`] : [])
+    .concat(snap.map(x => `<li><b>${esc(x.DatabaseName)}</b>: a database snapshot (read-only copy): not maintained.</li>`))
+    .concat(state.map(x => `<li><b>${esc(x.DatabaseName)}</b>: ${esc(x.State)}. It is listed once it is ONLINE.</li>`));
+  $('#hvEmpty').innerHTML = `<h3>&#9432; No databases for VMC to maintain on ${n}</h3>
+    <p>VMC lists the user databases on an instance that are ONLINE. ${n} has none right now, so there is nothing to measure, show or report.</p>
+    ${f.length ? `<div class="efound"><b>What VMC found on ${n}:</b><ul>${items.join('')}</ul></div>` : ''}
+    <div class="ehead">Why there may be no data</div>
+    <ul>
+      <li>The instance holds only the system databases and VLDBMaint (a new or lab instance).</li>
+      <li>A database is OFFLINE, RESTORING, RECOVERING or SUSPECT: only ONLINE databases are listed.</li>
+      <li>Your Windows login cannot see the database: it needs VIEW ANY DATABASE (on by default) or access to the database.</li>
+    </ul>
+    <div class="ehead">What to do</div>
+    <p>Create, restore or attach a user database on ${n}, or bring it ONLINE, then press <b>Refresh</b>. To look at another instance, go back to the start page.</p>
+    ${agentNote(cur.name) ? `<div class="eagent">${agentNote(cur.name)}</div>` : ''}
+    <div class="actions"><button class="primary" id="ebHome">&larr; Back to the start page</button><button id="ebRefresh">Refresh</button></div>`;
+}
 function draw() {
   const rows = rowsShown(), days = $('#days').value;
+  const none = !!(cur && cur.ok && !health.length);
+  $('#hvEmpty').style.display = none ? 'block' : 'none';
+  $('#hvData').style.display = none ? 'none' : '';
+  if (none) { emptyInstance(); $('#capNote').innerHTML = ''; return; }
   const caps = rows.filter(r => r.CapturedAt);
   const oldest = caps.reduce((a, r) => Math.max(a, r.CaptureAgeHours || 0), 0);
   const stale = rows.some(r => r.CaptureStale);
-  $('#capNote').innerHTML = !rows.length ? (cur && cur.ok ? `<span class="warn">&#9888; No user databases found on ${esc(cur.name)}. System databases (master, model, msdb, tempdb), VLDBMaint, database snapshots and databases that are not ONLINE are not listed.</span>` : '') :
+  $('#capNote').innerHTML = (agentNote(cur ? cur.name : '') ? `<div class="warn" style="margin-bottom:4px">${agentNote(cur.name)}</div>` : '') + (!rows.length ? '' :
     (caps.length ? `Measured state from the latest capture of ${caps.length} of ${rows.length} database(s) (oldest ${fmt(oldest,1)} h ago). Range: work done since ${esc((rows[0].RangeStart || '').slice(0,16))}.`
        + (caps.length < rows.length ? ` ${rows.length - caps.length} database(s) have no capture yet and count as empty: open one and press Refresh capture.` : '')
        : 'No capture yet: open a database and press Refresh capture.')
-    + (stale ? ' <span class="warn">&#9888; Some indexes were maintained after their capture: take a new capture for the current state.</span>' : '');
+    + (stale ? ' <span class="warn">&#9888; Some indexes were maintained after their capture: take a new capture for the current state.</span>' : ''));
   const pies = [
     { cat:'Rebuild', noun:'index', red: sum(rows,'RebuildRed'), old: sum(rows,'RebuildRedOld'), done: sum(rows,'RebuildDone'), good: sum(rows,'RebuildHealthy'), gb: sum(rows,'RebuildRedGB'),
       lred:'Needs a rebuild now, not rebuilt since it was measured', ldone:`Rebuilt in the last ${days} days, healthy now`, lgood:'Healthy (measured)' },
@@ -453,7 +508,7 @@ function draw() {
     <td class="n ${r.StatsRed ? 'red' : ''}">${fmt(r.StatsRed,0)}</td>
     <td class="n">${fmt(r.OpenQueueItems,0)}</td>
     <td>${r.IsWatched ? `<a class="wbtn" href="${link('', r.DatabaseName)}" title="Open ${esc(r.DatabaseName)}: choose rebuild, reorganize or update statistics">&#10003; Watched &rarr;</a>` : `<button class="nw" data-watch="${esc(r.DatabaseName)}" title="Start watching this database">Not Watched</button>`}</td>
-    <td style="white-space:nowrap">${r.IsWatched ? `<a class="rbtn" href="${repLink(r.DatabaseName)}" target="_blank" title="Open the maintenance report of ${esc(r.DatabaseName)} in a new tab">&#128196; View Report</a>` : ''}</td></tr>`).join('');
+    <td style="white-space:nowrap">${r.IsWatched ? `<a class="rbtn" href="#" data-rep="${esc(r.DatabaseName)}" title="Choose a period and open the maintenance report of ${esc(r.DatabaseName)}">&#128196; View Report</a>` : ''}</td></tr>`).join('');
   { const t = document.querySelector('#dbs'); let f = t.querySelector('tfoot.endrow');
     if (!f) { f = document.createElement('tfoot'); f.className = 'endrow'; t.appendChild(f); }
     f.innerHTML = `<tr><td colspan="40">&mdash; End of list &middot; <b>${rows.length}</b> ${rows.length === 1 ? 'database' : 'databases'} &mdash;</td></tr>`; }
@@ -607,6 +662,10 @@ document.addEventListener('mousemove', e => {
 });
 
 /* click a pie: open the index page for this instance, filtered */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a.rbtn[data-rep]'); if (!a) return;
+  e.preventDefault(); vmcOpenReport(a.dataset.rep, cur && cur.name !== home ? cur.name : '');
+});
 function repLink(db) {
   const q = new URLSearchParams(); q.set('db', db);
   if (cur && cur.name !== home) q.set('instance', cur.name);
@@ -650,5 +709,133 @@ setInterval(() => { if (liveBusy || dialogOpen()) return; liveNext -= 1; if (liv
 $('#liveNow').addEventListener('click', () => liveTick());
 const LQ = new URLSearchParams(location.search);
 loadInstances(LQ.get('instance') || undefined).catch(err => show('#msg', err.message, false));
+</script>
+<style>
+  .rpm { position:fixed; inset:0; background:rgba(15,23,42,.5); display:none; align-items:center; justify-content:center; z-index:60; }
+  .rpbox { background:#fff; color:#0f172a; border-radius:12px; padding:22px 24px; width:560px; max-width:94vw; max-height:92vh; overflow-y:auto;
+           box-shadow:0 20px 50px rgba(15,23,42,.35); font:14px/1.45 "Segoe UI", Arial, sans-serif; }
+  .rpbox h3 { margin:0 0 12px; font-size:18px; }
+  .rpmeta { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .rpmeta div { background:#0f172a; border-radius:8px; padding:7px 11px; }
+  .rpmeta span { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#93c5fd; }
+  .rpmeta b { display:block; color:#fff; font-weight:600; word-break:break-word; }
+  .rplbl { font-weight:600; margin:2px 0 8px; }
+  .rpchoices { display:flex; flex-wrap:wrap; gap:8px; }
+  .rpbox .rpchoices label { display:inline-flex; flex-direction:row; margin:0; color:#0f172a; align-items:center; gap:6px; border:1px solid #cbd5e1; border-radius:999px; padding:5px 12px; cursor:pointer; font-size:13px; }
+  .rpbox .rpchoices label:has(input:checked) { border-color:#2563eb; background:#eff6ff; color:#1e3a8a; font-weight:600; }
+  .rpchoices input { margin:0; }
+  .rpcustom { display:none; gap:10px; margin-top:10px; flex-wrap:wrap; }
+  .rpbox .rpcustom label { display:flex; flex-direction:column; gap:3px; margin:0; font-size:12px; color:#64748b; }
+  .rpbox .rpcustom input { width:auto; border:1px solid #cbd5e1; border-radius:6px; padding:5px 8px; font:inherit; color:#0f172a; }
+  .rpstat { margin-top:14px; padding:10px 12px; border-radius:8px; font-size:13px; background:#f1f5f9; color:#334155; min-height:20px; }
+  .rpstat.ok { background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+  .rpstat.warn { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+  .rpstat.none { background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; }
+  .rpstat.bad { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+  .rpstat button { margin-top:8px; }
+  .rpact { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  .rpbox button { border:1px solid #cbd5e1; background:#fff; border-radius:8px; padding:7px 14px; font:inherit; font-weight:600; cursor:pointer; color:#0f172a; }
+  .rpbox button.rpgo { background:#2563eb; border-color:#2563eb; color:#fff; }
+  .rpbox button:disabled { opacity:.45; cursor:not-allowed; }
+  @media (max-width:560px) { .rpmeta { grid-template-columns:1fr; } }
+</style>
+<div class="rpm" id="rpModal" role="dialog" aria-modal="true" aria-labelledby="rpTitle"><div class="rpbox">
+  <h3 id="rpTitle">&#128196; Open the maintenance report</h3>
+  <div class="rpmeta"><div><span>Instance</span><b id="rpInst"></b></div><div><span>Database</span><b id="rpDb"></b></div></div>
+  <div id="rpAsk">
+    <div class="rplbl">How far back do you want to go?</div>
+    <div class="rpchoices" id="rpChoices"></div>
+    <div class="rpcustom" id="rpCustom">
+      <label>From <input type="datetime-local" id="rpFrom"></label>
+      <label>To <input type="datetime-local" id="rpTo"></label>
+    </div>
+  </div>
+  <div class="rpstat" id="rpStat"></div>
+  <div class="rpact"><button id="rpBack">&larr; Back</button><button class="rpgo" id="rpGo" disabled>Open report</button></div>
+</div></div>
+<script>
+(() => {
+  const REPORT = 'report.html', SCOPE = '/api/reportscope';
+  const g = id => document.getElementById(id);
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const p2 = n => String(n).padStart(2, '0');
+  const local = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  const nice = s => s ? String(s).replace('T', ' ').slice(0, 16) : '';
+  let ctx = null, seq = 0, built = false;
+
+  function pick() { const r = document.querySelector('input[name=rpPick]:checked'); return r ? r.value : 'all'; }
+  function range() {
+    const v = pick(), now = new Date();
+    if (v === 'all') return { from: '', to: '', text: 'everything recorded' };
+    if (v === 'custom') { const f = g('rpFrom').value, t = g('rpTo').value;
+      return { from: f, to: t, text: (f ? nice(f) : 'the first record') + ' to ' + (t ? nice(t) : 'now') }; }
+    const f = new Date(now.getTime() - Number(v) * 864e5);
+    return { from: local(f), to: local(now), text: nice(local(f)) + ' to ' + nice(local(now)) };
+  }
+  function url(base, r) {
+    const q = new URLSearchParams(); q.set('db', ctx.db);
+    if (r.from) q.set('from', r.from); if (r.to) q.set('to', r.to); if (ctx.inst) q.set('instance', ctx.inst);
+    return base + '?' + q.toString();
+  }
+  function stat(kind, html) { const s = g('rpStat'); s.className = 'rpstat' + (kind ? ' ' + kind : ''); s.innerHTML = html; }
+  function build(presets, def) {
+    const lbl = d => Number(d) === 1 ? 'Last 24 hours' : 'Last ' + d + ' days';
+    const opts = presets.map(d => ({ v: String(d), t: lbl(d) })).concat([{ v: 'all', t: 'Everything recorded' }, { v: 'custom', t: 'Custom range' }]);
+    g('rpChoices').innerHTML = opts.map(o => '<label><input type="radio" name="rpPick" value="' + e(o.v) + '"' + (o.v === String(def) ? ' checked' : '') + '>' + e(o.t) + '</label>').join('');
+    if (!document.querySelector('input[name=rpPick]:checked')) document.querySelector('input[name=rpPick]').checked = true;
+    built = true;
+  }
+  async function check() {
+    const my = ++seq, r = range();
+    g('rpGo').disabled = true;
+    g('rpCustom').style.display = pick() === 'custom' ? 'flex' : 'none';
+    if (pick() === 'custom' && r.from && r.to && r.from > r.to) { stat('warn', 'The period starts after it ends: choose a <b>From</b> that is before <b>To</b>.'); return; }
+    stat('', 'Checking what VMC recorded for this period&hellip;');
+    let d;
+    try { const res = await fetch(url(SCOPE, r), { cache: 'no-store' }); d = await res.json(); if (!res.ok || d.error) throw new Error(d.error || res.statusText); }
+    catch (x) { if (my === seq) stat('bad', 'Could not check the period: ' + e(x.message)); return; }
+    if (my !== seq) return;
+    g('rpInst').textContent = d.Instance || ctx.inst || '';
+    if (!built) { build(d.Presets || [], d.DefaultDays); if (pick() !== 'all') return check(); }
+    if (!d.AllItems) {
+      g('rpAsk').style.display = 'none'; g('rpGo').style.display = 'none';
+      stat('none', '&#9432; <b>There is no data to report.</b> VMC has not recorded any maintenance for <b>' + e(ctx.db) + '</b> on <b>' + e(d.Instance) +
+        '</b> yet. Queue work from the index page; the report becomes available once items have run.');
+      return;
+    }
+    g('rpAsk').style.display = ''; g('rpGo').style.display = '';
+    if (!d.Items) {
+      stat('warn', '&#9888; <b>No data for this period</b> (' + e(r.text) + '). Please choose another range.<br>Recorded work for <b>' + e(ctx.db) +
+        '</b> runs from <b>' + e(nice(d.AllFirstAt)) + '</b> to <b>' + e(nice(d.AllLastAt)) + '</b>.<br><button id="rpUseAll">Use that range</button>');
+      g('rpUseAll').onclick = () => {
+        document.querySelector('input[name=rpPick][value=custom]').checked = true;
+        g('rpFrom').value = String(d.AllFirstAt).replace(' ', 'T').slice(0, 16);
+        const t = new Date(String(d.AllLastAt).replace(' ', 'T')); t.setMinutes(t.getMinutes() + 1);
+        g('rpTo').value = local(t); check();
+      };
+      return;
+    }
+    stat('ok', '&#10003; <b>' + d.Items + ' item' + (d.Items === 1 ? '' : 's') + '</b> in this period (' + e(r.text) + '): ' + (d.Done || 0) + ' done &middot; ' +
+      (d.Skipped || 0) + ' skipped &middot; ' + (d.Failed || 0) + ' failed &middot; ' + (d.Open || 0) + ' open.<br>Work in the period: ' +
+      e(nice(d.FirstAt)) + ' to ' + e(nice(d.LastAt)) + '.');
+    g('rpGo').disabled = false;
+  }
+  function close() { g('rpModal').style.display = 'none'; seq++; }
+  window.vmcOpenReport = (db, inst) => {
+    ctx = { db: db, inst: inst || '' };
+    g('rpDb').textContent = db; g('rpInst').textContent = inst || '';
+    g('rpAsk').style.display = ''; g('rpGo').style.display = '';
+    g('rpModal').style.display = 'flex';
+    if (!g('rpTo').value) { const n = new Date(); g('rpTo').value = local(n); g('rpFrom').value = local(new Date(n.getTime() - 7 * 864e5)); }
+    check();
+  };
+  g('rpChoices').addEventListener('change', check);
+  g('rpFrom').addEventListener('change', check);
+  g('rpTo').addEventListener('change', check);
+  g('rpBack').addEventListener('click', close);
+  g('rpModal').addEventListener('click', ev => { if (ev.target.id === 'rpModal') close(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && g('rpModal').style.display === 'flex') close(); });
+  g('rpGo').addEventListener('click', () => { if (g('rpGo').disabled) return; window.open(url(REPORT, range()), '_blank'); close(); });
+})();
 </script>
 </body></html>

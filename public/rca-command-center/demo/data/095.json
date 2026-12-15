@@ -1,0 +1,1 @@
+{"tool": "BlockWatch MCP v0.1 - SQL-IT-Tech Solutions", "server_name": "Chief_Lui\\SQL01", "captured_at": "2026-12-15T14:39:28.8426461-05:00", "blocking_detected": false, "chain_count": 0, "sessions_blocked_total": 0, "chains": [], "database_scope": "RCA", "scope_note": "Chains that touch RCA. A head blocker in another database is kept when it blocks a session in RCA."}

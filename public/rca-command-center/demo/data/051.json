@@ -1,0 +1,1 @@
+{"databases": ["AgSyncControl", "BlockingLab", "DBA", "dbamaint", "RCA", "RCA_CleanRoom", "RCA_DeployTest", "RCACommandCenter", "RetailLab", "SQL-IT-Dimensions", "SQL-IT-WareHouse", "VLDBLab", "VLDBMaint"], "source": "sql"}

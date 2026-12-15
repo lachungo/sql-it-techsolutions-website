@@ -1,0 +1,1 @@
+{"source": "sql", "hours": 24, "incidents": [{"max_blocked": 4, "max_long": 5, "deadlocks": 1, "points": 5, "start_utc": "2026-12-15 19:23:04", "end_utc": "2026-12-15 19:28:08", "label": "4 blocked, 5 long-running, 1 deadlock(s)"}]}

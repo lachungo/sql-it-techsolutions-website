@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Always On Command Center | SQL-IT-Tech Solutions LLC</title>
+<meta name="description" content="Always On Command Center: availability group health, failover verdicts, log rules, Object Guard and guided remediation for SQL Server. Interactive demo of a suspended replica and a mass delete.">
+<meta property="og:title" content="Always On Command Center | SQL-IT-Tech Solutions LLC">
+<meta property="og:description" content="Always On Command Center: availability group health, failover verdicts, log rules, Object Guard and guided remediation for SQL Server. Interactive demo of a suspended replica and a mass delete.">
+<meta property="og:image" content="https://sql-it-techsolutions.com/always-on-command-center/img/suspended.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050b14;--ink:#e2e8f0;--mut:#94a3b8;--line:#1c2a40;--card:#0b1626;--soft:#08121f;--deep:#07111f;--cy:#22d3ee;--ok:#16a34a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--cy)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,36px)}
+.lede{color:#b9c5db;max-width:70ch;margin:10px 0 0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.nav{background:rgba(7,17,31,.92);color:#e6ebf5;padding:12px max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:40;backdrop-filter:blur(12px)}
+.nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.01em}
+.brand .tile{width:44px;height:44px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#020617;background:linear-gradient(135deg,#67e8f9,#38bdf8 50%,#3b82f6);box-shadow:0 8px 20px rgba(6,182,212,.2)}
+.brand small{display:block;font-weight:400;color:#93a4c3;font-size:12px;letter-spacing:0}
+.nav nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav nav a{color:#c9d3e6;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+.nav nav a.on{background:#1b2742;color:#fff}
+.nav nav a:hover{color:#fff}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.hero h1{font-size:clamp(34px,4.6vw,52px);color:#fff}
+.hero p{color:#b9c5db;font-size:17px;max-width:62ch;margin:12px 0 0}
+.kicker{color:var(--cy);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(16,185,129,.08));border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px 12px}
+.facts b{display:block;color:#fff;font-size:20px;white-space:nowrap}
+.facts span{font-size:13px;color:#9fb0cd}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;text-decoration:none;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#020617}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sec{border-color:#34446a;color:#e5ebf7;background:transparent}
+.btn.sec:hover{border-color:#5b6f9c}
+.shot{display:block;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:#0b1220;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.08);text-decoration:none;color:inherit}
+.shot .chrome{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#111b2c;border-bottom:1px solid #1e293b}
+.shot .chrome i{width:11px;height:11px;border-radius:50%;display:inline-block;background:#f87171}.shot .chrome i+i{background:#fbbf24}.shot .chrome i+i+i{background:#34d399}
+.shot .chrome .url{margin-left:10px;flex:1;background:#0b1626;border-radius:7px;padding:3px 10px;font-size:13px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot .chrome .go{font-size:13px;color:var(--cy);font-weight:600;white-space:nowrap}
+.shot img{display:block;width:100%;height:auto}
+.shot:hover{box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 2px rgba(34,211,238,.45)}
+.cap{font-size:14px;color:var(--mut);margin:10px 2px 0}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:24px}
+.feat h3{font-size:20px;color:#fff;margin:16px 0 6px}
+.feat p{margin:0;color:#b9c5db}
+.tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td b{color:#fff}
+tr:last-child td{border-bottom:0}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:20px 0 0;padding:0;list-style:none}
+.rules li{padding-left:28px;position:relative;font-size:16px}
+.rules li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--ok)}
+.rules li::after{content:"";position:absolute;left:5px;top:8px;width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-bottom:1px solid var(--line)}
+.card .in{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:22px;color:#fff}
+.card p{margin:0;color:#b9c5db;font-size:15px}
+.card ul{margin:0;padding-left:18px;color:#cbd5e1;font-size:14px}
+.card .btns{margin-top:auto;padding-top:8px}
+.card .btn{min-height:40px;padding:0 14px;font-size:14px}
+.cta{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(59,130,246,.06)),var(--deep);color:#e6ebf5;border-top:1px solid rgba(255,255,255,.06)}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.cta h2{color:#fff}.cta p{color:#b9c5db;margin:10px 0 0}
+.more{display:grid;gap:10px}
+.more a{display:block;background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px;text-decoration:none}
+.more a:hover{border-color:#3b82f6}
+.more b{color:#fff}.more span{display:block;color:#9fb0cd;font-size:14px}
+.foot{background:#060d18;color:#64748b;font-size:14px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.08)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+.foot a{color:#c9d3e6}
+@media(max-width:1000px){.cc{grid-template-columns:1fr}.card img{aspect-ratio:16/9}}
+@media(max-width:860px){.hero .top,.feat,.cta .wrap{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+@media(max-width:480px){.facts{grid-template-columns:1fr 1fr}.facts div:last-child{grid-column:span 2}.facts b{white-space:normal}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/" aria-label="SQL-IT-Tech Solutions LLC home">
+    <span class="tile">SQL</span>
+    <span>SQL-IT-Tech Solutions LLC<small>Atlanta, GA &middot; Senior SQL Server Consulting &middot; Cloud Modernization</small></span>
+  </a>
+  <nav aria-label="Products">
+    <a href="/">&larr; Home</a>
+    <a href="/command-centers/">Command Centers</a>
+    <a href="/index-command-center/">Index</a>
+    <a href="/rca-command-center/">RCA Toolkit</a>
+    <a class="on" href="/always-on-command-center/">Always On</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</div></header>
+
+<section class="band hero" id="top"><div class="wrap">
+  <div class="top">
+    <div>
+      <div class="kicker">Always On Command Center for SQL Server</div>
+      <h1>Availability groups you can trust the business to</h1>
+      <p>Can I fail over to this replica right now, what exactly is wrong, which query do I run, and did it work? The Command Center answers each with evidence: failover verdicts, topology with live log flow, six transaction-log rules, Object Guard for drops and mass deletes, and guided Diagnose, Fix, Verify runbooks. Alerts close only on measured recovery.</p>
+      <div class="btns">
+        <a class="btn pri" href="demo/">Open the full demo</a>
+        <a class="btn sec" href="https://github.com/lachungo/sql-server-always-on-command-center">Source on GitHub</a>
+        <a class="btn sec" href="/command-centers/">All command centers</a>
+      </div>
+    </div>
+    <div class="facts" aria-label="Measured in the lab"><div><b>0 s vs 71 s</b><span>HA path stayed lossless while the suspended DR replica fell 71 s behind</span></div><div><b>270,000 rows</b><span>mass delete caught with account, host, program and statement</span></div><div><b>2.3 s</b><span>writes unavailable in a planned failover, no data loss</span></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <a class="shot" href="demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/always-on-command-center/demo/</span><span class="go">Open the demo &rarr;</span></div>
+    <img src="/always-on-command-center/img/suspended.jpg" alt="aglab_ag with agsql3 suspended: red dashed link, DR lag 1 min 11 s, agsql1 still a no-data-loss target" loading="lazy" width="1440" height="900"></a><p class="cap">The DR replica suspended in the lab: the page still names agsql1 as a no-data-loss failover target while agsql3 falls behind.</p>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>What it answers</h2>
+  <div class="feat">
+    <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">aglab_ag</span><span class="go">Try it &rarr;</span></div>
+    <img src="/always-on-command-center/img/suspended.jpg" alt="Failover verdict and topology during a suspended replica" loading="lazy" width="1440" height="900"></a>
+      <h3>A failover verdict, not just a status</h3><p>For every secondary: can it become primary with no data loss, and if not, why. Replication readiness and operational readiness are separate, so a full log blocks a "ready" verdict.</p></div>
+    <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">Object Guard</span><span class="go">Try it &rarr;</span></div>
+    <img src="/always-on-command-center/img/massdelete.jpg" alt="Mass data loss alert and Object Guard timeline: 270,000 rows removed by app_user" loading="lazy" width="1440" height="900"></a>
+      <h3>Object Guard: who deleted what</h3><p>Drops, unapproved schema changes and mass deletes, with who, when, from where and the statement. The recovery plan restores to a standby and copies rows back only once the business confirms.</p></div>
+    <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">aglab_ag</span><span class="go">Try it &rarr;</span></div>
+    <img src="/always-on-command-center/img/healthy.jpg" alt="Healthy aglab_ag: log flowing to agsql1 and agsql3" loading="lazy" width="1440" height="900"></a>
+      <h3>Healthy looks healthy</h3><p>Log flowing to each replica, data at risk and estimated redo time, with send queues shown as SQL Server reports them and gaps drawn as gaps, never as zero.</p></div>
+    <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">Incidents</span><span class="go">Try it &rarr;</span></div>
+    <img src="/always-on-command-center/img/massdelete.jpg" alt="Open incidents with Critical log and mass data loss alerts" loading="lazy" width="1440" height="900"></a>
+      <h3>Alerts that close themselves, on evidence</h3><p>Rules stored as data; an alert opens after consecutive breaches, escalates, reminds with then-and-now values and closes only after healthy snapshots measure the recovery. HTML email and Slack.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="results"><div class="wrap">
+  <h2>Proven in the lab</h2>
+  <div class="tbl"><table><thead><tr><th>Drill</th><th>Measured result</th></tr></thead><tbody><tr><td><b>Suspend data movement on the async DR replica (15 Dec 2026, in the demo)</b></td><td>Database suspended, Replica not healthy and Async secondary not moving opened; data at risk reached <b>71 s</b> while the HA path stayed at <b>0 s</b>; all three closed by measurement after resume.</td></tr><tr><td><b>Mass delete of 270,000 rows as an application login (in the demo)</b></td><td><b>Mass data loss, Critical</b>, with account app_user, host, program and statement; closed by measurement once the rows were restored.</td></tr><tr><td><b>docker pause the DR replica for 11 minutes under 40 MB/min</b></td><td>Critical alerts within 2 minutes; DR lag climbed to 11 min while the HA path stayed at 0 s; the ~400 MB backlog was sent after unpause and all 5 alerts closed.</td></tr><tr><td><b>Planned failover</b></td><td>Every secondary synchronized at the primary's LSN first; <b>writes unavailable 2.3 s</b>, every replica moving data again after 6.1 s, no data loss.</td></tr><tr><td><b>Full transaction log (LOG_BACKUP)</b></td><td>99.8% of 2.1 GB on all three replicas: Critical on space and backup age; after the log backup, 2.9% and every alert closed with a resolved email.</td></tr><tr><td><b>Recovery of a 300,000-row delete</b></td><td>Standby restore to one second before, key-level SHA-256 comparison, copy back, identical digests; alert closed with the business decision recorded.</td></tr></tbody></table></div>
+  <p class="cap">Lab results on synthetic data. Not yet measured on a production estate, and no figure here is a prediction.</p>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+  <h2>Rules it keeps</h2>
+  <ul class="rules"><li>A human approves every change: the page asks first and records who did it.</li><li>Localhost only, with a per-start key; without it the page is read-only and says so.</li><li>Monitoring logins are refused if they are sysadmin; passwords are saved only with Windows DPAPI.</li><li>Alerts close only on measured recovery, never on a timer.</li><li>A number that SQL Server did not report is shown as not reported, not as 0.</li><li>Production is never restored over: recovery goes through a standby database.</li></ul>
+</div></section>
+<section class="band cta" id="contact"><div class="wrap">
+  <div>
+    <h2>Talk about your availability groups</h2>
+    <p>Louis Achungo, senior SQL Server DBA and architect, 25 years. Email achungolm@gmail.com, call 678-629-4984, or connect on LinkedIn. Code walkthroughs and commercial licensing on request.</p>
+    <div class="btns"><a class="btn pri" href="mailto:achungolm@gmail.com">Email achungolm@gmail.com</a><a class="btn sec" href="https://www.linkedin.com/in/louis-achungo/">LinkedIn</a><a class="btn sec" href="https://github.com/lachungo/">GitHub</a></div>
+  </div>
+  <div class="more">
+    <a href="/rca-command-center/"><b>RCA Toolkit Command Center</b><span>From &quot;the app is slow&quot; to a root cause you can defend: blocking, waits, plans, Query Store and deadlocks lined up against one incident window.</span></a>
+    <a href="/index-command-center/"><b>Index Command Center</b><span>Index maintenance for very large databases that measures first, asks for the change ticket, and runs rebuilds online and resumable inside the window.</span></a>
+  </div>
+</div></section>
+<footer class="foot"><div class="wrap"><span>&copy; 2026 SQL-IT-Tech Solutions LLC &middot; Atlanta, GA &middot; Database Administration &middot; Cloud Migration &middot; Performance Tuning</span><span><a href="/">sql-it-techsolutions.com</a></span></div></footer>
+</body>
+</html>

@@ -44,7 +44,7 @@
 @media (max-width:430px){ .demobar .short{display:none} }
 </style><div class="demobar">Demo<span class="short">&middot; lab replay, no server</span><span class="long">&middot; a replay of a lab recording (CHIEF_LUI&#92;SQL01, 11 Dec 2026) &middot; nothing here connects to a server &middot; queued work is replayed faster than real time</span>
 <a href="../">Back to the product page</a> <a href="index.html">Back to the demo</a></div>`
-    .replace('queued work is replayed faster than real time', 'this report is exactly as the lab produced it');
+    .replace('queued work is replayed faster than real time', 'this report is exactly as the lab produced it; in the demo it always covers everything recorded');
   fetch('data/' + encodeURIComponent(db) + '.report.html').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
     t = t.includes('<body>') ? t.replace('<body>', '<body>' + bar) : bar + t;
     document.open(); document.write(t); document.close();

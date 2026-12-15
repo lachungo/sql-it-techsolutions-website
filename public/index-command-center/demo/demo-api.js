@@ -169,6 +169,21 @@
     const keep = r => OPEN.includes(r.Status) || ((r.EndedAt ? new Date(r.EndedAt.replace(' ', 'T')).getTime() : Date.now()) >= f && new Date((r.StartedAt || r.RequestedAt).replace(' ', 'T')).getTime() <= t);
     return S.items.filter(x => x.db === db).map(queueRow).concat(rec).filter(keep).sort((a, b) => b.QueueItemId - a.QueueItemId);
   }
+  // the report dialog's check: recorded work in a period (an item counts when it was waiting or running inside it)
+  async function scope(db, from, to, inst) {
+    const rec = await data(db + '.queue.json', []);
+    const rows = S.items.filter(x => x.db === db).map(queueRow).concat(rec);
+    const t = s => s ? new Date(String(s).replace(' ', 'T')).getTime() : null;
+    const t0 = r => t(r.StartedAt || r.RequestedAt), t1 = r => r.EndedAt ? t(r.EndedAt) : Date.now();
+    const f = t(from), to2 = t(to);
+    if ((from && isNaN(f)) || (to && isNaN(to2))) return fail('From and To must be dates and times (yyyy-mm-dd hh:mm).');
+    const inR = rows.filter(r => (f == null || t1(r) >= f) && (to2 == null || t0(r) <= to2));
+    const cnt = (list, st) => list.filter(r => st.includes(r.Status)).length;
+    const first = list => list.length ? fmt(Math.min(...list.map(t0))) : null, last = list => list.length ? fmt(Math.max(...list.map(t1))) : null;
+    return json({ Instance: inst, Database: db, Items: inR.length, Done: cnt(inR, ['Done']), Skipped: cnt(inR, ['Skipped']), Failed: cnt(inR, ['Failed', 'Cancelled']),
+      Open: cnt(inR, OPEN), FirstAt: first(inR), LastAt: last(inR), AllItems: rows.length, AllFirstAt: first(rows), AllLastAt: last(rows),
+      Presets: [1, 7, 30, 90], DefaultDays: 30 });
+  }
   async function nextId() {
     if (!S.seq) { let m = 0; for (const f of ['RetailLab', 'VLDBLab', 'AgSyncControl']) for (const r of await data(f + '.queue.json', [])) m = Math.max(m, r.QueueItemId); S.seq = m + 1; }
     return S.seq++;
@@ -265,7 +280,9 @@
       case 'POST /api/instances/env': S.env[body.name] = body.env; save(); return json({ result: `${body.name} is now marked ${body.env}.` });
       case 'GET /api/instance': { const i = insts.instances.find(x => x.name === (inst || home)) || {}; return json({ name: i.name || home, env: i.env || null }); }
       case 'GET /api/health': {
-        if (!isHome) return json({ instance: inst, rows: [] });
+        // the lab's SQL02 holds only the system databases and VLDBMaint, with SQL Server Agent stopped (as recorded)
+        if (!isHome) return json({ instance: inst, rows: [], agentXps: 0, found: ['master', 'tempdb', 'model', 'msdb'].map(n => ({ DatabaseName: n, State: 'ONLINE', Reason: 'system' }))
+          .concat([{ DatabaseName: 'VLDBMaint', State: 'ONLINE', Reason: 'engine' }]) });
         const d = await data('health.json', { rows: [] });
         for (const r of d.rows) if (S.watched[r.DatabaseName]) r.IsWatched = 1;
         for (const r of d.rows) r.OpenQueueItems = (r.OpenQueueItems || 0) + S.items.filter(x => x.db === r.DatabaseName && OPEN.includes(x.Status)).length;
@@ -291,6 +308,7 @@
       case 'GET /api/indexes': return json(await indexes(q('db')));
       case 'GET /api/stats': return json(await stats(q('db')));
       case 'GET /api/queue': return json(await queue(q('db'), q('from'), q('to')));
+      case 'GET /api/reportscope': return scope(q('db'), q('from'), q('to'), inst || home);
       case 'POST /api/request': return request(body, inst);
       case 'POST /api/requeststats': return requestStats(body, inst);
       case 'POST /api/capture': return capture(body.db);

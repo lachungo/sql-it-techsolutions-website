@@ -1,0 +1,1013 @@
+{
+"recorded_at": "2026-12-15T14:24:57.523",
+"entries": [
+{
+"m": "GET",
+"p": "/api/instances",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "001.json"
+},
+{
+"m": "GET",
+"p": "/api/databases",
+"q": {
+"db": "",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "002.json"
+},
+{
+"m": "GET",
+"p": "/api/meta",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "003.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "004.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "005.json"
+},
+{
+"m": "GET",
+"p": "/api/sessions",
+"q": {
+"mode": "blocking",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "006.json"
+},
+{
+"m": "GET",
+"p": "/api/sessions",
+"q": {
+"mode": "blocking",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "007.json"
+},
+{
+"m": "GET",
+"p": "/api/sessions",
+"q": {
+"mode": "blocking",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "008.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "009.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "010.json"
+},
+{
+"m": "GET",
+"p": "/api/alerts/preview",
+"q": {
+"inst": "1"
+},
+"type": "text/html",
+"status": 200,
+"file": "011.html"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "012.json"
+},
+{
+"m": "POST",
+"p": "/api/ask",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"ask": "Who is blocking?",
+"file": "013.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "014.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "015.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "016.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "017.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "018.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "019.json"
+},
+{
+"m": "GET",
+"p": "/api/incidents",
+"q": {
+"hours": "24",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "020.json"
+},
+{
+"m": "GET",
+"p": "/api/incident",
+"q": {
+"begin": "2026-12-15 19:23:04",
+"end": "2026-12-15 19:27:07",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "021.json"
+},
+{
+"m": "GET",
+"p": "/api/incident",
+"q": {
+"begin": "2026-12-15 19:23:00",
+"end": "2026-12-15 19:27:00",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "022.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "023.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/cpu",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "024.json"
+},
+{
+"m": "GET",
+"p": "/api/incidents",
+"q": {
+"hours": "24",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "025.json"
+},
+{
+"m": "GET",
+"p": "/api/incident",
+"q": {
+"begin": "2026-12-15 19:23:04",
+"end": "2026-12-15 19:28:08",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "026.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/connectivity",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "027.json"
+},
+{
+"m": "GET",
+"p": "/api/incidents",
+"q": {
+"hours": "24",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "028.json"
+},
+{
+"m": "GET",
+"p": "/api/incident",
+"q": {
+"begin": "2026-12-15 19:23:04",
+"end": "2026-12-15 19:28:08",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "029.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/memory",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "030.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/io",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "031.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "032.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/memory",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "033.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/tempdb",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "034.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/log",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "035.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/connectivity",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "036.json"
+},
+{
+"m": "GET",
+"p": "/api/long",
+"q": {
+"min": "30",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "037.json"
+},
+{
+"m": "GET",
+"p": "/api/long",
+"q": {
+"min": "30",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "038.json"
+},
+{
+"m": "GET",
+"p": "/api/live-plan/57",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "039.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "040.json"
+},
+{
+"m": "GET",
+"p": "/api/live-plan/57/download",
+"q": {
+"inst": "1"
+},
+"type": "application/xml",
+"status": 200,
+"disp": "attachment; filename=\"session_57.sqlplan\"",
+"file": "041.bin"
+},
+{
+"m": "GET",
+"p": "/api/long",
+"q": {
+"min": "30",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "042.json"
+},
+{
+"m": "GET",
+"p": "/api/live-plan/57",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "043.json"
+},
+{
+"m": "GET",
+"p": "/api/waits",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "044.json"
+},
+{
+"m": "GET",
+"p": "/api/deadlocks",
+"q": {
+"hours": "24",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "045.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "046.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/dbs",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "047.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/top",
+"q": {
+"db": "AgSyncControl",
+"hours": "72",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "048.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/dbs",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "049.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/top",
+"q": {
+"db": "VLDBMaint",
+"hours": "72",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "050.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/dbs",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "051.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/top",
+"q": {
+"db": "AgSyncControl",
+"hours": "72",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "052.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/dbs",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "053.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/top",
+"q": {
+"db": "AgSyncControl",
+"hours": "720",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "054.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/plan",
+"q": {
+"db": "AgSyncControl",
+"plan": "2",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "055.json"
+},
+{
+"m": "GET",
+"p": "/api/qs/plan",
+"q": {
+"db": "AgSyncControl",
+"plan": "9",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "056.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "057.json"
+},
+{
+"m": "GET",
+"p": "/api/rca/status",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "058.json"
+},
+{
+"m": "GET",
+"p": "/api/rca/captures",
+"q": {
+"limit": "40"
+},
+"type": "application/json",
+"status": 200,
+"file": "059.json"
+},
+{
+"m": "GET",
+"p": "/api/rca/incident/99",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "060.json"
+},
+{
+"m": "GET",
+"p": "/api/rca/incident/99",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "061.json"
+},
+{
+"m": "GET",
+"p": "/api/rca/incident/98",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "062.json"
+},
+{
+"m": "GET",
+"p": "/api/rca/incident/97",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "063.json"
+},
+{
+"m": "GET",
+"p": "/api/alerts/status",
+"q": {
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "064.json"
+},
+{
+"m": "GET",
+"p": "/api/alerts/preview",
+"q": {
+"inst": "1"
+},
+"type": "text/html",
+"status": 200,
+"file": "065.html"
+},
+{
+"m": "GET",
+"p": "/api/alerts/status",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "066.json"
+},
+{
+"m": "GET",
+"p": "/api/alerts/preview",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "text/html",
+"status": 200,
+"file": "067.html"
+},
+{
+"m": "POST",
+"p": "/api/alerts/test",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "068.json"
+},
+{
+"m": "GET",
+"p": "/api/instances",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "069.json"
+},
+{
+"m": "GET",
+"p": "/api/databases",
+"q": {
+"db": "",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "070.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "071.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/tempdb",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "072.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/tempdb",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "073.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/tempdb",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "074.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "075.json"
+},
+{
+"m": "GET",
+"p": "/api/instances",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "076.json"
+},
+{
+"m": "GET",
+"p": "/api/databases",
+"q": {
+"db": "",
+"inst": "1"
+},
+"type": "application/json",
+"status": 200,
+"file": "077.json"
+},
+{
+"m": "GET",
+"p": "/api/meta",
+"q": {},
+"type": "application/json",
+"status": 200,
+"file": "078.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "079.json"
+},
+{
+"m": "GET",
+"p": "/api/deadlocks",
+"q": {
+"hours": "24",
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "080.json"
+},
+{
+"m": "POST",
+"p": "/api/ask",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"ask": "why is BlockingLab slow",
+"file": "081.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/tempdb",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "082.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "083.json"
+},
+{
+"m": "POST",
+"p": "/api/ask",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"ask": "what happened today between 2 and 3 pm",
+"file": "084.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "085.json"
+},
+{
+"m": "POST",
+"p": "/api/ask",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"ask": "why is NoSuchDb slow",
+"file": "086.json"
+},
+{
+"m": "POST",
+"p": "/api/ask",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"ask": "why is RCA slow",
+"file": "087.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/io",
+"q": {
+"inst": "1",
+"db": "RCA"
+},
+"type": "application/json",
+"status": 200,
+"file": "088.json"
+},
+{
+"m": "GET",
+"p": "/api/deadlocks",
+"q": {
+"hours": "24",
+"inst": "1",
+"db": "RCA"
+},
+"type": "application/json",
+"status": 200,
+"file": "089.json"
+},
+{
+"m": "GET",
+"p": "/api/domain/tempdb",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "090.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1",
+"db": "AgSyncControl"
+},
+"type": "application/json",
+"status": 200,
+"file": "091.json"
+},
+{
+"m": "POST",
+"p": "/api/ask",
+"q": {
+"inst": "1",
+"db": "RCA"
+},
+"type": "application/json",
+"status": 200,
+"ask": "kill the head blocker",
+"file": "092.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1",
+"db": "RCA"
+},
+"type": "application/json",
+"status": 200,
+"file": "093.json"
+},
+{
+"m": "GET",
+"p": "/api/overview",
+"q": {
+"inst": "1",
+"db": "RCA"
+},
+"type": "application/json",
+"status": 200,
+"file": "094.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1",
+"db": "RCA"
+},
+"type": "application/json",
+"status": 200,
+"file": "095.json"
+},
+{
+"m": "GET",
+"p": "/api/snapshot",
+"q": {
+"inst": "1",
+"db": "RCA"
+},
+"type": "application/json",
+"status": 200,
+"file": "096.json"
+}
+]
+}

@@ -1,0 +1,1 @@
+{"instances": [{"id": 1, "name": "CHIEF_LUI\\SQL01", "server": "CHIEF_LUI\\SQL01", "auth": "windows", "user": null, "environment": "Lab", "enabled": true, "collect": true, "alerts": true, "is_default": true, "has_password": false, "added_utc": "2026-12-05 22:01:05"}], "manageable": true}

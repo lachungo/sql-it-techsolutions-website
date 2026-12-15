@@ -1,0 +1,124 @@
+{
+"steps": [
+{
+"file": "01.json",
+"at": "2026-12-15T16:27:38.899",
+"gen": "2026-12-15T21:27:31.845Z",
+"label": "healthy: HA path 0 s; redo queue 0 KB on agsql3"
+},
+{
+"file": "02.json",
+"at": "2026-12-15T16:28:08.681",
+"gen": "2026-12-15T21:27:58.799Z",
+"label": "healthy: HA path 0 s; redo queue 0 KB on agsql3"
+},
+{
+"file": "03.json",
+"at": "2026-12-15T16:28:38.687",
+"gen": "2026-12-15T21:28:31.829Z",
+"label": "healthy: HA path 0 s; redo queue 0 KB on agsql3"
+},
+{
+"file": "04.json",
+"at": "2026-12-15T16:29:08.682",
+"gen": "2026-12-15T21:29:04.651Z",
+"label": "healthy: HA path 0 s; redo queue 56 KB on agsql1"
+},
+{
+"file": "05.json",
+"at": "2026-12-15T16:29:38.683",
+"gen": "2026-12-15T21:29:36.915Z",
+"label": "healthy: HA path 0 s; redo queue 56 KB on agsql1"
+},
+{
+"file": "06.json",
+"at": "2026-12-15T16:30:08.684",
+"gen": "2026-12-15T21:30:06.846Z",
+"label": "agsql3 suspended: data at risk 12 s; opened: Database suspended; redo queue 3.6 MB on agsql1"
+},
+{
+"file": "07.json",
+"at": "2026-12-15T16:30:53.685",
+"gen": "2026-12-15T21:30:39.796Z",
+"label": "agsql3 suspended: data at risk 12 s; redo queue 3.6 MB on agsql1"
+},
+{
+"file": "08.json",
+"at": "2026-12-15T16:31:23.684",
+"gen": "2026-12-15T21:31:09.841Z",
+"label": "agsql3 suspended: data at risk 71 s; opened: Async secondary not moving, Replica not healthy; redo queue 7.4 MB on agsql1"
+},
+{
+"file": "09.json",
+"at": "2026-12-15T16:32:08.687",
+"gen": "2026-12-15T21:31:56.034Z",
+"label": "agsql3 suspended: data at risk 71 s; redo queue 7.4 MB on agsql1"
+},
+{
+"file": "10.json",
+"at": "2026-12-15T16:32:53.684",
+"gen": "2026-12-15T21:32:50.394Z",
+"label": "agsql3 resumed and catching up: its alerts stay open until two healthy snapshots measure the recovery; redo queue 4.1 MB on agsql3"
+},
+{
+"file": "11.json",
+"at": "2026-12-15T16:33:08.688",
+"gen": "2026-12-15T21:33:02.213Z",
+"label": "agsql3 resumed and catching up: its alerts stay open until two healthy snapshots measure the recovery; redo queue 4.1 MB on agsql3"
+},
+{
+"file": "12.json",
+"at": "2026-12-15T16:34:08.689",
+"gen": "2026-12-15T21:34:05.058Z",
+"label": "agsql3 resumed and catching up: its alerts stay open until two healthy snapshots measure the recovery; redo queue 4.1 MB on agsql3"
+},
+{
+"file": "13.json",
+"at": "2026-12-15T16:34:38.680",
+"gen": "2026-12-15T21:34:33.023Z",
+"label": "closed by measurement: Async secondary not moving, Database suspended, Replica not healthy; redo queue 2.7 MB on agsql1"
+},
+{
+"file": "14.json",
+"at": "2026-12-15T16:34:53.698",
+"gen": "2026-12-15T21:34:48.500Z",
+"label": "healthy: HA path 0 s; redo queue 2.7 MB on agsql1"
+},
+{
+"file": "15.json",
+"at": "2026-12-15T16:36:25.985",
+"gen": "2026-12-15T21:36:24.375Z",
+"label": "healthy: HA path 0 s; redo queue 4.9 MB on agsql1"
+},
+{
+"file": "16.json",
+"at": "2026-12-15T16:36:53.675",
+"gen": "2026-12-15T21:36:48.932Z",
+"label": "opened: Mass data loss; redo queue 4.9 MB on agsql1"
+},
+{
+"file": "17.json",
+"at": "2026-12-15T16:37:53.685",
+"gen": "2026-12-15T21:37:50.064Z",
+"label": "Mass data loss open: see Object Guard and the incident; redo queue 4.9 MB on agsql1"
+},
+{
+"file": "18.json",
+"at": "2026-12-15T16:38:23.689",
+"gen": "2026-12-15T21:38:22.007Z",
+"label": "closed by measurement: Mass data loss; redo queue 2.4 MB on agsql3"
+},
+{
+"file": "19.json",
+"at": "2026-12-15T16:38:38.682",
+"gen": "2026-12-15T21:38:38.250Z",
+"label": "healthy: HA path 0 s; redo queue 2.4 MB on agsql3"
+},
+{
+"file": "20.json",
+"at": "2026-12-15T16:39:08.675",
+"gen": "2026-12-15T21:38:57.477Z",
+"label": "healthy: HA path 0 s; redo queue 0 KB on agsql3"
+}
+]
+}

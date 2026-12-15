@@ -51,9 +51,10 @@ h2{font-size:clamp(26px,3vw,36px)}
   </a>
   <nav aria-label="Products">
     <a href="/">&larr; Home</a>
-    <a class="on" href="#top">Index Command Center</a>
-    <a href="#more">RCA Toolkit Command Center<span class="soon">soon</span></a>
-    <a href="#more">Always On Command Center<span class="soon">soon</span></a>
+    <a href="/command-centers/">Command Centers</a>
+    <a class="on" href="/index-command-center/">Index</a>
+    <a href="/rca-command-center/">RCA Toolkit</a>
+    <a href="/always-on-command-center/">Always On</a>
     <a href="#contact">Contact</a>
   </nav>
 </div></header>
@@ -276,7 +277,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
 .cta .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
 .cta h2{color:#fff}.cta p{color:#b9c5db;margin:10px 0 0}
 .more{display:grid;gap:10px}
-.more div{background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px}
+.more div,.more a{display:block;background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px;text-decoration:none}
+.more a:hover{border-color:#3b82f6}
 .more b{color:#fff}.more span{display:block;color:#9fb0cd;font-size:14px}
 .foot{background:#060d18;color:#64748b;font-size:14px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.08)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
@@ -290,8 +292,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
     <div class="btns"><a class="btn pri" href="mailto:achungolm@gmail.com">Email achungolm@gmail.com</a><a class="btn sec" href="https://www.linkedin.com/in/louis-achungo/">LinkedIn</a><a class="btn sec" href="https://github.com/lachungo/">GitHub</a></div>
   </div>
   <div class="more" id="more">
-    <div><b>RCA Toolkit Command Center</b><span>Root cause for "the database is slow": blocking, waits, plans, Query Store. Page coming soon.</span></div>
-    <div><b>Always On Command Center</b><span>Sync logins, jobs and objects across availability group replicas. Page coming soon.</span></div>
+    <a href="/rca-command-center/"><b>RCA Toolkit Command Center</b><span>From "the app is slow" to a root cause you can defend: blocking, waits, plans, Query Store and deadlocks against one incident window. Live demo.</span></a>
+    <a href="/always-on-command-center/"><b>Always On Command Center</b><span>Availability group health you can act on: failover verdicts, log flow, Object Guard and guided runbooks. Live demo.</span></a>
   </div>
 </div></section>
 <footer class="foot"><div class="wrap"><span>&copy; 2026 SQL-IT-Tech Solutions LLC &middot; Atlanta, GA &middot; Database Administration &middot; Cloud Migration &middot; Performance Tuning</span><span><a href="/">sql-it-techsolutions.com</a></span></div></footer>

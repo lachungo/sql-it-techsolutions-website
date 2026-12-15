@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Always On Command Center</title>
+<!--
+  Always On Command Center: live dashboard.
+  Reads data.js from this folder (written every minute by ops/Invoke-AgHealthMonitor.ps1 through
+  Export-AgDashboardData) and refreshes it every 15 seconds. No server, no network, nothing to install.
+  Author: Louis Achungo | SQL IT Tech Solutions
+-->
+<style>
+  :root {
+    --base: #0f1a2b; --panel: #15233a; --panel-2: #1b2c47; --line: #263a5a;
+    --ink: #e6edf6; --muted: #8ea0b8; --faint: #5d7090;
+    --log: #7dd3fc; --ok: #2dd4a7; --warn: #f5b041; --crit: #f2545b; --info: #a5b4fc;
+    --display: Bahnschrift, "DIN Alternate", "Segoe UI Semibold", "Arial Narrow", sans-serif;
+    --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    --r-lg: 14px; --r-md: 10px; --r-sm: 6px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--base); color: var(--ink); font: 14px/1.5 var(--body); }
+  body { min-height: 100vh; }
+  a { color: var(--log); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--log); outline-offset: 2px; border-radius: 4px; }
+  .num { font-family: var(--display); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+  /* ---- top bar ------------------------------------------------------------------ */
+  header.top { display: flex; align-items: center; gap: 24px; padding: 14px 28px; border-bottom: 1px solid var(--line);
+               background: #0c1524; position: sticky; top: 0; z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand img { height: 34px; }
+  .brand .co { font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+  .brand .prod { color: var(--log); font-size: 12.5px; font-family: var(--display); font-stretch: semi-condensed; }
+  nav.ags { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  nav.ags button { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+                   background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  nav.ags button[aria-current="true"] { background: var(--panel-2); color: var(--ink); border-color: #3a557f; }
+  nav.ags .env { font-size: 11px; color: var(--faint); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--faint); }
+  .dot.healthy { background: var(--ok); } .dot.warning { background: var(--warn); }
+  .dot.critical { background: var(--crit); } .dot.stale { background: var(--faint); box-shadow: 0 0 0 2px #5d709055; }
+  .live { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .hdr { display: flex; align-items: center; gap: 14px; margin-left: 16px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .hdr button { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 5px 12px; cursor: pointer; font: inherit; font-size: 12.5px; }
+  .hdr button:disabled { opacity: .7; cursor: default; }
+  .hdr b { color: var(--ink); font-weight: 600; }
+  .live .beat { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .live.stale .beat { background: var(--warn); }
+
+  .shell { display: grid; grid-template-columns: 292px minmax(0, 1fr); align-items: start; }
+  main { padding: 22px 28px 40px; max-width: 1560px; width: 100%; margin: 0 auto; box-sizing: border-box; min-width: 0; }
+  /* ---- instance list (left pane) ----------------------------------------------------- */
+  aside.side { position: sticky; top: var(--hh, 64px); height: calc(100vh - var(--hh, 64px)); overflow: hidden; box-sizing: border-box;
+               background: #0c1524; border-right: 1px solid var(--line); padding: 16px 12px 0; display: flex; flex-direction: column; }
+  .side #sidelist { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -12px; padding: 0 12px 12px; }
+  .side .me { flex: none; margin: 0 -12px; padding: 12px 20px 14px; background: #0c1524; border-top: 1px solid var(--line);
+              display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+  .side .me .av { width: 30px; height: 30px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none;
+                  box-shadow: 0 0 0 2px #0c1524, 0 0 0 3px rgba(255,255,255,.18); }
+  .side .me b { color: var(--ink); font-size: 14px; font-weight: 600; }
+  .side .me.ro .av { background: var(--panel-2); color: var(--muted); }
+  .side .hd { padding: 0 6px 10px; }
+  .side .hd b { font-family: var(--display); font-size: 16px; font-weight: 600; }
+  .side .hd p { margin: 2px 0 10px; color: var(--faint); font-size: 12px; line-height: 1.4; }
+  .side input { width: 100%; box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); color: var(--ink);
+                border-radius: var(--r-sm); padding: 7px 10px; font: inherit; font-size: 13px; }
+  .side input::placeholder { color: var(--faint); }
+  .side .grp { color: var(--faint); font-size: 12px; padding: 14px 8px 4px; display: flex; justify-content: space-between; gap: 8px; }
+  .side .grp b { color: var(--muted); font-weight: 600; }
+  .side .it { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 1px solid transparent;
+              border-radius: var(--r-sm); padding: 7px 8px; cursor: pointer; user-select: none; }
+  .side .it:hover { background: var(--panel); }
+  .side .it[aria-current="true"] { background: var(--panel-2); border-color: #3a557f; }
+  .side .it .dot { margin-top: 6px; }
+  .side .it .nm { font-size: 13.5px; line-height: 1.3; word-break: break-all; }
+  .side .it .sb { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+  .side .it .sb.warn { color: var(--warn); } .side .it .sb.crit { color: var(--crit); }
+  .side .all { font-weight: 600; }
+  .dot.primary { background: var(--ok); } .dot.secondary { background: var(--warn); }
+  .dot.standalone { background: #8ea0b8; }
+  .side .envh { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 4px 0; padding: 8px 4px 4px; border-top: 1px solid var(--line); }
+  .side .envh b { font-family: var(--display); font-size: 15px; color: var(--ink); }
+  .side .envh span { color: var(--faint); font-size: 11.5px; }
+  .side .sec { color: var(--muted); font-size: 12px; font-weight: 600; padding: 10px 8px 6px; }
+  .side .agblk { border: 1px solid var(--line); border-radius: var(--r-md); margin: 0 0 10px; background: #0f1a2b; overflow: hidden; }
+  .side .agblk[aria-current="true"] { border-color: #3a557f; }
+  .side .agh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 10px 6px; border-bottom: 1px solid #1f3150; }
+  .side .agh b { font-family: var(--display); font-size: 14.5px; }
+  .side .agh span { color: var(--faint); font-size: 11px; white-space: nowrap; }
+  .side .row { display: flex; align-items: center; gap: 4px; padding-right: 8px; }
+  .side .row .it { flex: 1; min-width: 0; }
+  .side .row .go { margin: 0; cursor: pointer; border: 0; }
+  .side .agblk .it { border-radius: 0; }
+  .side .agh .startmon { font: inherit; font-size: 11px; font-weight: 600; color: #0b2a22; background: var(--warn); border: 0; border-radius: 999px; padding: 2px 10px; cursor: pointer; white-space: nowrap; }
+  .side .go { margin-left: auto; align-self: center; font-size: 11px; color: #0b2a22; background: var(--ok); border-radius: 999px; padding: 2px 10px; font-weight: 600; white-space: nowrap; font-family: inherit; }
+  table.mem { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  table.mem th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+  table.mem td { padding: 8px 10px 8px 0; border-bottom: 1px solid #1f3150; vertical-align: middle; }
+  table.mem td .rl { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+  table.mem td .rl.p { color: var(--ok); } table.mem td .rl.s { color: var(--warn); }
+  table.mem tr.me td { background: #1b2c4766; }
+  .openbtn.go { background: #14634f; border-color: #1e8a6e; }
+  .openbtn { white-space: nowrap; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--log); cursor: pointer; font: inherit; }
+  .side .empty { color: var(--faint); font-size: 12.5px; padding: 10px 8px; }
+  .side .foot { margin-top: 16px; padding: 12px 8px 0; border-top: 1px solid var(--line); color: var(--faint); font-size: 12px; line-height: 1.45; }
+  .side .foot button { margin-top: 8px; width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
+                       border-radius: var(--r-sm); padding: 7px 10px; cursor: pointer; }
+  .side .addbtn { width: 100%; margin-top: 10px; background: #1f4e6b; border: 1px solid #2d6a8f; color: var(--ink); border-radius: var(--r-sm); padding: 8px 10px; cursor: pointer; font-weight: 600; }
+  .side .ro { margin-top: 10px; color: var(--faint); font-size: 11.5px; line-height: 1.4; }
+  form.f { max-width: 640px; }
+  form.f label { display: block; color: var(--muted); font-size: 12.5px; margin: 14px 0 5px; }
+  form.f input[type=text], form.f input[type=password], form.f select { width: 100%; box-sizing: border-box; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
+             border-radius: var(--r-sm); padding: 8px 10px; font: inherit; }
+  form.f .opt { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--ink); font-size: 13.5px; }
+  form.f .opt select { width: auto; min-width: 160px; padding: 5px 8px; }
+  form.f .small { color: var(--faint); font-size: 11.5px; margin: 2px 0 0 26px; }
+  form.f .hint { color: var(--faint); font-size: 11.5px; margin: 5px 0 0; }
+  form.f .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+  form.f .row button, .rmrow button { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 8px 14px; cursor: pointer; font: inherit; }
+  form.f .row button.primary { background: #1f4e6b; border-color: #2d6a8f; }
+  form.f .res { margin-top: 16px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: pre-wrap; }
+  form.f .res.ok { color: var(--ok); border-color: #1e6e5a; } form.f .res.warn { color: var(--warn); border-color: #7a5a1e; } form.f .res.crit { color: var(--crit); border-color: #7a2a31; }
+  .rmrow { display: flex; gap: 10px; margin-top: 10px; } .rmrow input { flex: 1; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 8px 10px; font: inherit; }
+  .rmrow button.danger { background: #5a2430; border-color: #7a2a31; }
+  .rmmsg { margin-top: 8px; font-size: 12.5px; color: var(--warn); }
+  /* ---- instance details (right pane) -------------------------------------------------- */
+  .icard { cursor: default; }
+  .icard.openable { cursor: zoom-in; }
+  dl.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 22px; margin: 4px 0 0; font-size: 13.5px; }
+  dl.facts dt { color: var(--muted); }
+  dl.facts dd { margin: 0; word-break: break-word; }
+  dl.facts dd .sm { color: var(--faint); font-size: 12px; }
+  .agbox { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; margin-top: 10px; background: var(--panel-2); }
+  .agbox .t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .agbox .t b { font-family: var(--display); font-size: 16px; }
+  .agbox .r { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .openbtn { margin-left: auto; background: #1f4e6b; border: 1px solid #2d6a8f; color: var(--ink); border-radius: var(--r-sm); padding: 6px 12px; cursor: pointer; }
+  .hint { color: var(--faint); font-size: 12px; margin-top: 12px; }
+  .banner { padding: 10px 14px; border-radius: var(--r-md); margin-bottom: 16px; font-size: 13.5px;
+            background: #3a2a10; color: #ffd89a; border: 1px solid #6b4c17; }
+
+  /* ---- fleet -------------------------------------------------------------------- */
+  .fleet { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .fleet .card { flex: 0 1 260px; text-align: left; cursor: pointer; padding: 12px 14px; border-radius: var(--r-md);
+                 background: var(--panel); border: 1px solid var(--line); position: relative; }
+  .fleet .card[aria-current="true"] { border-color: var(--log); }
+  .fleet .card .n { font-family: var(--display); font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .fleet .card .m { color: var(--muted); font-size: 12.5px; }
+  .fleet .hide { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: var(--faint); cursor: pointer; font-size: 12px; }
+  .fleet .hidden-list { align-self: center; color: var(--muted); font-size: 12.5px; }
+  .fleet .hidden-list button { background: none; border: 0; color: var(--log); cursor: pointer; padding: 0 4px; }
+
+  /* ---- verdict + hero ----------------------------------------------------------- */
+  .agtitle { margin: 2px 0 14px; }
+  .agtitle h1 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 3vw, 38px); line-height: 1.1; margin: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .agtitle h1 .kind { font-weight: 400; color: var(--muted); font-size: .62em; }
+  .agtitle .facts { color: var(--muted); margin: 4px 0 0; }
+  .verdict { border-left: 4px solid var(--ok); background: var(--panel); border-radius: 0 var(--r-md) var(--r-md) 0; padding: 12px 18px; margin: 0 0 16px; }
+  .verdict.warn { border-left-color: var(--warn); } .verdict.crit { border-left-color: var(--crit); }
+  .verdict h2 { font-family: var(--display); font-weight: 600; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.2; margin: 0; }
+  .verdict h2 .tone-ok { color: var(--ok); } .verdict h2 .tone-warn { color: var(--warn); } .verdict h2 .tone-crit { color: var(--crit); }
+  .verdict p { margin: 4px 0 0; color: var(--muted); max-width: 90ch; }
+  .vlist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .vlist li { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 13.5px; }
+  .vlist .dot { transform: translateY(-1px); }
+  .vlist b { font-family: var(--display); font-weight: 600; min-width: 64px; }
+  .vlist .mode { color: var(--faint); font-size: 12px; min-width: 92px; }
+  .vlist .say { color: var(--ink); }
+  .vlist .tag { margin-left: 0; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(300px, 1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px; min-width: 0; }
+  section.panel > h2 { font-family: var(--display); font-weight: 600; font-size: 16px; margin: 0 0 2px; }
+  section.panel > .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+  .logsec > h2 { font-family: var(--display); font-weight: 600; font-size: 16px; margin: 0 0 2px; }
+  .logsec > .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; }
+
+  .topo { width: 100%; height: auto; display: block; }
+  .topo .node rect { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.2; }
+  .topo .node.primary rect { stroke: var(--log); stroke-width: 1.6; }
+  .topo .node.bad rect { stroke: var(--crit); }
+  .topo .node.warnish rect { stroke: var(--warn); }
+  .topo text { fill: var(--ink); font-family: var(--body); }
+  .topo .nm { font-family: var(--display); font-size: 17px; font-weight: 600; }
+  .topo .role { font-size: 11.5px; fill: var(--muted); }
+  .topo .kv { font-size: 12px; fill: var(--muted); }
+  .topo .kv tspan.v { fill: var(--ink); font-family: var(--display); }
+  .topo .link { fill: none; stroke: #2f4a73; stroke-width: 2.4; }
+  .topo .link.sync { stroke: #3c6aa6; }
+  .topo .link.down { stroke: var(--crit); stroke-dasharray: 6 6; }
+  .topo .link.lag { stroke: var(--warn); }
+  .topo .packet { fill: var(--log); }
+  .topo .lbl { font-size: 11.5px; fill: var(--muted); }
+  .topo .lbl tspan.v { fill: var(--ink); font-family: var(--display); }
+  .topo .lbl tspan.v.warn, .topo .kv tspan.v.warn { fill: var(--warn); } .topo .kv tspan.v.crit { fill: var(--crit); } .topo .lbl tspan.v.crit { fill: var(--crit); }
+  .topo .link.crit { stroke: var(--crit); }
+  table.dbs .num.warn, table.logs .num.warn { color: var(--warn); } table.dbs .num.crit, table.logs .num.crit { color: var(--crit); }
+  /* Logs and events timeline */
+  .tlbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 12px; }
+  .tlbar .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tlbar .lbl { color: var(--muted); font-size: 12px; margin-right: 2px; }
+  .tlbar button.chip, .tlbar label.chip { background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 4px 11px; cursor: pointer; font: inherit; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+  .tlbar button.chip[aria-pressed="true"], .tlbar label.chip.on { color: #fff; border-color: #338ced; background: #1a3556; }
+  .tlbar label.chip input { margin: 0; accent-color: #338ced; }
+  .tlbar select, .tlbar input[type=search], .tlbar input[type=datetime-local] { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 5px 8px; font: inherit; font-size: 12.5px; color-scheme: dark; }
+  .tlbar input[type=search] { width: 220px; }
+  .tlbar .go { background: #1f4e6b; border: 1px solid #338ced; color: #fff; border-radius: var(--r-sm); padding: 5px 14px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; }
+  .tlnotes { margin: 0 0 12px; padding: 0; list-style: none; font-size: 12.5px; color: var(--warn); }
+  .tlnotes li { margin: 2px 0; } .tlnotes li.err { color: var(--crit); }
+  .lanes { position: relative; margin: 6px 0 16px; }
+  .lanes svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .lanes .ln-lab { fill: var(--muted); font-size: 11.5px; } .lanes .ln-lab.inst { fill: var(--ink); font-weight: 600; }
+  .lanes .band { fill: #13203a; } .lanes .band.alt { fill: #16243f; }
+  .lanes .axis text { fill: var(--faint); font-size: 11px; } .lanes .axis line { stroke: #22324f; }
+  .lanes .ev.Info { fill: #6f86ab; } .lanes .ev.Warning { fill: var(--warn); } .lanes .ev.Critical { fill: var(--crit); }
+  .lanes .anchor { stroke: #fff; stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
+  .lanes .sel { fill: none; stroke: #fff; stroke-width: 1.5; }
+  .sevkey { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+  .sevkey i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  table.tl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.tl th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.tl td.s { white-space: nowrap; }
+  table.tl td { padding: 7px 10px 7px 0; border-bottom: 1px solid #1f3150; vertical-align: top; }
+  table.tl td.t { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
+  table.tl td.d { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+  table.tl td.m { color: var(--ink); word-break: break-word; } table.tl td.m .k { display: block; color: var(--faint); font-size: 11.5px; }
+  table.tl tr { cursor: pointer; } table.tl tr:hover td { background: #182844; }
+  table.tl tr.on td { background: #1a3556; } table.tl tr.routine td.m { color: var(--muted); }
+  table.tl td.m.full { white-space: pre-wrap; }
+  .tlmore { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; }
+  .tlmore button { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12.5px; margin-left: 8px; }
+  .tlback { background: none; border: 0; color: var(--log); cursor: pointer; padding: 0; font: inherit; font-size: 13px; margin: 0 0 8px; }
+  .inc .tlopen { margin: 10px 0 0; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 6px 12px; cursor: pointer; font: inherit; font-size: 12.5px; }
+  /* 24-hour data flow */
+  .panel h2 .flowbtn { float: right; }
+  .flowbtn { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 5px 12px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; }
+  .flowbtn[aria-pressed="true"] { border-color: #338ced; color: #fff; }
+  .flow { margin-bottom: 16px; }
+  .frange { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 10px; }
+  .frange button { background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 12.5px; }
+  .frange button[aria-pressed="true"] { color: #fff; border-color: #338ced; background: #1a3556; }
+  .frange button:disabled { opacity: .45; cursor: default; }
+  .fcustom { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; color: var(--muted); font-size: 12.5px; }
+  .fcustom input { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 3px 6px; font: inherit; font-size: 12.5px; color-scheme: dark; }
+  .fcustom button { border-radius: var(--r-sm); color: var(--ink); }
+  .flow .sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 4px 0 16px; }
+  .flow .sum div { background: var(--panel-2); border-radius: var(--r-sm); padding: 10px 12px; }
+  .flow .sum b { display: block; font-family: var(--display); font-size: 20px; font-weight: 600; color: var(--ink); }
+  .flow .sum span { color: var(--muted); font-size: 12px; }
+  .fchart { position: relative; margin: 6px 0 14px; }
+  .fchart h3 { font-size: 13.5px; font-weight: 600; margin: 0 0 2px; color: var(--ink); }
+  .fchart h3 span { color: var(--muted); font-weight: 400; }
+  .fchart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .fchart .grid line { stroke: #22324f; } .fchart .axis text { fill: var(--faint); font-size: 11px; }
+  .fchart .bar { fill: #338ced; } .fchart .ln { fill: none; stroke: #338ced; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .fchart .ar { fill: rgba(51, 140, 237, .14); } .fchart .pk { fill: none; stroke: #9fb3d1; stroke-width: 1; stroke-dasharray: 2 3; }
+  .fchart .xh { stroke: rgba(255,255,255,.35); stroke-width: 1; pointer-events: none; }
+  .ftip { position: absolute; pointer-events: none; background: #0c1524; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 7px 10px; font-size: 12px; color: var(--ink); white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.35); z-index: 5; }
+  .ftip span { color: var(--muted); }
+  .logsec { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .logsec .meter { width: 110px; }
+  table.logs { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  table.logs th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.logs th.r, table.logs td.r { text-align: right; }
+  table.logs td { padding: 9px 12px 9px 0; border-bottom: 1px solid #1f3150; vertical-align: middle; }
+  table.logs .sm { color: var(--faint); font-size: 11.5px; }
+  .meter { position: relative; width: 140px; height: 8px; border-radius: 4px; background: #22324f; overflow: hidden; }
+  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--ok); }
+  .meter.warn i { background: var(--warn); } .meter.crit i { background: var(--crit); }
+  .meter b { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.35); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+  .pill.ok { color: var(--ok); border-color: #1e6e5a; } .pill.warn { color: var(--warn); border-color: #7a5a1e; }
+  .pill.crit { color: var(--crit); border-color: #7a2a31; } .pill.unk { color: var(--muted); border-color: var(--line); }
+  table.dbs { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; }
+  table.dbs th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+  table.dbs td { padding: 7px 10px 7px 0; border-bottom: 1px solid #1f3150; }
+  table.dbs td.r, table.dbs th.r { text-align: right; }
+  table.dbs td .num { font-size: 14px; }
+  .st { display: inline-flex; align-items: center; gap: 6px; }
+
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { background: var(--panel-2); border-radius: var(--r-md); padding: 12px 14px; }
+  .kpi .v { font-family: var(--display); font-size: 26px; line-height: 1.1; }
+  .kpi .l { color: var(--muted); font-size: 12px; }
+  .kpi.crit .v { color: var(--crit); } .kpi.warn .v { color: var(--warn); } .kpi.ok .v { color: var(--ok); }
+  .spark { margin-top: 14px; }
+  .spark h3 { font-size: 12.5px; color: var(--muted); font-weight: 500; margin: 12px 0 4px; display: flex; justify-content: space-between; }
+  .spark svg { width: 100%; height: 44px; display: block; }
+  .spark .area { fill: #7dd3fc1f; } .spark .ln { fill: none; stroke: var(--log); stroke-width: 1.6; }
+  .spark .ln.rpo { stroke: var(--warn); } .spark .area.rpo { fill: #f5b0411a; }
+  .spark .gap { fill: var(--crit); }
+  .spark .cap { font-size: 11px; color: var(--faint); margin-top: 3px; display: flex; justify-content: space-between; }
+  .spark .note { font-size: 11.5px; color: var(--faint); margin: 10px 0 0; line-height: 1.45; }
+  .strip { display: flex; gap: 2px; height: 16px; margin-top: 6px; }
+  .strip i { flex: 1; border-radius: 2px; background: var(--ok); opacity: .75; }
+  .strip i.Failed { background: var(--crit); opacity: 1; } .strip i.Partial { background: var(--warn); opacity: 1; }
+
+  /* ---- incidents ---------------------------------------------------------------- */
+  .incidents { margin-top: 16px; }
+  .inc { border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: var(--r-md); background: var(--panel-2); margin-top: 10px; }
+  .inc.Critical { border-left-color: var(--crit); }
+  .inc > button.head { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+                       padding: 12px 16px; background: none; border: 0; cursor: pointer; text-align: left; }
+  .sev { font-family: var(--display); font-size: 12px; padding: 2px 8px; border-radius: var(--r-sm); background: var(--warn); color: #1d1405; }
+  .Critical .sev { background: var(--crit); color: #fff; }
+  .inc .t { font-family: var(--display); font-size: 16px; }
+  .inc .p { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .inc .when { color: var(--muted); font-size: 12.5px; text-align: right; white-space: nowrap; }
+  .inc .when b { color: var(--ink); font-family: var(--display); font-weight: 500; }
+  .inc .body { padding: 0 16px 16px; display: none; }
+  .inc.open .body { display: block; }
+  .inc .msg { color: var(--muted); margin: 0 0 10px; }
+  .inc .evh { color: var(--muted); font-size: 11px; letter-spacing: .3px; margin: 0 0 4px; font-weight: 600; }
+  .ev { display: grid; grid-template-columns: 150px 1fr; gap: 4px 14px; font-size: 13px; margin: 0 0 12px; }
+  .ev dt { color: var(--muted); } .ev dd { margin: 0; overflow-wrap: anywhere; }
+  .ev dd code { font-family: var(--mono); font-size: 12px; background: #0f1a2b; padding: 2px 6px; border-radius: 4px; }
+  .check { background: #0f1a2b; border-radius: var(--r-sm); padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+  .check b { font-weight: 600; }
+  .plan h4 { font-family: var(--display); font-weight: 600; font-size: 14px; margin: 14px 0 2px; }
+  .plan .note { color: var(--muted); font-size: 12.5px; margin: 0 0 8px; }
+  .step { margin-top: 10px; }
+  .step .sh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .stage { font-family: var(--display); font-size: 12px; padding: 1px 8px; border-radius: var(--r-sm); background: #3b4d6b; }
+  .stage.Stage { background: #1d5fb8; } .stage.Compare, .stage.Verify { background: #12795f; }
+  .stage.Decide, .stage.Fix { background: #a8670b; } .stage.CopyBack, .stage.Danger { background: #b3343a; }
+  .stage.Diagnose { background: #12795f; }
+  .step .ttl { font-weight: 600; } .step .on { color: var(--muted); font-size: 12.5px; }
+  .step .caution { color: #ffd89a; font-size: 12.5px; margin: 4px 0 0; }
+  .code { position: relative; margin-top: 6px; }
+  .code pre { margin: 0; background: #0a1220; border: 1px solid #1f3150; border-radius: var(--r-sm); padding: 10px 12px; max-height: 300px; overflow: auto;
+              font: 12px/1.5 var(--mono); color: #d6e2f0; white-space: pre; }
+  .code button { position: absolute; top: 6px; right: 6px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-sm);
+                 padding: 2px 10px; font-size: 12px; cursor: pointer; color: var(--muted); }
+  .code button.done { color: var(--ok); border-color: var(--ok); }
+  .code button.cp { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; }
+  .code button.cp:hover { color: var(--text); border-color: var(--accent, #7dd3fc); }
+  .code button.cp:focus-visible { outline: 2px solid var(--accent, #7dd3fc); outline-offset: 1px; }
+  .code pre { padding-right: 84px; }
+  .inc.flash { box-shadow: 0 0 0 2px #7dd3fc; transition: box-shadow .4s; }
+  .hashnote { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 12px; margin: 0 0 12px; color: var(--muted); }
+  .empty { color: var(--muted); padding: 6px 0; }
+  .empty b { color: var(--ok); font-weight: 600; }
+
+  /* ---- timeline / drift / resolved ---------------------------------------------- */
+  ol.tl { list-style: none; margin: 0; padding: 0; }
+  ol.tl li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  ol.tl li:first-child { border-top: 0; }
+  .glyph { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: #24395c; }
+  .glyph.Dropped, .glyph.DataLoss { background: #4a1f27; color: var(--crit); }
+  .glyph.Created, .glyph.Altered { background: #2b2f5c; color: var(--info); }
+  .glyph.Restored { background: #123d35; color: var(--ok); }
+  ol.tl .what { font-size: 13.5px; } ol.tl .who { color: var(--muted); font-size: 12.5px; }
+  ol.tl .tm { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .note { color: var(--muted); font-size: 12.5px; margin: 0 0 6px; }
+  .tag { white-space: nowrap; display: inline-block; font-size: 11.5px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-left: 6px; }
+  .tag.ok { color: var(--ok); border-color: #1e6e5a; } .tag.crit { color: var(--crit); border-color: #7a2a31; } .tag.warn { color: var(--warn); border-color: #7a5a1e; }
+  .drift-group { margin-bottom: 12px; }
+  .drift-group h3 { font-family: var(--display); font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+  table.dr { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.dr td { padding: 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  table.dr td:first-child { color: var(--muted); width: 90px; }
+  table.dr td:last-child { text-align: right; width: 110px; }
+  table.dr td.nm { font-family: var(--mono); font-size: 12.5px; }
+  ol.tl.res li { grid-template-columns: minmax(0, 1fr) auto; }
+  footer { color: var(--faint); font-size: 12.5px; text-align: center; padding: 24px; }
+  footer b { color: var(--muted); font-weight: 600; }
+
+  .side ul.legend { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+  .side ul.legend li { display: flex; align-items: center; gap: 8px; } .side ul.legend .dot { display: inline-block; }
+  nav.ags .sep { width: 1px; background: var(--line); margin: 4px 4px; }
+  nav.ags .count { font-size: 11px; color: var(--warn); }
+  table.inv { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.inv th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.inv td { padding: 10px 12px 10px 0; border-bottom: 1px solid #1f3150; vertical-align: top; }
+  table.inv .st { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+  table.inv .st.ok { color: var(--ok); } table.inv .st.warn { color: var(--warn); } table.inv .st.crit { color: var(--crit); } table.inv .st.info { color: var(--info); }
+  table.inv .why { color: var(--muted); font-size: 12px; margin-top: 3px; max-width: 46ch; }
+  table.inv .cn { font-family: var(--mono); font-size: 12.5px; }
+  table.inv .sm { color: var(--muted); font-size: 12px; }
+  table.dbs .sm { color: var(--faint); font-size: 11.5px; font-family: inherit; }
+  table.inv .agl { display: flex; flex-direction: column; gap: 4px; }
+  table.inv .agl .tag { margin-left: 4px; }
+  table.inv tr.gone td { opacity: .55; }
+  .cmdline { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+  .cmdline pre { flex: 1; margin: 0; background: #0a1220; border: 1px solid #1f3150; border-radius: var(--r-sm); padding: 9px 12px;
+                 font: 12px/1.5 var(--mono); color: #d6e2f0; white-space: pre-wrap; word-break: break-all; }
+  td button.mini { white-space: nowrap; }
+  td button.mini.danger, .rmrow button.danger, .confirm button.danger { background: #5a2430; border-color: #7a2a31; color: #ffd9dc; }
+  table.inv tr.more td { border-top: 0; }
+  table.inv tr.grp-end td, table.inv td.span { border-bottom: 1px solid #2a3f63; }
+  table.inv tr.agrow td { border-bottom: 1px dashed #1f3150; }
+  table.inv td.mon { white-space: nowrap; } table.inv td.mon .tag { margin: 0 8px 0 0; }
+  table.inv tr.confirmrow td { padding: 0 0 12px; border-bottom: 1px solid #2a3f63; }
+  .confirm { margin-top: 10px; padding: 14px 16px; border: 1px solid #7a2a31; border-radius: var(--r-sm); background: #2a1620; color: var(--ink); font-size: 13.5px; }
+  .confirm .q b { color: #fff; } .confirm .q p { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+  .confirm .b { display: flex; gap: 10px; margin-top: 12px; }
+  .confirm .cflr { margin-top: 12px; padding-top: 10px; border-top: 1px solid #5a2430; }
+  .confirm .cfadm { margin: 6px 0 0 26px; max-width: 420px; display: grid; gap: 4px; }
+  .confirm .cfadm label { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .confirm .cfadm select, .confirm .cfadm input { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 6px 8px; font: inherit; font-size: 13px; }
+  .confirm .opt { display: flex; align-items: center; gap: 8px; }
+  .confirm .cfadm > div:not([hidden]) { display: grid; gap: 4px; }
+  .confirm .b button { background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r-sm); padding: 7px 14px; cursor: pointer; font: inherit; font-size: 13px; }
+  .confirm .e { margin-top: 10px; color: var(--crit); font-size: 12.5px; }
+  .confirm .b button.danger { background: #7a2a31; border-color: #a33a44; color: #fff; }
+  table.inv td.role, table.inv td.seen, table.inv td.added { white-space: nowrap; }
+  .cmdline button, td button.mini { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 5px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+  .cmdline button.done, td button.mini.done { color: var(--ok); border-color: #1e6e5a; }
+  .onboard { max-width: 720px; margin: 10vh auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 28px 32px; }
+  .onboard h1 { font-family: var(--display); font-weight: 600; margin: 0 0 8px; }
+  .onboard pre { background: #0a1220; padding: 12px; border-radius: var(--r-sm); font: 12.5px/1.5 var(--mono); overflow: auto; }
+
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 #f2545b88; } 100% { box-shadow: 0 0 0 14px #f2545b00; } }
+  .inc.fresh { animation: pulse 1.4s ease-out 2; }
+  @media (max-width: 1100px) { .grid, .grid-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } aside.side { position: static; height: auto; max-height: 46vh; border-right: 0; border-bottom: 1px solid var(--line); } }
+  @media (max-width: 640px) { header.top { flex-wrap: wrap; padding: 12px 16px; } main { padding: 16px; }
+    .ev { grid-template-columns: 1fr; } .inc > button.head { grid-template-columns: auto 1fr; } .inc .when { grid-column: 1 / -1; text-align: left; } }
+  @media (prefers-reduced-motion: reduce) { .topo .packet { display: none; } .inc.fresh { animation: none; } }
+</style>
+<style>
+.demobar{position:sticky;top:0;z-index:1000;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;
+  padding:7px 14px;background:linear-gradient(90deg,#0e7490,#1d4ed8);color:#fff;font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+.demobar a{color:#fff;text-decoration:underline;font-weight:600}
+.demobar span{font-weight:400;opacity:.92}
+.demobar .short{display:none}
+.player{position:sticky;top:34px;z-index:999;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#0b1220;border-bottom:1px solid #1e293b;
+  color:#e2e8f0;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.player button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:4px 10px;font:600 13px system-ui,sans-serif;cursor:pointer;min-width:34px}
+.player button:hover{background:#273449}
+.player input[type=range]{flex:0 0 220px;accent-color:#38bdf8}
+.player .n{white-space:nowrap;color:#94a3b8;font-variant-numeric:tabular-nums}
+.player .lbl{flex:1;min-width:0;color:#f8fafc}
+.player .lbl b{color:#7dd3fc;font-weight:600}
+#demotoast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:1001;
+  max-width:min(560px,92vw);padding:10px 16px;border-radius:10px;background:#0f172a;color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:.2s}
+#demotoast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:900px){ .player{flex-wrap:wrap} .player input[type=range]{flex:1 1 140px} .player .lbl{flex-basis:100%} }
+@media (max-width:760px){
+  .demobar{gap:4px 12px;padding:6px 10px;font-size:12px} .demobar .long{display:none} .demobar .short{display:inline}
+  .player{top:30px}
+  html,body{overflow-x:hidden}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  img,svg{max-width:100%}
+}
+@media (max-width:430px){ .demobar .short{display:none} }
+</style>
+<script src="demo-api.js"></script>
+</head>
+<body>
+<div class="demobar">Demo<span class="short">&middot; lab replay, no server</span><span class="long">&middot; a replay of the Docker lab (aglab_ag on agsql1-3, 15 Dec 2026): a suspended DR replica, then a mass delete and its recovery &middot; nothing here connects to a server &middot; read-only</span>
+<a href="../">Back to the product page</a></div>
+<div class="player" id="player"><button id="pl-prev" title="Previous snapshot">&#9664;</button><button id="pl-play" title="Play or pause">&#10074;&#10074;</button><button id="pl-next" title="Next snapshot">&#9654;</button>
+<input type="range" id="pl-pos" min="1" value="1" aria-label="Snapshot"><span class="n" id="pl-n"></span><span class="lbl" id="pl-lbl"></span></div>
+<header class="top">
+  <div class="brand" id="brand"></div>
+  <nav class="ags" id="agnav" aria-label="Availability groups"></nav>
+  <div class="live" id="live"><span class="beat"></span><span id="livetext">Waiting for data</span></div>
+  <div class="hdr" id="hdr"></div>
+</header>
+<div class="shell">
+  <aside class="side" id="side" aria-label="SQL Server instances"></aside>
+  <main id="main"></main>
+</div>
+<footer id="foot"></footer>
+
+<script>
+(() => {
+  'use strict';
+  // Stale after this many minutes without new data: set by the export (-StaleAfterMinutes, default 3)
+  const REFRESH_MS = 15000;
+  const staleMin = () => state.data?.staleAfterMinutes || 3;
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('aocc.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('aocc.' + k, JSON.stringify(v)); } catch { /* storage unavailable: keep in memory */ } }
+  };
+  const state = { data: null, view: store.get('view', 'ag'), sel: store.get('sel', null), q: '', cmds: {}, key: null, svc: null, ag: store.get('ag', null), hidden: new Set(store.get('hidden', [])), open: new Set(), seen: new Set(), first: true };
+
+  // ---- formatting -----------------------------------------------------------------
+  const kb = (v) => v == null ? '–' : v >= 1048576 ? (v / 1048576).toFixed(1) + ' GB' : v >= 1024 ? (v / 1024).toFixed(1) + ' MB' : Math.round(v) + ' KB';
+  const dur = (s) => { if (s == null) return '–'; s = Math.max(0, Math.round(s));
+    if (s < 60) return s + ' s'; if (s < 3600) return Math.floor(s / 60) + ' min' + (s % 60 && s < 600 ? ' ' + (s % 60) + ' s' : '');
+    if (s < 86400) return Math.floor(s / 3600) + ' h ' + Math.floor((s % 3600) / 60) + ' min'; return Math.floor(s / 86400) + ' d ' + Math.floor((s % 86400) / 3600) + ' h'; };
+  const ms = (iso) => iso ? Date.parse(iso) : NaN;
+  const utcHm = (iso) => { const t = ms(iso); return Number.isFinite(t) ? new Date(t).toISOString().slice(11, 16) : ''; };
+  const ago = (iso) => { const t = ms(iso); return isNaN(t) ? '–' : dur((Date.now() - t) / 1000) + ' ago'; };
+  const hhmm = (iso) => { const d = new Date(ms(iso)); return isNaN(d) ? '–' : d.toISOString().slice(11, 16) + ' UTC'; };
+  const n0 = (v) => v == null ? '–' : Number(v).toLocaleString('en-US');
+  const short = (mode) => mode === 'SYNCHRONOUS_COMMIT' ? 'synchronous' : mode === 'ASYNCHRONOUS_COMMIT' ? 'asynchronous' : (mode || 'unknown').toLowerCase();
+  const words = (v) => (v || '').toString().replace(/_/g, ' ').toLowerCase();
+  // A time in the last 20 hours as HH:mm UTC; older ones with the date, so "since" never hides days
+  const whenUtc = (iso) => { const t = ms(iso); if (isNaN(t)) return '–'; const x = new Date(t).toISOString();
+    return (Date.now() - t) / 3600000 < 20 ? x.slice(11, 16) + ' UTC' : x.slice(0, 10) + ' ' + x.slice(11, 16) + ' UTC'; };
+
+  // ---- rollups ----------------------------------------------------------------------
+  function agStatus(ag) {
+    const age = (Date.now() - ms(ag.snapshot?.CollectedAt)) / 60000;
+    if (!(age < staleMin())) return 'stale';
+    if (ag.snapshot?.Status === 'Failed' || ag.alerts.some((a) => a.Severity === 'Critical')) return 'critical';
+    if (ag.alerts.length) return 'warning';
+    return 'healthy';
+  }
+  // A number's colour comes from the alert rule for its metric (aghealth.AlertRule, exported in data.js):
+  // amber at the rule's warning threshold, red at its critical one. So a colour always means "this would alert".
+  // AppliesTo is honoured (EstimatedDataLossSec only applies to asynchronous replicas). '' = within the rule.
+  function toneOf(metric, value, mode) {
+    if (value == null) return '';
+    const r = (state.data?.rules || []).find((x) => x.Metric === metric && x.IsEnabled !== false);
+    if (!r) return '';
+    if (r.AppliesTo === 'Synchronous' && mode !== 'SYNCHRONOUS_COMMIT') return '';
+    if (r.AppliesTo === 'Asynchronous' && mode !== 'ASYNCHRONOUS_COMMIT') return '';
+    return r.CritThreshold != null && value > r.CritThreshold ? 'crit' : r.WarnThreshold != null && value > r.WarnThreshold ? 'warn' : '';
+  }
+  const ruleOf = (metric) => (state.data?.rules || []).find((x) => x.Metric === metric);
+  function replicaView(ag) {
+    return ag.replicas.map((r) => {
+      const dbs = ag.databases.filter((d) => d.ReplicaServerName === r.ReplicaServerName);
+      // null when no database reported the value: unknown is shown as unknown, never as 0
+      const worst = (f) => { const k = dbs.map((d) => d[f]).filter((x) => x != null); return k.length ? Math.max(...k) : null; };
+      const suspended = dbs.some((d) => d.IsSuspended);
+      const states = [...new Set(dbs.map((d) => d.SynchronizationState).filter(Boolean))];
+      const primary = r.Role === 'PRIMARY';
+      const down = !r.IsReachable || r.ConnectedState === 'DISCONNECTED';
+      const alerts = ag.alerts.filter((a) => a.ReplicaServerName === r.ReplicaServerName);
+      const sev = alerts.some((a) => a.Severity === 'Critical') || down || suspended ? 'bad' : alerts.length || r.SynchronizationHealth !== 'HEALTHY' ? 'warnish' : '';
+      // Every database has every commit the primary has: the reported send queue holds no committed transaction
+      const noCommitWaiting = !primary && dbs.length > 0 && dbs.every((d) => d.AllCommitsReceived === true);
+      return { r, dbs, primary, down, suspended, states, sev, noCommitWaiting, sendKb: worst('LogSendQueueKb'), redoKb: worst('RedoQueueKb'),
+               sendRate: worst('LogSendRateKbSec'), rpo: worst('EstimatedDataLossSec'), rto: worst('EstimatedRecoverySec') };
+    });
+  }
+  // Can each secondary become PRIMARY right now, and at what cost? One line per secondary, worst first.
+  function readiness(ag, v) {
+    const f = (ag.drift.findings || []).filter((x) => x.TargetReplica === v.r.ReplicaServerName && x.Action !== 'Applied');
+    const missing = f.filter((x) => x.DriftType === 'Missing' || x.DriftType === 'Different');
+    const extra = f.filter((x) => x.DriftType === 'ExtraOnTarget' && !(ag.drift.exceptions || []).some((e) => !e.OnHold
+                    && e.ReplicaServerName === x.TargetReplica && e.ObjectName === x.ObjectName && e.ObjectType === x.ObjectType));
+    const waiting = f.filter((x) => x.Action === 'NeedsApproval');
+    const sync = v.r.AvailabilityMode === 'SYNCHRONOUS_COMMIT';
+    const allSynced = v.dbs.length && v.dbs.every((d) => d.SynchronizationState === 'SYNCHRONIZED');
+    let tone, say;
+    if (v.down)           { tone = 'crit'; say = 'Cannot become PRIMARY: disconnected or unreachable.'; }
+    else if (v.suspended) { tone = 'crit'; say = 'Cannot become PRIMARY safely: data movement is suspended.'; }
+    else if (sync && allSynced) { tone = missing.length ? 'warn' : 'ok'; say = 'Can become PRIMARY with no data loss.'; }
+    else if (sync)        { tone = 'crit'; say = `Not now: synchronous but not synchronized (${esc(v.states.map(words).join(', '))}). A failover would lose data or be refused.`; }
+    else                  { tone = missing.length ? 'warn' : 'info';
+                            say = `Forced failover only. ${v.rpo == null ? 'Data-loss exposure unknown: commit times could not be compared.' : v.rpo === 0 ? 'No commit-time lag measured right now; exposure can appear with the next commit.' : 'Estimated data-loss exposure: up to about ' + dur(v.rpo) + ' (commit-time lag; subject to telemetry accuracy).'} For no data loss, switch it to synchronous commit and wait for synchronized first.`; }
+    const notes = [];
+    if (missing.length) notes.push(`<span class="tag crit">${missing.length} missing: ${missing.slice(0, 2).map((x) => esc(x.ObjectName)).join(', ')}${missing.length > 2 ? ', …' : ''}</span>`);
+    if (waiting.length) notes.push(`<span class="tag warn">${waiting.length} waiting for approval</span>`);
+    if (extra.length)   notes.push(`<span class="tag warn">${extra.length} only on this replica</span>`);
+    return { v, tone, say, notes, missing, sync, ready: !v.down && !v.suspended && sync && allSynced };
+  }
+  const LOG_RULE_NAMES = new Set(['LogAllocatedSpaceUsedHigh', 'LogGrowthCapacityLow', 'LogReuseWaitPersistent', 'LogBackupOverdue', 'LogAutogrowthFrequent', 'LogVolumeFreeSpaceLow']);
+  function verdict(ag, view) {
+    if (!view.some((v) => v.primary)) return { tone: 'crit', h: 'No primary is reporting.', p: esc(ag.snapshot?.ErrorMessage || 'The collector could not find exactly one primary replica.'), rows: [] };
+    const rows = view.filter((v) => !v.primary).map((v) => readiness(ag, v));
+    const best = rows.find((r) => r.ready && !r.missing.length) || rows.find((r) => r.ready);
+    const order = { crit: 0, warn: 1, info: 2, ok: 3 };
+    rows.sort((a, b) => (b.ready - a.ready) || order[a.tone] - order[b.tone]);
+    if (best) {
+      const h = `<span class="tone-ok">Failover ready.</span> ${esc(best.v.r.ReplicaServerName)} can become PRIMARY with no data loss.`;
+      // Replication readiness is not operational readiness: an open transaction-log alert travels with the database
+      const logs = ag.alerts.filter((a) => LOG_RULE_NAMES.has(a.RuleName));
+      if (logs.length) {
+        const crit = logs.some((a) => a.Severity === 'Critical');
+        const what = [...new Set(logs.map((a) => a.Title))].join(', ').toLowerCase();
+        return { tone: 'warn', h: `<span class="tone-ok">Replication ready.</span> ${esc(best.v.r.ReplicaServerName)} can become PRIMARY with no data loss. <span class="${crit ? 'tone-crit' : 'tone-warn'}">Operationally not ready.</span>`,
+          p: `${logs.length} transaction log ${logs.length === 1 ? 'alert is' : 'alerts are'} open (${esc(what)}). Fix the log before a planned failover: a failover moves the same log to the new primary and does not take the overdue log backup or free the space.${best.missing.length ? ` Also, ${best.missing.length} ${best.missing.length === 1 ? 'login or job is' : 'logins or jobs are'} missing on ${esc(best.v.r.ReplicaServerName)}.` : ''}`, rows };
+      }
+      return best.missing.length
+        ? { tone: 'warn', h, p: `But ${best.missing.length} ${best.missing.length === 1 ? 'login or job is' : 'logins or jobs are'} missing there: applications that use ${best.missing.length === 1 ? 'it' : 'them'} would break after a failover.`, rows }
+        : { tone: 'ok', h, p: 'Synchronized, connected, and nothing it needs is missing.', rows };
+    }
+    if (rows.some((r) => !r.v.down)) return { tone: 'crit', h: '<span class="tone-crit">Not ready for a lossless failover.</span>', p: 'No synchronous secondary is synchronized right now.', rows };
+    return { tone: 'crit', h: '<span class="tone-crit">No secondary can take over.</span>', p: 'Every secondary is disconnected or unreachable.', rows };
+  }
+
+  // ---- header and fleet ----------------------------------------------------------------
+  function renderHeader(d) {
+    const b = d.brand || {};
+    $('#brand').innerHTML = `${b.logo ? `<img src="${esc(b.logo)}" alt="">` : ''}<div><div class="co">${esc(b.name || b.product)}</div><div class="prod">${esc(b.product || 'Always On Command Center')}</div></div>`;
+    const age = (Date.now() - ms(d.generatedAt)) / 60000;
+    $('#live').classList.toggle('stale', !(age < staleMin()));
+    $('#livetext').textContent = `Updated ${ago(d.generatedAt)}`;
+    const hk = `${canChange()}|${state.svc?.user || ''}`;
+    if (state.hdrKey !== hk) {
+      state.hdrKey = hk;
+      $('#hdr').innerHTML = `<button type="button" id="checknow" title="${canChange() ? 'Checks every instance now and reloads the page data (the monitor also checks once a minute)' : 'Reads the newest data now (the monitor writes it once a minute)'}">Refresh</button>`;
+      $('#checknow').addEventListener('click', (e) => {
+        const b = e.target; b.disabled = true; b.textContent = 'Refreshing...';
+        const done = (t) => { b.textContent = t; setTimeout(() => { b.disabled = false; b.textContent = 'Refresh'; }, 3000); };
+        if (!canChange()) { load(true); done('Refreshed'); return; }
+        api('/api/check').then(() => { load(true); done('Refreshed'); })
+          .catch((err) => { b.title = err.message; done('Refresh failed'); });
+      });
+    }
+    $('#live').title = `The monitor writes new data every minute; this page reads it every 15 s. Amber once the data is ${staleMin()} min old.`;
+    const vis = d.ags.filter((a) => !state.hidden.has(a.name) && a.visible);
+    const inv = invSummary(d.inventory);
+    // No AG chips in the header: with 25 instances they would not fit. The left pane is the one list.
+    $('#agnav').innerHTML = '';
+    $('#foot').innerHTML = `<b>${esc(b.name || '')}</b>${b.tagline ? ` &nbsp;&ldquo;${esc(b.tagline)}&rdquo;` : ''}${b.url ? ` &nbsp;<a href="${esc(b.url)}">${esc(b.url.replace(/^https?:\/\//, ''))}</a>` : ''}`;
+  }
+  function renderFleet(d) {
+    const vis = d.ags.filter((a) => !state.hidden.has(a.name) && a.visible);
+    const hidden = d.ags.filter((a) => state.hidden.has(a.name));
+    if (vis.length < 2 && !hidden.length) return '';
+    const cards = vis.map((a) => {
+      const st = agStatus(a), crit = a.alerts.filter((x) => x.Severity === 'Critical').length;
+      return `<div class="card" role="button" tabindex="0" data-ag="${esc(a.name)}" aria-current="${a.name === state.ag}">
+        <button class="hide" type="button" data-hide="${esc(a.name)}" aria-label="Hide ${esc(a.displayName)}">Hide</button>
+        <div class="n"><span class="dot ${st}"></span>${esc(a.displayName)}</div>
+        <div class="m">${a.environment ? esc(a.environment) + ' &nbsp;|&nbsp; ' : ''}primary ${esc(a.snapshot.PrimaryReplica || 'none')} &nbsp;|&nbsp; ${a.replicas.length} replicas</div>
+        <div class="m">${a.alerts.length ? `${a.alerts.length} open${crit ? `, ${crit} critical` : ''}` : 'No open alerts'}</div></div>`;
+    }).join('');
+    const hid = hidden.length ? `<div class="hidden-list">Hidden: ${hidden.map((a) => `<button type="button" data-show="${esc(a.name)}">${esc(a.displayName)}</button>`).join(', ')}</div>` : '';
+    return `<div class="fleet">${cards}${hid}</div>`;
+  }
+
+  // ---- topology: the replicas, and the log flowing between them --------------------------
+  function topology(view) {
+    const pri = view.find((v) => v.primary) || view[0];
+    const secs = view.filter((v) => v !== pri);
+    const W = 940, nodeW = 250, nodeH = 132, gap = 22;
+    const H = Math.max(nodeH + 40, secs.length * (nodeH + gap) - gap + 40);
+    const px = 28, py = (H - nodeH) / 2, sx = W - nodeW - 28;
+    const node = (v, x, y) => {
+      const db = v.dbs.length === 1 ? words(v.dbs[0].SynchronizationState) : v.states.map(words).join(', ') || '–';
+      const role = v.primary ? 'Primary' : `Secondary, ${short(v.r.AvailabilityMode)}`;
+      const health = v.down ? 'unreachable' : v.suspended ? 'suspended' : words(v.r.SynchronizationHealth);
+      // This replica's log, from the six log rules: the worst database, by allocated use and what is firing
+      const ls = v.dbs.map((d) => ({ d, st: logState(d, v.r.AvailabilityMode) }));
+      const pick = ls.sort((a, b) => ({ crit: 3, warn: 2, ok: 1, unk: 0 }[b.st.t] - { crit: 3, warn: 2, ok: 1, unk: 0 }[a.st.t]) || ((b.d.LogUsedOfFilePct || 0) - (a.d.LogUsedOfFilePct || 0)))[0];
+      const logT = pick && (pick.st.t === 'crit' || pick.st.t === 'warn') ? pick.st.t : '';
+      const logTxt = !pick || pick.st.t === 'unk' ? 'unknown' : `${pick.d.LogUsedOfFilePct != null ? pick.d.LogUsedOfFilePct.toFixed(0) + '% of allocated' : ''}${pick.st.hits.length ? ', ' + pick.st.hits[0].what : ', normal'}`;
+      return `<g class="node ${v.primary ? 'primary' : ''} ${v.sev}" transform="translate(${x},${y})">
+        <rect width="${nodeW}" height="${nodeH}" rx="12"/>
+        <text class="nm" x="16" y="30">${esc(v.r.ReplicaServerName)}</text>
+        <text class="role" x="16" y="48">${esc(role)}, ${esc(words(v.r.FailoverMode))} failover</text>
+        <text class="kv" x="16" y="72">Health <tspan class="v">${esc(health)}</tspan></text>
+        <text class="kv" x="16" y="92">${v.primary ? 'Databases' : 'Data'} <tspan class="v">${esc(v.primary ? v.dbs.length + ' in the AG' : db)}</tspan></text>
+        <text class="kv" x="16" y="112" style="cursor:pointer" data-jump="logpanel">Log <tspan class="v ${logT}">${esc(logTxt)}</tspan></text>
+      </g>`;
+    };
+    let links = '', packets = '', labels = '';
+    secs.forEach((v, i) => {
+      const y = 20 + i * (nodeH + gap);
+      const x1 = px + nodeW, y1 = py + nodeH / 2, x2 = sx, y2 = y + nodeH / 2, mx = x1 + (x2 - x1) * 0.42;
+      // Curve out of the primary, then run level for the last stretch into the secondary (room for labels)
+      const lv = x2 - 170;
+      const d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${lv},${y2} L${x2},${y2}`;
+      const mode = v.r.AvailabilityMode;
+      const tq = toneOf('LogSendQueueKb', v.sendKb, mode), tl = toneOf('EstimatedDataLossSec', v.rpo, mode), tr = toneOf('EstimatedRecoverySec', v.rto, mode);
+      const worstT = [tq, tl, tr, toneOf('RedoQueueKb', v.redoKb, mode)].includes('crit') ? 'crit' : [tq, tl, tr, toneOf('RedoQueueKb', v.redoKb, mode)].includes('warn') ? 'warn' : '';
+      const cls = v.down || v.suspended ? 'down' : worstT === 'crit' ? 'crit' : worstT === 'warn' ? 'lag' : mode === 'SYNCHRONOUS_COMMIT' ? 'sync' : '';
+      links += `<path class="link ${cls}" d="${d}"/>`;
+      if (!v.down && !v.suspended) {
+        // Packets: faster when log moves faster, more of them when a queue is building
+        const speed = Math.max(1.2, 4.2 - Math.log10(1 + (v.sendRate || 0)));
+        const count = v.sendKb > 1024 ? 4 : 2;
+        for (let k = 0; k < count; k++) {
+          packets += `<circle class="packet" r="3.4"><animateMotion dur="${speed.toFixed(2)}s" begin="${(k * speed / count).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`;
+        }
+      }
+      // Labels sit just before the secondary, above and below the line where it runs level
+      const lx = x2 - 14;
+      labels += `<text class="lbl" x="${lx}" y="${y2 - 9}" text-anchor="end">${v.down ? 'disconnected' : v.suspended ? 'data movement suspended' : `queued <tspan class="v ${tq}">${kb(v.sendKb)}</tspan>${v.noCommitWaiting && v.sendKb > 0 ? ', no commit waiting' : ''}`}</text>
+                 <text class="lbl" x="${lx}" y="${y2 + 19}" text-anchor="end">${v.r.AvailabilityMode === 'SYNCHRONOUS_COMMIT' ? 'data loss' : 'lag'} <tspan class="v ${tl}">${v.rpo == null ? 'unknown' : dur(v.rpo)}</tspan> &#160; redo <tspan class="v ${tr}">${v.rto == null ? 'unknown' : approx(v.rto)}</tspan></text>`;
+    });
+    const nodes = node(pri, px, py) + secs.map((v, i) => node(v, sx, 20 + i * (nodeH + gap))).join('');
+    return `<svg class="topo" viewBox="0 0 ${W} ${H}" role="img" aria-label="Replica topology">${links}${packets}${labels}${nodes}</svg>`;
+  }
+
+  function dbTable(view) {
+    const rows = view.flatMap((v) => v.dbs.map((d) => ({ v, d })))
+      .sort((a, b) => (b.v.primary - a.v.primary) || a.v.r.ReplicaServerName.localeCompare(b.v.r.ReplicaServerName));
+    if (!rows.length) return '';
+    const tone = (d) => d.IsSuspended ? 'critical'
+      : d.SynchronizationHealth ? (d.SynchronizationHealth === 'HEALTHY' ? 'healthy' : 'warning')
+      : (['SYNCHRONIZED', 'SYNCHRONIZING'].includes(d.SynchronizationState) ? 'healthy' : 'warning');
+    return `<div style="overflow-x:auto"><table class="dbs"><thead><tr><th>Replica</th><th>Database</th><th>State</th>
+        <th class="r">Log queued</th><th class="r">Redo queued</th><th class="r" title="Synchronous and synchronized: 0. Otherwise the commit-time lag, an estimate of data-loss exposure">Data loss / lag</th><th class="r" title="Redo queue divided by the last reported redo rate: an estimate, not a measured RTO">Redo time (est.)</th></tr></thead><tbody>
+      ${rows.map(({ v, d }) => `<tr><td>${esc(v.r.ReplicaServerName)}${v.primary ? ' <span class="tag">primary</span>' : ''}</td><td>${esc(d.DatabaseName)}</td>
+        <td><span class="st"><span class="dot ${tone(d)}"></span>${esc(d.IsSuspended ? 'suspended' + (d.SuspendReason ? ' (' + words(d.SuspendReason) + ')' : '') : words(d.SynchronizationState))}</span></td>
+        <td class="r"><span class="num ${v.primary ? '' : toneOf('LogSendQueueKb', d.LogSendQueueKb, v.r.AvailabilityMode)}">${v.primary ? '–' : kb(d.LogSendQueueKb)}</span>${!v.primary && d.AllCommitsReceived === true && d.LogSendQueueKb > 0
+          ? '<div class="sm" title="This replica already has the primary\'s last commit (commit LSNs match): the reported queue holds no committed transaction. An idle database can keep reporting a leftover value until log moves again.">no commit waiting</div>' : ''}</td><td class="r"><span class="num ${v.primary ? '' : toneOf('RedoQueueKb', d.RedoQueueKb, v.r.AvailabilityMode)}">${v.primary ? '–' : kb(d.RedoQueueKb)}</span></td>
+        <td class="r"><span class="num ${v.primary ? '' : toneOf('EstimatedDataLossSec', d.EstimatedDataLossSec, v.r.AvailabilityMode)}">${v.primary ? '–' : d.EstimatedDataLossSec == null ? 'unknown' : dur(d.EstimatedDataLossSec)}</span></td><td class="r"><span class="num ${v.primary ? '' : toneOf('EstimatedRecoverySec', d.EstimatedRecoverySec, v.r.AvailabilityMode)}">${v.primary ? '–' : d.EstimatedRecoverySec == null ? 'unknown' : dur(d.EstimatedRecoverySec)}</span></td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="note">Numbers turn amber or red at the warning and critical thresholds of their alert rules${(state.data?.rules || []).length ? '' : ' (thresholds not exported yet: no colours)'}, so a colour always means the rule would alert once it lasts.</p>`;
+  }
+
+  // The one-time admin sign-in for installing or removing the log reader: used for that step, never saved
+  const admFields = (p) => `<label for="${p}-adm">Admin sign-in for this step (used once, not saved)</label>
+    <select id="${p}-adm"><option value="Windows">Windows Authentication (${esc(state.svc?.windowsUser || state.svc?.user || 'this account')})</option><option value="Sql">SQL Server Authentication</option></select>
+    <div id="${p}-adm-sql" hidden><label for="${p}-adm-login">Admin login</label><input type="text" id="${p}-adm-login" autocomplete="off" spellcheck="false">
+      <label for="${p}-adm-pw">Password</label><input type="password" id="${p}-adm-pw" autocomplete="new-password"></div>`;
+  const admRead = (p) => $(`#${p}-adm`).value === 'Sql' ? { adminAuth: 'Sql', adminLogin: $(`#${p}-adm-login`).value.trim(), adminPassword: $(`#${p}-adm-pw`).value } : { adminAuth: 'Windows' };
+  const admWire = (p) => { const sel = $(`#${p}-adm`); if (!sel) return;
+    try { const last = localStorage.getItem('aocc.admauth'); if (last === 'Sql' || last === 'Windows') sel.value = last; } catch { }
+    const ui = () => { $(`#${p}-adm-sql`).hidden = sel.value !== 'Sql'; try { localStorage.setItem('aocc.admauth', sel.value); } catch { } };
+    sel.addEventListener('change', ui); ui(); };
+  const lrSummary = (lr) => {
+    if (!lr || !lr.length) return '';
+    const ok = lr.filter((x) => x.installed && !x.already).map((x) => x.instance), had = lr.filter((x) => x.already).map((x) => x.instance), bad = lr.filter((x) => !x.installed);
+    return [ok.length ? `Log reader installed on ${ok.join(', ')}.` : '', had.length ? `Already on ${had.join(', ')}.` : '',
+            ...bad.map((x) => `Not installed on ${x.instance}: ${x.error}`)].filter(Boolean).join(' ');
+  };
+
+  // ---- Logs and events: one timeline for XE, error log, Agent log, jobs and the monitor's own alerts --------
+  const TL_SOURCES = [['Monitor', 'Command Center'], ['XE', 'Extended Events'], ['ErrorLog', 'Error log'], ['AgentLog', 'Agent log'], ['Job', 'Jobs']];
+  const TL_RANGES = [['15m', '15 minutes', .25], ['1h', '1 hour', 1], ['6h', '6 hours', 6], ['24h', '24 hours', 24]];
+  const srcName = (k) => (TL_SOURCES.find((x) => x[0] === k) || [k, k])[1];
+  const tlTime = (t, withDay) => { const z = new Date(t).toISOString(); return (withDay ? z.slice(5, 10).replace('-', '/') + ' ' : '') + z.slice(11, 23); };
+  function openTimeline(scope, fromMs, toMs, anchorMs) {
+    const now = Date.now();
+    state.tl = { scope, back: { view: state.view, ag: state.ag, sel: state.sel },
+                 range: fromMs ? 'custom' : '1h', fromMs: fromMs || now - 3600000, toMs: toMs || now, anchor: anchorMs || null,
+                 sources: new Set(TL_SOURCES.map((x) => x[0])), sev: 'all', q: '', routine: false, group: true, skew: false, limit: 400, sel: null, open: new Set() };
+    state.view = 'timeline'; $('#main').innerHTML = ''; window.scrollTo(0, 0); render(); tlRead();
+  }
+  function tlRead() {
+    const t = state.tl; if (!t) return;
+    if (t.range !== 'custom') { const h = TL_RANGES.find((r) => r[0] === t.range)[2]; t.toMs = Date.now(); t.fromMs = t.toMs - h * 3600000; }
+    t.loading = true; t.err = null; tlDraw();
+    const body = { fromMs: t.fromMs, toMs: t.toMs, ...(t.scope.ag ? { ag: t.scope.ag } : { instanceId: t.scope.instanceId }) };
+    api('/api/timeline', body).then((d) => { if (state.tl !== t) return; t.data = d; t.loading = false; t.readAt = Date.now(); tlDraw(); })
+      .catch((err) => { if (state.tl !== t) return; t.loading = false; t.err = err.message; tlDraw(); });
+  }
+  function timelinePage() {
+    const t = state.tl, toIn = (x) => new Date(x).toISOString().slice(0, 16);
+    const backTo = t.back.view === 'ag' ? t.back.ag : t.back.view === 'instance' ? 'the instance' : 'the instances';
+    return `<div id="tlpage"><button type="button" class="tlback" data-tl-back="1">&larr; Back to ${esc(backTo)}</button>
+      <div class="agtitle"><h1>Logs and events <span class="kind">${esc(t.scope.label)}</span></h1>
+        <p class="facts">Extended Events, the SQL Server error log, the SQL Agent log, job history and the Command Center's own alerts, from every ${t.scope.ag ? 'replica' : 'instance'}, on one timeline in UTC. Click any event to measure everything else from it.</p></div>
+      <section class="panel"><div class="tlbar">
+        <div class="grp"><span class="lbl">Range</span>${TL_RANGES.map(([k, l]) => `<button type="button" class="chip" data-tlr="${k}" aria-pressed="${t.range === k}">${l}</button>`).join('')}
+          <button type="button" class="chip" data-tlr="custom" aria-pressed="${t.range === 'custom'}">Custom</button>
+          <span id="tl-custom" ${t.range === 'custom' ? '' : 'hidden'}><input type="datetime-local" step="1" id="tlf" value="${toIn(t.fromMs)}" aria-label="From (UTC)"> to <input type="datetime-local" step="1" id="tlt" value="${toIn(t.toMs)}" aria-label="To (UTC)"> <span class="lbl">UTC</span></span>
+          <button type="button" class="go" data-tl-read="1">Read</button></div>
+      </div>
+      <div class="tlbar">
+        <div class="grp"><span class="lbl">Sources</span>${TL_SOURCES.map(([k, l]) => `<label class="chip ${t.sources.has(k) ? 'on' : ''}"><input type="checkbox" data-tls="${k}" ${t.sources.has(k) ? 'checked' : ''}>${l} <span class="n" data-tln="${k}"></span></label>`).join('')}</div>
+        <div class="grp"><select id="tlsev" aria-label="Severity"><option value="all">All severities</option><option value="warn">Warnings and errors</option><option value="crit">Errors only</option></select>
+          <input type="search" id="tlq" placeholder="Search messages, e.g. lease, 1480, failed" aria-label="Search">
+          <label class="chip"><input type="checkbox" id="tlroutine"> Routine messages</label>
+          <label class="chip"><input type="checkbox" id="tlgroup"> Group repeats</label>
+          <label class="chip" id="tlskew-l" hidden><input type="checkbox" id="tlskew"> Correct clock differences</label></div>
+      </div>
+      <div id="tl-body"></div></section></div>`;
+  }
+  function wireTimeline() {
+    const t = state.tl;
+    $('#tlsev').value = t.sev; $('#tlq').value = t.q; $('#tlroutine').checked = t.routine;
+    $('#tlsev').addEventListener('change', (e) => { t.sev = e.target.value; t.limit = 400; tlDraw(); });
+    $('#tlq').addEventListener('input', (e) => { t.q = e.target.value; t.limit = 400; clearTimeout(t.qt); t.qt = setTimeout(tlDraw, 150); });
+    $('#tlroutine').addEventListener('change', (e) => { t.routine = e.target.checked; tlDraw(); });
+    $('#tlgroup').checked = t.group; $('#tlgroup').addEventListener('change', (e) => { t.group = e.target.checked; t.limit = 400; tlDraw(); });
+    $('#tlskew').checked = t.skew; $('#tlskew').addEventListener('change', (e) => { t.skew = e.target.checked; tlDraw(); });
+    document.querySelectorAll('[data-tls]').forEach((cb) => cb.addEventListener('change', (e) => {
+      const k = e.target.dataset.tls; if (e.target.checked) t.sources.add(k); else t.sources.delete(k);
+      e.target.closest('label').classList.toggle('on', e.target.checked); tlDraw(); }));
+  }
+  const atOf = (e) => { const t = state.tl, sk = t && t.skew && t.skewOf ? t.skewOf[e.instance] || 0 : 0; return ms(e.at) - sk; };
+  function tlFiltered() {
+    const t = state.tl, ev = t.data?.events || [], q = t.q.trim().toLowerCase();
+    t.skewOf = Object.fromEntries((t.data?.instances || []).filter((i) => Math.abs(i.clockSkewMs || 0) > 1000).map((i) => [i.instance, i.clockSkewMs]));
+    return ev.filter((e) => t.sources.has(e.source) && (t.routine || !e.routine)
+      && (t.sev === 'all' || (t.sev === 'warn' ? e.severity !== 'Info' : e.severity === 'Critical'))
+      && (!q || `${e.text} ${e.kind} ${e.instance}`.toLowerCase().includes(q))).sort((a, b) => atOf(a) - atOf(b));
+  }
+  function tlDraw() {
+    const t = state.tl, el = $('#tl-body'); if (!t || !el) return;
+    const d = t.data;
+    const span = t.toMs - t.fromMs, withDay = span > 86400000 || new Date(t.fromMs).getUTCDate() !== new Date(t.toMs).getUTCDate();
+    const head = `<p class="sub">${esc(tlTime(t.fromMs, true).slice(0, 14))} to ${esc(tlTime(t.toMs, true).slice(0, 14))} UTC.
+      ${t.loading ? '<b>Reading the logs from every instance...</b>' : t.err ? `<span style="color:var(--crit)">Could not read: ${esc(t.err)}</span>` : d ? `Read ${esc(ago(new Date(t.readAt).toISOString()))}, in ${(d.ms / 1000).toFixed(1)} s.` : ''}</p>`;
+    if (!d) { el.innerHTML = head; return; }
+    // Per source counts, and what could not be read
+    const all = d.events || [], counts = {}; all.forEach((e) => { counts[e.source] = (counts[e.source] || 0) + 1; });
+    document.querySelectorAll('[data-tln]').forEach((n) => { n.textContent = counts[n.dataset.tln] ? `(${n0(counts[n.dataset.tln])})` : '(0)'; });
+    const notes = [];
+    (d.instances || []).forEach((i) => {
+      if (i.error) { notes.push(`<li class="err">${esc(i.instance)}: not read. ${esc(i.error)}</li>`); return; }
+      const msgs = new Map();
+      Object.entries(i.sources || {}).forEach(([k, v]) => { if (v.note) { const m = msgs.get(v.note) || []; m.push(srcName(k)); msgs.set(v.note, m); }
+        if (v.truncated) notes.push(`<li>${esc(i.instance)}, ${esc(srcName(k))}: more than shown; the newest are kept. Narrow the range to see all.</li>`); });
+      msgs.forEach((srcs, note) => notes.push(`<li>${esc(i.instance)}, ${esc(srcs.join(', '))}: ${esc(note)}</li>`));
+      if (Math.abs(i.clockSkewMs || 0) > 1000) notes.push(`<li>${esc(i.instance)}'s clock is ${(Math.abs(i.clockSkewMs) / 1000).toFixed(1)} s ${i.clockSkewMs > 0 ? 'ahead of' : 'behind'} this computer's (measured now, round trip ${i.roundTripMs} ms): its events ${t.skew ? 'are corrected for it' : `may appear ${(Math.abs(i.clockSkewMs) / 1000).toFixed(1)} s ${i.clockSkewMs > 0 ? 'later' : 'earlier'} than they happened`}.</li>`);
+    });
+    const skewL = $('#tlskew-l'); if (skewL) skewL.hidden = !(d.instances || []).some((i) => Math.abs(i.clockSkewMs || 0) > 1000);
+    const ev = tlFiltered();
+    // Lanes: the Command Center first, then each instance with its sources
+    const lanes = [];
+    if (t.sources.has('Monitor') && t.scope.ag) lanes.push({ key: 'Monitor|', inst: 'Command Center', src: 'Monitor', top: true });
+    (d.instances || []).forEach((i) => TL_SOURCES.filter(([k]) => k !== 'Monitor' && t.sources.has(k)).forEach(([k]) => lanes.push({ key: `${k}|${i.instance}`, inst: i.instance, src: k })));
+    const laneOf = (e) => e.source === 'Monitor' ? 'Monitor|' : `${e.source}|${e.instance}`;
+    const W = 1000, L = 190, R = 12, LH = 16, T = 4, H = T + lanes.length * LH + 24, iw = W - L - R;
+    const x = (ms0) => L + Math.max(0, Math.min(1, (ms0 - t.fromMs) / span)) * iw;
+    const idx = new Map(lanes.map((l, k) => [l.key, k]));
+    let bands = '', labs = '', marks = '';
+    let prevInst = null, alt = false;
+    lanes.forEach((l, k) => {
+      if (l.inst !== prevInst) { alt = !alt; prevInst = l.inst; labs += `<text class="ln-lab inst" x="0" y="${T + k * LH + 12}">${esc(l.inst)}</text>`; }
+      bands += `<rect class="band ${alt ? 'alt' : ''}" x="${L}" y="${T + k * LH}" width="${iw}" height="${LH - 2}"/>`;
+      if (!l.top) labs += `<text class="ln-lab" x="${L - 8}" y="${T + k * LH + 11}" text-anchor="end">${esc(srcName(l.src))}</text>`;
+    });
+    const order = { Info: 0, Warning: 1, Critical: 2 };
+    ev.map((e, n) => [e, n]).sort((a, b) => order[a[0].severity] - order[b[0].severity]).forEach(([e, n]) => {
+      const k = idx.get(laneOf(e)); if (k == null) return;
+      marks += `<rect class="ev ${e.severity}" x="${(x(atOf(e)) - 1).toFixed(1)}" y="${T + k * LH + 2}" width="3" height="${LH - 6}" data-tli="${n}"/>`;
+    });
+    const ticks = []; for (let k = 0; k <= 6; k++) { const tm = t.fromMs + span * k / 6, xx = L + iw * k / 6;
+      ticks.push(`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${H - 20}"/><text x="${xx}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === 6 ? 'end' : 'middle'}">${esc(tlTime(tm, withDay).slice(0, withDay ? 11 : span <= 3600000 ? 8 : 5))}</text>`); }
+    const anchorLine = t.anchor ? `<line class="anchor" x1="${x(t.anchor)}" x2="${x(t.anchor)}" y1="${T}" y2="${H - 20}"/>` : '';
+    t.view = ev;
+    // The list: chronological. With "Group repeats", the same message from the same instance and source is one
+    // row with its count and its first and last time; a login failure repeated 10 times or more is an error.
+    let list = ev.map((e, n) => ({ e, n, count: 1, last: e }));
+    t.groupOf = null;
+    if (t.group) {
+      const by = new Map(), out = []; t.groupOf = {};
+      ev.forEach((e, n) => { const k = `${e.instance}|${e.source}|${e.kind}|${groupText(e.text)}`, g = by.get(k);
+        if (g) { g.count++; g.last = e; t.groupOf[n] = g.n; } else { const ng = { e, n, count: 1, last: e }; by.set(k, ng); out.push(ng); t.groupOf[n] = n; } });
+      list = out;
+    }
+    // The same message from different client ports (connection resets in a burst) is one repeat, not 20 rows
+    function groupText(x) { return String(x || '').replace(/remote port \d+/gi, 'remote port').replace(/client: [\d.]+/gi, 'client'); }
+    const sevOf = (g) => g.count >= 10 && /login failed/i.test(g.e.text) ? 'Critical' : g.e.severity;
+    let startAt = 0;
+    if (t.anchor) { const ai = list.findIndex((g) => atOf(g.e) >= t.anchor); if (ai > 0) startAt = Math.max(0, ai - Math.floor(t.limit / 2)); }
+    const shown = list.slice(startAt, startAt + t.limit);
+    const delta = (e) => { if (!t.anchor) return ''; const s0 = (atOf(e) - t.anchor) / 1000, a = Math.abs(s0);
+      return (s0 === 0 ? '0 s' : (s0 > 0 ? '+' : '−') + (a < 60 ? a.toFixed(a < 10 ? 1 : 0) + ' s' : a < 3600 ? Math.floor(a / 60) + ' min ' + Math.round(a % 60) + ' s' : (a / 3600).toFixed(1) + ' h')); };
+    const pill = (sv) => `<span class="pill ${sv === 'Critical' ? 'crit' : sv === 'Warning' ? 'warn' : 'unk'}">${sv === 'Critical' ? 'Error' : sv === 'Warning' ? 'Warning' : 'Info'}</span>`;
+    const rows = shown.map((g) => { const e = g.e, n = g.n, open = t.open.has(n), msg = open || e.text.length <= 240 ? e.text : e.text.slice(0, 240) + '...';
+      const rep = g.count > 1 ? `<span class="k" style="color:var(--ink)">×${n0(g.count)}, ${esc(tlTime(atOf(e), withDay).slice(0, 8))} to ${esc(tlTime(atOf(g.last), withDay).slice(0, 8))}${sevOf(g) !== e.severity ? ': repeated, so escalated' : ''}</span>` : '';
+      return `<tr data-tlrow="${n}" class="${t.sel === n ? 'on' : ''} ${e.routine ? 'routine' : ''}"><td class="t">${esc(tlTime(atOf(e), withDay))}</td>${t.anchor ? `<td class="d">${esc(delta(e))}</td>` : ''}
+        <td class="s">${esc(e.instance)}</td><td class="s">${esc(srcName(e.source))}</td><td>${pill(sevOf(g))}</td>
+        <td class="m ${open ? 'full' : ''}">${esc(msg)}${rep}<span class="k">${esc(e.kind || '')}</span></td></tr>`; }).join('');
+    el.innerHTML = `${head}${notes.length ? `<ul class="tlnotes">${notes.join('')}</ul>` : ''}
+      <div class="sevkey"><span><i style="background:#6f86ab"></i>Info</span><span><i style="background:var(--warn)"></i>Warning</span><span><i style="background:var(--crit)"></i>Error</span>${t.anchor ? `<span>Dashed line: ${esc(tlTime(t.anchor, withDay))}, the anchor every row is measured from</span>` : ''}</div>
+      ${lanes.length ? `<div class="lanes"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Events by instance and source over time">${bands}<g class="axis">${ticks.join('')}</g>${labs}${marks}${anchorLine}</svg></div>` : ''}
+      <p class="sub">${n0(ev.length)} of ${n0(all.length)} events match${t.routine ? '' : ' (routine messages hidden)'}${t.group && list.length < ev.length ? `, in ${n0(list.length)} rows with repeats grouped` : ''}. ${t.anchor ? 'Times next to each row are from the anchor; click another event to move it.' : 'Click an event to make it the anchor.'}</p>
+      ${list.length ? `<div style="overflow-x:auto"><table class="tl"><thead><tr><th>Time (UTC)</th>${t.anchor ? '<th style="text-align:right">From anchor</th>' : ''}<th>Instance</th><th>Source</th><th>Severity</th><th>What happened</th></tr></thead><tbody>${rows}</tbody></table></div>
+        ${list.length > startAt + shown.length || startAt > 0 ? `<p class="tlmore">Showing ${n0(startAt + 1)} to ${n0(startAt + shown.length)} of ${n0(list.length)} ${t.group ? 'rows' : 'events'}.${list.length > startAt + shown.length ? '<button type="button" data-tl-more="1">Show more</button>' : ''}</p>` : ''}`
+        : `<p class="empty"><b>Nothing matches.</b> ${all.length ? 'Loosen the filters, or show routine messages.' : 'No events in this range on these instances.'}</p>`}`;
+    if (t.scrollTo != null) { document.querySelector(`[data-tlrow="${t.scrollTo}"]`)?.scrollIntoView({ block: 'center' }); t.scrollTo = null; }
+  }
+  // Hover on a lane mark: what it is
+  document.addEventListener('mousemove', (e) => {
+    const m = e.target.closest?.('.lanes [data-tli]'), old = document.querySelector('.lanes .ftip');
+    if (!m) { if (old) old.remove(); return; }
+    const t = state.tl, ev = t?.view?.[Number(m.dataset.tli)]; if (!ev) return;
+    const wrap = m.ownerSVGElement.parentElement, box = wrap.getBoundingClientRect();
+    const tip = old || Object.assign(document.createElement('div'), { className: 'ftip' });
+    tip.innerHTML = `<span>${esc(tlTime(atOf(ev), true))} UTC, ${esc(ev.instance)}, ${esc(srcName(ev.source))}</span><br>${esc(ev.text.length > 160 ? ev.text.slice(0, 160) + '...' : ev.text)}`;
+    tip.style.whiteSpace = 'normal'; tip.style.maxWidth = '420px'; wrap.appendChild(tip);
+    tip.style.left = Math.min(e.clientX - box.left + 12, box.width - tip.offsetWidth - 4) + 'px'; tip.style.top = (e.clientY - box.top + 14) + 'px';
+  });
+
+  // ---- 24-hour data flow -------------------------------------------------------------------
+  // From the running log counters of every snapshot (export section 14): what the primary generated and what
+  // reached each secondary, per 5 minutes, and the throughput that took. A bucket with no measurement is a gap.
+  const trim = (n, dp) => String(Number(n.toFixed(dp)));
+  const fmtB = (b) => b == null ? 'unknown' : b >= 1073741824 ? trim(b / 1073741824, 2) + ' GB' : b >= 1048576 ? trim(b / 1048576, 1) + ' MB' : b >= 1024 ? Math.round(b / 1024) + ' KB' : Math.round(b) + ' B';
+  const fmtR = (bps) => bps == null ? 'unknown' : fmtB(bps) + '/s';
+  const fhm = (t) => new Date(t).toISOString().slice(11, 16);
+  // A clean top for a bytes scale: 1, 2, 2.5 or 5 x a power of ten, in the unit the labels will use
+  const niceMax = (v) => { const u = v >= 1073741824 ? 1073741824 : v >= 1048576 ? 1048576 : v >= 1024 ? 1024 : 1, x = v / u;
+    const p = Math.pow(10, Math.floor(Math.log10(x || 1))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p * u; };
+  // The range shown: 1 h, 6 h, 24 h, 7 days or a custom UTC range. With the service, any range is computed on demand
+  // from the control database (Get-AgDataFlow); without it, the page has the last 24 hours from the data file.
+  const FLOW_RANGES = [['1h', '1 hour', 1], ['6h', '6 hours', 6], ['24h', '24 hours', 24], ['7d', '7 days', 168]];
+  function flowSource(ag) {
+    const key = state.flowRange || '24h';
+    if (!canChange()) {
+      if (key !== '24h') state.flowRange = '24h';
+      const end = Math.floor(Date.now() / 300000) * 300000;
+      return { start: end - 86400000, end, stepMin: 5, rows: ag.flow || [], note: 'Read-only page: the last 24 hours from the data file. Open the dashboard with Start-AgCommandCenter.ps1 for other ranges.' };
+    }
+    const want = key === 'custom' ? `custom|${state.flowFrom}|${state.flowTo}` : key;
+    const c = state.flowData;
+    const fresh = c && c.ag === ag.name && c.want === want && (key === 'custom' || Date.now() - c.at < 60000);
+    if (!fresh && !(c && c.loading && c.ag === ag.name && c.want === want)) {
+      const body = key === 'custom' ? { ag: ag.name, fromMs: state.flowFrom, toMs: state.flowTo } : { ag: ag.name, hours: FLOW_RANGES.find((r) => r[0] === key)[2] };
+      const keep = c && c.ag === ag.name && c.want === want ? c.data : null;
+      state.flowData = { ag: ag.name, want, loading: true, at: Date.now(), data: keep };
+      api('/api/flow', body).then((d) => { state.flowData = { ag: ag.name, want, at: Date.now(), data: d }; render(); })
+        .catch((err) => { state.flowData = { ag: ag.name, want, at: Date.now(), err: err.message, data: keep }; render(); });
+    }
+    const cur = state.flowData, d = cur && cur.data;
+    if (!d) return { loading: !cur?.err, err: cur?.err };
+    const stepMs = d.bucketMinutes * 60000;
+    return { start: Math.floor(ms(d.fromUtc) / stepMs) * stepMs, end: Math.ceil(ms(d.toUtc) / stepMs) * stepMs, stepMin: d.bucketMinutes, rows: d.rows || [],
+             loading: cur.loading, err: cur.err, collected: d.collected };
+  }
+  function flowPanel(ag, view) {
+    const key = state.flowRange || '24h';
+    const toUtcInput = (t) => new Date(t).toISOString().slice(0, 16);
+    const picker = `<div class="frange" role="group" aria-label="Time range">${FLOW_RANGES.map(([k, label]) =>
+        `<button type="button" data-frange="${k}" aria-pressed="${key === k}"${!canChange() && k !== '24h' ? ' disabled title="Needs the dashboard opened with Start-AgCommandCenter.ps1"' : ''}>${label}</button>`).join('')}
+      <button type="button" data-frange="custom" aria-pressed="${key === 'custom'}"${!canChange() ? ' disabled' : ''}>Custom</button>
+      ${key === 'custom' ? `<span class="fcustom"><label>From <input type="datetime-local" id="ff" value="${state.flowDraft?.f ?? toUtcInput(state.flowFrom)}"></label>
+        <label>to <input type="datetime-local" id="ft" value="${state.flowDraft?.t ?? toUtcInput(state.flowTo)}"></label><span class="sm">UTC</span>
+        <button type="button" data-fapply="1">Show</button></span>` : ''}</div>`;
+    const src = flowSource(ag);
+    const head = `<section class="panel flow"><h2>Data flow</h2>${picker}`;
+    if (!src.rows) return `${head}<p class="sub">${src.err ? `Could not read the data flow: ${esc(src.err)}` : 'Reading the data flow...'}</p></section>`;
+    const STEP = src.stepMin * 60000, start = src.start, N = Math.max(1, Math.round((src.end - start) / STEP));
+    const slot = (b) => Math.floor((ms(b) - start) / STEP);
+    const gen = new Array(N).fill(null), recv = {}, peak = {}, rcov = {};
+    view.filter((v) => !v.primary).forEach((v) => { const n = v.r.ReplicaServerName; recv[n] = new Array(N).fill(null); peak[n] = new Array(N).fill(null); rcov[n] = new Array(N).fill(0); });
+    src.rows.forEach((r) => {
+      const i = slot(r.Bucket); if (i < 0 || i >= N) return;
+      if (r.IsPrimary && r.GeneratedBytes != null) gen[i] = (gen[i] || 0) + r.GeneratedBytes;
+      const n = r.ReplicaServerName;
+      if (!r.IsPrimary && recv[n] && r.ReceivedBytes != null) { recv[n][i] = (recv[n][i] || 0) + r.ReceivedBytes; rcov[n][i] += r.CoveredSec || 0; peak[n][i] = Math.max(peak[n][i] || 0, r.PeakReceivedBps || 0); }
+    });
+    const sum = (a) => a.reduce((t, x) => t + (x || 0), 0), measured = (a) => a.filter((x) => x != null).length;
+    const per = src.stepMin === 1 ? 'per minute' : src.stepMin < 60 ? `per ${src.stepMin} minutes` : `per ${src.stepMin / 60} ${src.stepMin === 60 ? 'hour' : 'hours'}`;
+    const rangeTxt = `${fmtDay(start)} to ${fmtDay(src.end)} UTC`;
+    const note = `${src.note ? esc(src.note) + ' ' : ''}${src.loading ? 'Updating... ' : ''}${src.err ? `Could not update: ${esc(src.err)}. ` : ''}`;
+    if (!measured(gen) && !Object.values(recv).some((a) => measured(a)))
+      return `${head}<p class="sub">${note}No measurements in ${rangeTxt}. The log counters are collected from the data flow version on: earlier snapshots have none.</p></section>`;
+    const rate = {}; Object.keys(recv).forEach((n) => { rate[n] = recv[n].map((b, i) => b == null || !rcov[n][i] ? null : b / rcov[n][i]); });
+    const tiles = [`<div><b>${fmtB(sum(gen))}</b><span>log generated on the primary, in ${dur(measured(gen) * src.stepMin * 60)} measured</span></div>`];
+    Object.keys(recv).forEach((n) => {
+      const pk = Math.max(0, ...peak[n].map((x) => x || 0)), pi = peak[n].indexOf(pk), avg = sum(recv[n]) / Math.max(1, sum(rcov[n]));
+      tiles.push(`<div><b>${fmtB(sum(recv[n]))}</b><span>received by ${esc(n)}: average ${fmtR(avg)}, peak ${fmtR(pk)}${pk > 0 && pi >= 0 ? ` at ${fmtDay(start + pi * STEP)}` : ''}</span></div>`);
+    });
+    const rMax = niceMax(Math.max(1, ...Object.values(rate).flat().map((x) => x || 0), ...Object.values(peak).flat().map((x) => x || 0)));
+    state.flowCharts = {};
+    const nLab = 8, every = Math.max(1, Math.round(N / nLab));
+    const chart = (id, title, sub, vals, kind, max, fmt, extra) => {
+      state.flowCharts[id] = { vals, fmt, extra, start, STEP, N };
+      const W = 900, H = 150, L = 64, R = 10, T = 8, B = 22, iw = W - L - R, ih = H - T - B, x = (i) => L + (i + .5) * iw / N, y = (v) => T + ih - (v / max) * ih;
+      const ticks = [0, .5, 1].map((f) => `<line x1="${L}" x2="${W - R}" y1="${y(max * f)}" y2="${y(max * f)}"/>`).join('');
+      const tlab = [0, .5, 1].map((f) => `<text x="${L - 8}" y="${y(max * f) + 4}" text-anchor="end">${fmt(max * f)}</text>`).join('');
+      const xl = []; for (let i = 0; i <= N; i += every) { if (N - i < every / 2 && i !== N) continue;
+        xl.push(`<text x="${L + i * iw / N}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i >= N ? 'end' : 'middle'}">${fmtTick(start + i * STEP, src.end - start)}</text>`); }
+      if (N % every) xl.push(`<text x="${L + iw}" y="${H - 4}" text-anchor="end">${fmtTick(src.end, src.end - start)}</text>`);
+      let marks = '';
+      if (kind === 'bar') {
+        const bw = Math.max(1, iw / N - (N > 200 ? 1 : 2));
+        vals.forEach((v, i) => { if (v == null || v <= 0) return; const h = Math.max(1, ih - (y(v) - T)); marks += `<rect class="bar" x="${(L + i * iw / N + .5).toFixed(1)}" y="${(T + ih - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${bw > 3 ? 1.5 : 0}"/>`; });
+      } else {
+        const seg = (arr, cls, area) => { let d = '', run = [];
+          const flush = () => { if (run.length) { const p = run.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
+            d += area ? `<path class="ar" d="M${x(run[0][0]).toFixed(1)},${y(0)} L${p} L${x(run[run.length - 1][0]).toFixed(1)},${y(0)} Z"/>` : `<path class="${cls}" d="M${p}"/>`; } run = []; };
+          arr.forEach((v, i) => { if (v == null) flush(); else run.push([i, v]); }); flush(); return d; };
+        marks = seg(vals, '', true) + seg(vals, 'ln') + (extra ? seg(extra, 'pk') : '');
+      }
+      return `<div class="fchart" data-fchart="${id}"><h3>${title} <span>${sub}</span></h3>
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}, ${esc(rangeTxt)}"><g class="grid">${ticks}</g><g class="axis">${tlab}${xl.join('')}</g>${marks}
+          <line class="xh" x1="0" x2="0" y1="${T}" y2="${T + ih}" style="display:none"/><rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent" data-hit="${id}"/></svg></div>`;
+    };
+    const gMax = niceMax(Math.max(1, ...gen.map((x) => x || 0)));
+    let html = chart('gen', 'Log generated on the primary', per, gen, 'bar', gMax, fmtB);
+    Object.keys(recv).forEach((n, k) => {
+      const shown = view.find((v) => v.r.ReplicaServerName === n);
+      html += chart('r' + k, `Received by ${esc(n)}`, `${shown ? esc(short(shown.r.AvailabilityMode)) + ', ' : ''}average ${per}${src.stepMin > 1 ? '; dotted: the busiest minute in each' : ''}`, rate[n], 'line', rMax, fmtR, src.stepMin > 1 ? peak[n] : null);
+    });
+    return `${head}<p class="sub">${note}${rangeTxt}, ${per}. What the primary wrote to its log, and what reached each secondary over the network, from the counters the monitor reads every minute. Throughput is averaged per minute between snapshots, so bursts shorter than a minute do not show, and it is what the AG moved, not what the network can carry. Gaps are time with no measurement, never zero. The secondaries share one scale.</p>
+      <div class="sum">${tiles.join('')}</div>${html}</section>`;
+  }
+  // Times on the charts, in UTC like the rest of the page: the day is added when the range spans days
+  const fmtDay = (t) => { const d = new Date(t); return `${d.toISOString().slice(5, 10).replace('-', '/')} ${d.toISOString().slice(11, 16)}`; };
+  const fmtTick = (t, span) => span > 2 * 86400000 ? new Date(t).toISOString().slice(5, 10).replace('-', '/') + ' ' + new Date(t).toISOString().slice(11, 13) + 'h'
+                                : span > 86400000 ? fmtDay(t) : new Date(t).toISOString().slice(11, 16);
+  // What is typed in the custom range survives the 15-second refresh until Show is pressed
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'ff' || e.target.id === 'ft') { e.target.setCustomValidity(''); state.flowDraft = { f: $('#ff').value, t: $('#ft').value }; }
+  });
+  // Hover: crosshair and value for the bucket under the pointer
+  document.addEventListener('mousemove', (e) => {
+    const hit = e.target.closest?.('[data-hit]'); const old = document.querySelector('.ftip');
+    if (!hit) { if (old) old.remove(); document.querySelectorAll('.fchart .xh').forEach((l) => { l.style.display = 'none'; }); return; }
+    const c = state.flowCharts?.[hit.dataset.hit]; if (!c) return;
+    const svg = hit.ownerSVGElement, box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, sx = vb.width / box.width;
+    const px = (e.clientX - box.left) * sx, L = Number(hit.getAttribute('x')), iw = Number(hit.getAttribute('width'));
+    const i = Math.max(0, Math.min(c.N - 1, Math.floor((px - L) / iw * c.N)));
+    const xh = svg.querySelector('.xh'), xp = L + (i + .5) * iw / c.N; xh.setAttribute('x1', xp); xh.setAttribute('x2', xp); xh.style.display = '';
+    const t0 = c.start + i * c.STEP, v = c.vals[i];
+    const tip = old || Object.assign(document.createElement('div'), { className: 'ftip' });
+    tip.innerHTML = `<span>${fmtDay(t0)} to ${fhm(t0 + c.STEP)} UTC</span><br>${v == null ? 'not measured' : c.fmt(v)}${c.extra && c.extra[i] != null ? `<br><span>busiest minute</span> ${c.fmt(c.extra[i])}` : ''}`;
+    const wrap = svg.parentElement; wrap.appendChild(tip);
+    const left = (xp / sx) + 12, w = tip.offsetWidth; tip.style.left = Math.min(left, box.width - w - 4) + 'px'; tip.style.top = '24px';
+  });
+
+  // Transaction log of every database on every replica, measured on that replica. Six independent rules: a
+  // log that is full now and waiting on a backup is not "normal" because the disk has room.
+  const LOG_RULES = [['LogUsedOfFilePct', 'LogAllocatedSpaceUsedHigh', 'allocated space used'], ['LogUsedPct', 'LogGrowthCapacityLow', 'growth capacity'],
+                     ['LogReuseWaitMin', 'LogReuseWaitPersistent', 'reuse wait'], ['LogBackupAgeMin', 'LogBackupOverdue', 'log backup'],
+                     ['LogGrowthsLastHour', 'LogAutogrowthFrequent', 'autogrowth'], ['LogVolumeUsedPct', 'LogVolumeFreeSpaceLow', 'volume free space']];
+  function logState(d, mode) {
+    const hits = LOG_RULES.map(([m, rule, what]) => ({ m, rule, what, t: toneOf(m, d[m], mode) })).filter((x) => x.t);
+    const t = hits.some((x) => x.t === 'crit') ? 'crit' : hits.length ? 'warn' : (d.LogUsedOfFilePct == null && d.LogUsedPct == null) ? 'unk' : 'ok';
+    return { t, hits };
+  }
+  function logPanel(view) {
+    const rows = view.flatMap((v) => v.dbs.map((d) => ({ v, d })))
+      .sort((a, b) => (b.v.primary - a.v.primary) || a.v.r.ReplicaServerName.localeCompare(b.v.r.ReplicaServerName) || a.d.DatabaseName.localeCompare(b.d.DatabaseName));
+    if (!rows.length) return '';
+    const mb = (v) => v == null ? '–' : v >= 1048576 ? (v / 1048576).toFixed(2) + ' TB' : v >= 1024 ? (v / 1024).toFixed(1) + ' GB' : (Math.round(v * 10) / 10) + ' MB';
+    const why = { NOTHING: 'nothing', LOG_BACKUP: 'log backup', AVAILABILITY_REPLICA: 'a replica', ACTIVE_TRANSACTION: 'an open transaction',
+                  CHECKPOINT: 'checkpoint', ACTIVE_BACKUP_OR_RESTORE: 'a backup or restore', REPLICATION: 'replication', OLDEST_PAGE: 'oldest page' };
+    const num = (m, v, mode, txt) => `<span class="num ${toneOf(m, v, mode)}">${txt}</span>`;
+    const meter = (pct, m, mode) => { const r = ruleOf(m), t = pct == null ? '' : toneOf(m, pct, mode) || 'ok';
+      return `<div class="meter ${t === 'ok' ? '' : t}" title="${r ? `Warning above ${r.WarnThreshold}%, critical above ${r.CritThreshold}% (${r.RuleName})` : ''}"><i style="width:${Math.min(100, pct || 0)}%"></i>${r ? `<b style="left:${r.WarnThreshold}%"></b><b style="left:${r.CritThreshold}%"></b>` : ''}</div>`; };
+    let worst = null;
+    const body = rows.map(({ v, d }) => {
+      const mode = v.r.AvailabilityMode, st = logState(d, mode);
+      const rank = { crit: 3, warn: 2, ok: 1, unk: 0 }[st.t];
+      if (!worst || rank > worst.rank) worst = { rank, st, name: v.r.ReplicaServerName, db: d.DatabaseName };
+      const label = { ok: 'Normal', warn: 'Warning', crit: 'Critical', unk: 'Unknown' }[st.t];
+      const wait = d.LogReuseWait ? (why[d.LogReuseWait] || d.LogReuseWait.toLowerCase().replace(/_/g, ' ')) : '–';
+      const grow = d.LogCanGrow == null ? '' : d.LogCanGrow ? `<div class="sm">can grow, next ${mb(d.LogNextGrowthMb)}</div>` : `<div class="sm" style="color:var(--warn)">cannot grow${d.LogNextGrowthMb ? `: next ${mb(d.LogNextGrowthMb)} does not fit` : ''}</div>`;
+      const backup = !v.primary ? '<span class="sm">on the primary row</span>' : d.LogBackupAgeMin == null ? '<span class="sm">unknown</span>'
+        : num('LogBackupAgeMin', d.LogBackupAgeMin, mode, d.LastLogBackupUtc ? `${dur(d.LogBackupAgeMin * 60)} ago` : 'none in 8 days');
+      return `<tr><td>${esc(v.r.ReplicaServerName)}${v.primary ? ' <span class="tag">primary</span>' : ''}</td><td>${esc(d.DatabaseName)}</td>
+        <td class="r"><span class="num">${mb(d.LogSizeMb)}</span><div class="sm">${mb(d.LogUsedMb)} used</div></td>
+        <td><div style="display:flex;align-items:center;gap:8px">${meter(d.LogUsedOfFilePct, 'LogUsedOfFilePct', mode)}${num('LogUsedOfFilePct', d.LogUsedOfFilePct, mode, d.LogUsedOfFilePct == null ? '–' : d.LogUsedOfFilePct.toFixed(1) + '%')}</div></td>
+        <td class="r"><span class="num">${mb(d.LogMaxMb)}</span>${grow}</td>
+        <td>${num('LogUsedPct', d.LogUsedPct, mode, d.LogUsedPct == null ? '–' : d.LogUsedPct.toFixed(1) + '%')}</td>
+        <td>${num('LogVolumeUsedPct', d.LogVolumeUsedPct, mode, d.LogVolumeUsedPct == null ? '–' : d.LogVolumeUsedPct.toFixed(1) + '%')}</td>
+        <td title="${esc(d.LogReuseWait || '')}">${esc(wait)}${d.LogReuseWaitMin ? `<div class="sm">${num('LogReuseWaitMin', d.LogReuseWaitMin, mode, `for ${dur(d.LogReuseWaitMin * 60)}`)}</div>` : ''}</td>
+        <td>${backup}</td>
+        <td class="r">${d.LogGrowthsLastHour == null ? '<span class="sm">–</span>' : num('LogGrowthsLastHour', d.LogGrowthsLastHour, mode, String(d.LogGrowthsLastHour))}</td>
+        <td><span class="pill ${st.t}" title="${esc(st.hits.map((x) => x.rule).join(', '))}">${label}</span>${st.hits.length ? `<div class="sm">${esc(st.hits.map((x) => x.what).join(', '))}</div>` : ''}</td></tr>`;
+    }).join('');
+    const w = worst && worst.st.t !== 'ok' && worst.st.t !== 'unk' ? `<b style="color:var(--${worst.st.t === 'crit' ? 'crit' : 'warn'})">${esc(worst.name)}, ${esc(worst.db)}: ${esc(worst.st.hits.map((x) => x.what).join(', '))}.</b> ` : '';
+    return `<div class="logsec" style="margin-top:0;padding-top:0;border-top:0"><h2>Transaction log on every replica</h2>
+      <p class="sub">${w}Measured on each replica. Six separate checks, each its own alert rule: used of what is <b>allocated</b> now, used of what it <b>can reach</b> (its max size, or the volume's free space, only if its next growth fits), the <b>volume</b> it is on, how long one <b>reuse wait</b> has held, the last <b>log backup</b> on any replica, and <b>growths</b> in the last hour. "Can reach" is an upper bound: other files on the same volume grow into that space too.</p>
+      <div style="overflow-x:auto"><table class="logs"><thead><tr><th>Replica</th><th>Database</th><th class="r">Allocated</th><th>Used of allocated</th><th class="r">Can reach</th><th>Used of reach</th><th>Volume used</th><th>Waiting on</th><th>Last log backup</th><th class="r">Growths, 1 h</th><th>State</th></tr></thead>
+      <tbody>${body}</tbody></table></div></div>`;
+  }
+
+
+  // floor: the smallest top of scale, so a tiny value (60 KB, 1 s) draws as tiny instead of filling the chart.
+  // The caption says what the top of the chart means and the peak in the window.
+  function sparkline(points, key, cls, floor, fmt) {
+    if (points.length < 2) return '<svg viewBox="0 0 300 44"></svg><div class="cap"><span>Not enough snapshots yet</span></div>';
+    const vals = points.map((p) => p[key] ?? null), known = vals.filter((v) => v != null);
+    const peak = Math.max(0, ...known), max = Math.max(floor || 1, peak), w = 300, h = 44, gaps = vals.length - known.length;
+    const xs = (i) => ((i / (vals.length - 1)) * w).toFixed(1), ys = (v) => (h - 3 - (v / max) * (h - 8)).toFixed(1);
+    // One segment per run of known values; a run of unknowns is a gap, marked along the bottom
+    const runs = []; let cur = null;
+    vals.forEach((v, i) => { if (v == null) { cur = null; return; } if (!cur) runs.push(cur = []); cur.push(i); });
+    const ln = runs.map((r) => r.map((i, k) => (k ? 'L' : 'M') + xs(i) + ',' + ys(vals[i])).join(' ')).join(' ');
+    const area = runs.map((r) => r.map((i, k) => (k ? 'L' : 'M') + xs(i) + ',' + ys(vals[i])).join(' ') + ` L${xs(r[r.length - 1])},${h} L${xs(r[0])},${h} Z`).join(' ');
+    const gapMarks = vals.map((v, i) => v == null ? `<rect class="gap" x="${(+xs(i) - 1.5).toFixed(1)}" y="${h - 3}" width="3" height="3"/>` : '').join('');
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="area ${cls}" d="${area}"/><path class="ln ${cls}" d="${ln}"/>${gapMarks}</svg>
+      <div class="cap"><span>Top of chart ${fmt(max)}${gaps ? `; ${gaps} snapshot${gaps > 1 ? 's' : ''} not reported (gap)` : ''}</span><span>Peak ${fmt(peak)}</span></div>`;
+  }
+
+  function side(ag, view) {
+    const crit = ag.alerts.filter((a) => a.Severity === 'Critical').length, warn = ag.alerts.length - crit;
+    const sec = view.filter((v) => !v.primary);
+    // Worst of what was measured; replicas whose value is unknown are named, not counted as 0
+    const worstOf = (f) => { const k = sec.map((v) => v[f]).filter((x) => x != null); return k.length ? Math.max(...k) : null; };
+    const unknownOf = (f) => sec.filter((v) => v[f] == null).map((v) => esc(v.r.ReplicaServerName));
+    const rpo = worstOf('rpo'), rto = worstOf('rto'), rpoUnk = unknownOf('rpo'), rtoUnk = unknownOf('rto');
+    const unk = (list) => list.length ? `<br>unknown for ${list.join(', ')}` : '';
+    // Recovery paths, kept apart: HA = a synchronous replica that is synchronized (no data loss by design);
+    // DR = an asynchronous replica, where the only figure is commit-time lag, an estimate of exposure.
+    const isSync = (v) => v.r.AvailabilityMode === 'SYNCHRONOUS_COMMIT';
+    const ready = (v) => !v.down && !v.suspended && v.dbs.length && v.dbs.every((d) => d.SynchronizationState === 'SYNCHRONIZED');
+    const ha = sec.filter((v) => isSync(v) && ready(v)), dr = sec.filter((v) => !isSync(v));
+    const drLag = (() => { const k = dr.map((v) => v.rpo).filter((x) => x != null); return k.length ? Math.max(...k) : null; })();
+    const names = (list) => list.map((v) => esc(v.r.ReplicaServerName)).join(', ');
+    const kpis = `<div class="kpis">
+      <div class="kpi ${crit ? 'crit' : 'ok'}"><div class="v">${crit}</div><div class="l">Critical alerts open</div></div>
+      <div class="kpi ${warn ? 'warn' : 'ok'}"><div class="v">${warn}</div><div class="l">Warnings open</div></div>
+      <div class="kpi ${ha.length ? 'ok' : 'crit'}"><div class="v">${ha.length ? '0 s' : 'none'}</div><div class="l">${ha.length
+          ? `HA path, expected data loss: ${names(ha)}, synchronous and synchronized`
+          : 'HA path: no synchronous replica is synchronized right now'}</div></div>
+      <div class="kpi ${!dr.length ? 'ok' : drLag == null ? 'warn' : toneOf('EstimatedDataLossSec', drLag, 'ASYNCHRONOUS_COMMIT') || 'ok'}"><div class="v">${!dr.length ? '–' : drLag == null ? 'unknown' : dur(drLag)}</div><div class="l">${dr.length
+          ? `DR path, commit-time lag: ${names(dr)}, asynchronous (an estimate of exposure, not verified data loss)${unk(dr.filter((v) => v.rpo == null).map((v) => esc(v.r.ReplicaServerName)))}`
+          : 'DR path: no asynchronous replica'}</div></div>
+      <div class="kpi ${toneOf('EstimatedRecoverySec', rto, 'SYNCHRONOUS_COMMIT') || 'ok'}"><div class="v">${rto == null ? 'unknown' : approx(rto)}</div><div class="l">Estimated redo time, worst replica: redo queue divided by the last reported redo rate, not a measured RTO${unk(rtoUnk)}</div></div>
+      <div class="kpi ${ha.length ? 'ok' : 'warn'}"><div class="v">${ha.length ? esc(ha[0].r.ReplicaServerName) : 'none'}</div><div class="l">Preferred failover target${ha.length ? ': planned failover, no data loss' : ': no lossless target right now'}</div></div></div>`;
+    const sparks = sec.map((v) => {
+      const pts = ag.trend.filter((t) => t.ReplicaServerName === v.r.ReplicaServerName);
+      // One point per snapshot: the worst database of this replica
+      // A value the primary did not report (e.g. a disconnected replica's send queue) stays null: a gap, never 0
+      const mx = (a, b) => b == null ? a : a == null ? b : Math.max(a, b);
+      const by = new Map(); pts.forEach((p) => { const o = by.get(p.t) || { t: p.t, q: null, rpo: null };
+        o.q = mx(o.q, p.LogSendQueueKb); o.rpo = mx(o.rpo, p.EstimatedDataLossSec); by.set(p.t, o); });
+      const series = [...by.values()];
+      return `<h3><span>${esc(v.r.ReplicaServerName)}: send queue, as SQL Server reports it${v.noCommitWaiting && v.sendKb > 0 ? ' (no commit waiting: commit LSNs match)' : ''}</span><span class="num">${kb(v.sendKb)}</span></h3>${sparkline(series, 'q', '', 1024, kb)}
+              <h3><span>${esc(v.r.ReplicaServerName)}: ${v.r.AvailabilityMode === 'SYNCHRONOUS_COMMIT' ? 'data at risk' : 'commit-time lag'}</span><span class="num">${v.rpo == null ? 'unknown' : dur(v.rpo)}</span></h3>${sparkline(series, 'rpo', 'rpo', 30, dur)}`;
+    }).join('') + `<p class="note">One point per snapshot, oldest on the left. Send queue: log the primary has written but not yet sent to that replica, as SQL Server reports it. The counter is recalculated only when log moves, so an idle database can keep reporting a leftover value; when the replica's last commit LSN matches the primary's, the page says "no commit waiting": nothing committed is in that queue. Data at risk: 0 for a synchronous replica that is synchronized, because every commit is hardened there first; a redo backlog is not data loss. Commit-time lag: how far the replica's last commit trails the primary's, an estimate of exposure for an asynchronous replica.</p>`;
+    const strip = ag.strip.slice(-60).map((s) => `<i class="${esc(s.Status)}" title="${esc(hhmm(s.t))} ${esc(s.Status)}"></i>`).join('');
+    return `<section class="panel"><h2>Health right now</h2><p class="sub">Snapshot ${n0(ag.snapshot.SnapshotId)}, ${esc(ago(ag.snapshot.CollectedAt))}, ${n0(ag.snapshot.DurationMs)} ms</p>
+      ${kpis}<div class="spark">${sparks}<h3><span>Snapshots, last ${state.data.trendMinutes} min</span><span>${ag.strip.filter((s) => s.Status !== 'Succeeded').length} not clean</span></h3><div class="strip">${strip}</div></div></section>`;
+  }
+
+  // An estimate: "~12 s", but plain "0 s" when there is nothing to redo (a "~0 s" reads like "-0 s")
+  function approx(sec) { return sec < 1 ? dur(0) : '~' + dur(sec); }
+
+  // ---- incidents ------------------------------------------------------------------------
+  function incident(a) {
+    const path = [a.ReplicaServerName, a.DatabaseName, a.ObjectName].filter(Boolean).join(' / ');
+    const ev = (a.Evidence || []).map((e) => `<dt>${esc(e.Label)}</dt><dd>${e.Label === 'Statement' ? `<code>${esc(e.Value)}</code>` : esc(e.Value)}</dd>`).join('');
+    const recovery = (a.Plan || []).some((s) => s.Stage === 'Stage' || s.Stage === 'CopyBack');
+    const plan = (a.Plan || []).length ? `<div class="plan"><h4>${recovery ? 'Recovery plan' : 'Diagnose and fix'}</h4><p class="note">${recovery
+        ? 'Scripts are ready; nothing has been run. Production is never restored over.'
+        : 'Scripts are ready, filled in for this AG, replica and database; nothing has been run. Diagnose steps only read.'}</p>
+      ${a.Plan.map((s) => `<div class="step"><div class="sh"><span class="stage ${esc(s.Stage)}">${s.Step} ${esc(s.Stage)}</span><span class="ttl">${esc(s.Title)}</span><span class="on">run on ${esc(s.RunOn)}</span></div>
+        ${s.Caution ? `<p class="caution">${esc(s.Caution)}</p>` : ''}
+        <div class="code"><pre>${esc(s.Sql)}</pre><button type="button" class="cp" data-copy="${a.AlertId}:${s.Step}" title="Copy this script" aria-label="Copy this script"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10.5H3A1.5 1.5 0 0 1 1.5 9V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></div></div>`).join('')}</div>` : '';
+    const isNew = !state.first && !state.seen.has(a.AlertId) && a.Severity === 'Critical';
+    return `<article class="inc ${esc(a.Severity)} ${state.open.has(a.AlertId) ? 'open' : ''} ${isNew ? 'fresh' : ''}" data-id="${a.AlertId}">
+      <button class="head" type="button" aria-expanded="${state.open.has(a.AlertId)}">
+        <span class="sev">${esc(a.Severity)}</span>
+        <span><span class="t">${esc(a.Title)}</span><br><span class="p">${esc(path || a.AgName)}</span></span>
+        <span class="when">Open <b>${esc(dur((Date.now() - ms(a.FirstSeenAt)) / 1000))}</b>${a.ReminderCount ? `, reminded ${a.ReminderCount}×` : ''}<br>Alert ${a.AlertId}</span>
+      </button>
+      <div class="body"><p class="evh">Current measurement${utcHm(a.LastSeenAt) ? `, ${utcHm(a.LastSeenAt)} UTC` : ''}</p><p class="msg">${esc(a.Message)}</p>
+        ${ev ? `<p class="evh">Opening evidence, collected when the alert opened${utcHm(a.FirstSeenAt) ? ` at ${utcHm(a.FirstSeenAt)} UTC` : ''}; kept as it was for the audit trail</p><dl class="ev">${ev}</dl>` : ''}
+        ${a.Runbook ? `<div class="check"><b>What to check</b><br>${esc(a.Runbook)}</div>` : ''}
+        ${canChange() ? `<button type="button" class="tlopen" data-tl-alert="${esc(a.AgName)}|${ms(a.FirstSeenAt)}">Show logs around this (15 minutes either side)</button>` : ''}${plan}</div></article>`;
+  }
+  function incidents(ag) {
+    const list = ag.alerts.slice().sort((x, y) => (x.Severity === y.Severity ? ms(x.FirstSeenAt) - ms(y.FirstSeenAt) : x.Severity === 'Critical' ? -1 : 1));
+    return `<section class="panel incidents"><h2>Open incidents</h2><p class="sub">Select one for its evidence, what to check, and the recovery plan.</p>
+      ${list.length ? list.map(incident).join('') : '<p class="empty"><b>Nothing open.</b> Every rule is within its threshold.</p>'}</section>`;
+  }
+
+  // ---- Object Guard timeline, drift, resolved --------------------------------------------
+  function timeline(ag) {
+    const g = ag.guard || {}, w = g.watched || {};
+    const glyph = { Dropped: '×', DataLoss: '↓', Created: '+', Altered: '~', Restored: '↺' };
+    const items = (g.events || []).slice(0, 14).map((e) => {
+      const obj = `${e.SchemaName}.${e.ObjectName}`;
+      const what = e.EventType === 'DataLoss' ? `${n0((e.RowsBefore || 0) - (e.RowsAfter || 0))} rows removed from ${esc(obj)}`
+                 : e.EventType === 'Dropped' ? `${esc(obj)} dropped` : e.EventType === 'Created' ? `${esc(obj)} created`
+                 : e.EventType === 'Restored' ? `${esc(obj)} created again` : `${esc(obj)} changed`;
+      const who = e.LoginName ? `${esc(e.LoginName)}${e.HostName ? ` from ${esc(e.HostName)}` : ''}${e.AppName ? `, ${esc(e.AppName)}` : ''}` : 'account not captured';
+      const dec = e.Decision ? `<span class="tag ${e.Decision === 'Recover' ? 'warn' : 'ok'}">${e.Decision === 'Recover' ? 'Recover approved' : 'Confirmed intended'} by ${esc(e.DecidedBy)}</span>` : '';
+      const flag = e.AlertId ? `<span class="tag crit">alert ${e.AlertId}</span>` : '<span class="tag">recorded</span>';
+      return `<li><span class="glyph ${esc(e.EventType)}">${glyph[e.EventType] || '•'}</span>
+        <div><div class="what">${what} ${flag}${dec}</div><div class="who">${who}, in ${esc(e.DatabaseName)}</div></div>
+        <span class="tm">${esc(hhmm(e.OccurredAt || e.DetectedAt))}</span></li>`;
+    }).join('');
+    return `<section class="panel"><h2>Object Guard: drops, deletes and schema changes</h2><p class="sub">${w.Objects ? `Watching ${n0(w.Objects)} objects (${n0(w.Tables)} tables) in ${n0(w.Databases)} database${w.Databases === 1 ? '' : 's'}.` : 'Takes its first inventory on the next run.'} Drops, schema changes and mass deletes, with who did them.</p>
+      ${items ? `<ol class="tl">${items}</ol>` : '<p class="empty"><b>No changes recorded.</b></p>'}</section>`;
+  }
+  function drift(ag) {
+    const f = ag.drift.findings || [], run = ag.drift.run;
+    const by = new Map(); f.forEach((x) => { if (!by.has(x.TargetReplica)) by.set(x.TargetReplica, []); by.get(x.TargetReplica).push(x); });
+    const kind = (t) => t === 'AgentJob' ? 'Agent job' : t;
+    // What each finding means for that replica, in words, and whether it still needs a person
+    const exc = (r) => (ag.drift.exceptions || []).find((e) => e.ReplicaServerName === r.TargetReplica && e.ObjectName === r.ObjectName
+                                                           && (e.ObjectType === r.ObjectType));
+    const tag = (r) => {
+      const e = r.DriftType === 'ExtraOnTarget' ? exc(r) : null;
+      if (e && !e.OnHold) return `<span class="tag ok">approved exception, review by ${esc(String(e.ExpiresAt).slice(0, 10))}</span>`;
+      if (e && e.OnHold) return '<span class="tag warn">exception on hold: primary changed</span>';
+      if (r.Action === 'Applied') return '<span class="tag ok">copied from primary</span>';
+      if (r.Action === 'Failed')  return '<span class="tag crit">copy failed</span>';
+      if (r.Action === 'NeedsApproval') return '<span class="tag warn">waiting for DBA approval</span>';
+      return { Missing: '<span class="tag crit">missing here</span>',
+               ExtraOnTarget: '<span class="tag warn">only on this replica</span>',
+               Different: '<span class="tag warn">differs from primary</span>',
+               NotRoleAware: '<span class="tag warn">not role-aware</span>' }[r.DriftType] || `<span class="tag">${esc(r.DriftType)}</span>`;
+    };
+    const groups = [...by.entries()].map(([t, rows]) => {
+      const open = rows.filter((r) => r.Action !== 'Applied' && !(r.DriftType === 'ExtraOnTarget' && exc(r) && !exc(r).OnHold));
+      const miss = open.filter((r) => r.DriftType === 'Missing'), extra = open.filter((r) => r.DriftType === 'ExtraOnTarget');
+      const diff = open.filter((r) => r.DriftType === 'Different');
+      const lines = [];
+      if (miss.length)  lines.push(`${miss.length} missing here: applications that use ${miss.length === 1 ? 'it' : 'them'} break if ${esc(t)} becomes PRIMARY.`);
+      if (extra.length) lines.push(`${extra.length} currently only on this replica, not on the primary. Confirm who owns ${extra.length === 1 ? 'it' : 'them'}, then keep ${extra.length === 1 ? 'it' : 'them'} as an approved exception or remove ${extra.length === 1 ? 'it' : 'them'}; AG Sync never copies or removes ${extra.length === 1 ? 'it' : 'them'}.`);
+      const waiting = open.filter((r) => r.Action === 'NeedsApproval');
+      if (waiting.length) lines.push(`${waiting.length} waiting for DBA approval. Approve one object at a time with agsync.usp_ApproveSync; the next run applies exactly what was approved.`);
+      if (diff.length)  lines.push(`${diff.length} different from the primary (SID, password, roles or settings).`);
+      return `<div class="drift-group"><h3>${esc(t)}</h3>${lines.map((l) => `<p class="note">${l}</p>`).join('')}
+        <table class="dr">${rows.map((r) => `<tr><td>${esc(kind(r.ObjectType))}</td><td class="nm">${esc(r.ObjectName)}${r.Detail && r.DriftType === 'Different' ? `<div class="note" style="margin:2px 0 0;font-family:var(--body)">${esc(r.Detail)}</div>` : ''}</td><td>${tag(r)}</td></tr>`).join('')}</table></div>`;
+    }).join('');
+    const sub = run ? `Logins, Agent jobs and databases compared with the primary ${esc(ago(run.StartedAt))}, in both directions: missing on a secondary, and only on a secondary.` : 'No drift check has run for this AG yet.';
+    return `<section class="panel"><h2>Failover readiness: logins and jobs on each secondary</h2><p class="sub">${sub}</p>
+      ${!run ? '' : groups || '<p class="empty"><b>No drift.</b> Every login and job on the primary exists on every secondary, and no secondary has any of its own.</p>'}</section>`;
+  }
+  function resolved(ag) {
+    if (!ag.resolved.length) return '';
+    return `<section class="panel" style="margin-top:16px"><h2>Resolved in the last 24 hours</h2><p class="sub">How each one closed: measured, or decided by a person.</p>
+      <ol class="tl res">${ag.resolved.slice(0, 10).map((a) => `<li><div><div class="what">${esc(a.Title)} <span class="tag">${esc([a.DatabaseName, a.ObjectName].filter(Boolean).join(' / ') || a.ReplicaServerName || a.AgName)}</span></div>
+        <div class="who">${esc((a.ResolutionNote || (a.ResolvedBy && a.ResolvedBy !== 'measured' ? 'Closed by ' + a.ResolvedBy : 'Measured healthy again')).replace(/\.$/, ''))}.${a.ResolvedAt && a.FirstSeenAt && !/Open for /.test(a.ResolutionNote || '') ? ` Was ${esc((a.Severity || '').toLowerCase())} for ${esc(dur((ms(a.ResolvedAt) - ms(a.FirstSeenAt)) / 1000))}.` : ''}</div></div>
+        <span class="tm">${esc(hhmm(a.ResolvedAt))}</span></li>`).join('')}</ol></section>`;
+  }
+
+  // ---- instances: the inventory every AG comes from --------------------------------------
+  const INV = {
+    Available:              { tone: 'ok',   dot: 'healthy',  text: 'Available' },
+    LoginFailed:            { tone: 'warn', dot: 'warning',  text: 'Answers, sign-in refused' },
+    NotAvailable:           { tone: 'crit', dot: 'critical', text: 'Not available' },
+    PossiblyDecommissioned: { tone: 'crit', dot: 'critical', text: 'Possibly decommissioned' },
+    NeedsAddress:           { tone: 'info', dot: 'stale',    text: 'Found in an AG: add its address' },
+    NotChecked:             { tone: 'info', dot: 'stale',    text: 'Not checked yet' }
+  };
+  function invSummary(inv) {
+    const live = (inv?.instances || []).filter((i) => i.IsActive);
+    const down = live.filter((i) => ['NotAvailable', 'PossiblyDecommissioned', 'LoginFailed'].includes(i.Status));
+    const crit = down.some((i) => i.Status !== 'LoginFailed');
+    return { live, down, problems: down.length, dot: !inv ? 'stale' : crit ? 'critical' : down.length ? 'warning' : live.length ? 'healthy' : 'stale' };
+  }
+  function cmdBox(key, text) {
+    state.cmds[key] = text;
+    return `<div class="cmdline"><pre>${esc(text)}</pre><button type="button" data-cmd="${esc(key)}">Copy</button></div>`;
+  }
+  const psq = (v) => "'" + String(v).replace(/'/g, "''") + "'";
+  // "Are you sure?" before every removal. Kept in state, so the 15-second refresh redraws it instead of losing it.
+  function pendingBar() {
+    const p = state.pending; if (!p) return '';
+    return `<div class="confirm" role="alertdialog" aria-labelledby="cf-q"><div class="q" id="cf-q">${p.html}</div>
+      <div class="b"><button type="button" class="danger" data-confirm="yes"${p.busy ? ' disabled' : ''}>${esc(p.busy ? 'Working...' : p.ok)}</button><button type="button" data-confirm="no"${p.busy ? ' disabled' : ''}>Cancel</button></div>
+      <div class="e" id="cf-err">${p.err ? `Not finished: ${esc(p.err)}` : ''}</div></div>`;
+  }
+  // Redraw with the bar (opening or closing it). The 15-second refresh leaves an open bar alone, so a typed
+  // admin password is never wiped.
+  function drawPending() { state.forceDraw = true; render(); if (state.pending) admWire('cf'); }
+  // What "remove from monitoring" does for one instance. A secondary that answers is never removed on its own:
+  // it is removed from its AG's primary, together with the AG. Removing a primary stops its AGs' monitors and
+  // removes it and its secondaries, except a replica that still belongs to another monitored AG (it stays, and
+  // says why). A standalone instance, or one that no longer answers (decommissioned), can always be removed.
+  function removalPlan(d, id) {
+    const i = instancesOf(d).find((x) => x.InstanceId === id); if (!i) return null;
+    const mon = new Set(d.inventory?.monitoredAgs || []), answering = i.Status === 'Available';
+    const mine = agsOfInstance(d, id).map((a) => a.AgName);
+    const prim = mine.filter((ag) => roleOf(d, i, ag) === 'PRIMARY'), sec = mine.filter((ag) => !prim.includes(ag));
+    if (answering && sec.length && !prim.length)
+      return { allowed: false, i, via: sec.map((ag) => ({ ag, primary: agPrimaryName(d, ag) })) };
+    const set = new Set(prim), cand = new Map([[id, i]]);
+    prim.forEach((ag) => agMembers(d, ag).forEach((m) => { if (m.inst && m.inst.IsActive) cand.set(m.inst.InstanceId, m.inst); }));
+    const remove = [], keep = [];
+    cand.forEach((x, xid) => {
+      if (xid === id && !answering) { remove.push(x); return; }
+      const other = agsOfInstance(d, xid).map((a) => a.AgName).filter((ag) => !set.has(ag) && mon.has(ag));
+      if (other.length) keep.push({ inst: x, other }); else remove.push(x);
+    });
+    return { allowed: true, i, stop: prim.filter((ag) => mon.has(ag)), remove, keep, removesSelf: remove.some((x) => x.InstanceId === id) };
+  }
+  function planLabel(plan) {
+    if (plan.removesSelf) return `Remove ${nameOf(plan.i)} from monitoring`;
+    if (plan.stop.length) return `Stop monitoring ${plan.stop.join(' and ')}`;
+    return '';
+  }
+  function askRemove(kind, key) {
+    const d = state.data, [idText, agName] = String(key).split('|'), id = Number(idText);
+    const i = instancesOf(d).find((x) => x.InstanceId === id); if (!i) return;
+    if (kind === 'inst') {
+      const plan = removalPlan(d, id); if (!plan || !plan.allowed) return;
+      const list = (xs) => xs.map((x) => `<b>${esc(nameOf(x))}</b>`).join(', ');
+      const parts = [];
+      if (plan.stop.length) parts.push(`Monitoring stops for ${plan.stop.map((a) => `<b>${esc(a)}</b>`).join(' and ')}: no more snapshots, alerts or notifications, and its command center closes.`);
+      if (plan.remove.length) parts.push(`${plan.remove.length === 1 ? 'This instance leaves' : 'These instances leave'} the list: ${list(plan.remove)}.`);
+      plan.keep.forEach((k) => parts.push(`<b>${esc(nameOf(k.inst))}</b> stays: it is also a replica of ${k.other.map(esc).join(' and ')}, which ${k.other.length === 1 ? 'is' : 'are'} still monitored.`));
+      parts.push('Who did it and when is kept. Adding the primary again brings it back.');
+      const withLr = plan.remove.filter((x) => x.LogReader === 'Installed' || x.LogReader === 'NoPermission');
+      const lrBox = withLr.length ? `<div class="cflr"><div class="opt"><input type="checkbox" id="cf-lr" checked><label for="cf-lr" style="margin:0;color:var(--ink)">Also remove the log reader from ${withLr.map((x) => esc(nameOf(x))).join(', ')}</label></div>
+          <div class="cfadm">${admFields('cf')}</div></div>` : '';
+      state.pending = { kind, inst: id, plan, ok: `Yes, ${planLabel(plan).charAt(0).toLowerCase()}${planLabel(plan).slice(1)}`,
+        html: `Are you sure? ${esc(planLabel(plan))}.<p>${parts.join(' ')}</p>${lrBox}`, withLr: withLr.map((x) => x.ConnectionName) };
+    } else {
+      const reps = agReplicaNames(d, agName);
+      state.pending = { kind, inst: id, ag: agName, ok: `Yes, stop monitoring ${agName}`,
+        html: `Are you sure you want to stop monitoring <b>${esc(agName)}</b>?
+          <p>Its monitor stops for all its replicas${reps.length ? ` (${reps.map(esc).join(', ')})` : ''}: no more snapshots, alerts or notifications, and its command center closes.
+          The instances stay in this list. Start monitoring brings it back with the same accounts and notifications.</p>` };
+    }
+    drawPending();
+  }
+  function confirmPending() {
+    const p = state.pending; if (!p || p.busy) return;
+    // The cleanup choice and admin sign-in, read now; the password is never kept in state
+    const cleanup = !!(p.withLr?.length && $('#cf-lr')?.checked), adm = cleanup ? admRead('cf') : {};
+    if (cleanup && adm.adminAuth === 'Sql' && (!adm.adminLogin || !adm.adminPassword)) { $('#cf-err').textContent = 'Enter the admin login and password, choose Windows Authentication, or untick the log reader.'; return; }
+    p.busy = true;
+    const yes = document.querySelector('[data-confirm="yes"]'), no = document.querySelector('[data-confirm="no"]');
+    if (yes) { yes.disabled = true; yes.textContent = 'Working...'; } if (no) no.disabled = true; $('#cf-err').textContent = '';
+    const done = [];
+    const run = async () => {
+      if (p.kind !== 'inst') { await api('/api/unmonitor', { ag: p.ag }); done.push(`stopped monitoring ${p.ag}`); return; }
+      for (const ag of p.plan.stop) { await api('/api/unmonitor', { ag }); done.push(`stopped monitoring ${ag}`); }
+      for (const x of p.plan.remove) {
+        const clean = cleanup && p.withLr.includes(x.ConnectionName);
+        const r = await api('/api/remove', { connection: x.ConnectionName, ...(clean ? { cleanup: true, ...adm } : {}) });
+        const lr = r.logReader;
+        done.push(`removed ${nameOf(x)}${!clean || !lr ? '' : lr.removed ? (lr.note ? '' : ' and its log reader') : ` (log reader left: ${lr.error})`}`);
+      }
+    };
+    run().then(() => {
+      state.flash = done.length ? done.join(', ').replace(/^./, (c) => c.toUpperCase()) + '.' : 'Nothing to change.';
+      state.pending = null;
+      if (p.kind === 'inst' && p.plan.removesSelf && state.view === 'instance') { state.view = 'instances'; store.set('view', 'instances'); }
+      state.forceDraw = true; load(true);
+    }).catch((err) => {
+      p.busy = false;
+      if (yes) { yes.disabled = false; yes.textContent = p.ok; } if (no) no.disabled = false;
+      $('#cf-err').textContent = 'Not finished: ' + (done.length ? `done so far: ${done.join(', ')}. Then: ` : '') + err.message;
+    });
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.pending && !state.pending.busy) { state.pending = null; drawPending(); } });
+  function instancesPage(d) {
+    const inv = d.inventory;
+    state.cmds = {};
+    const ctlName = inv?.controller ? psq(inv.controller) : '<controller>';
+    const ctl = `-ControlInstance ${ctlName} -ControlCredential (Get-AgHealthSecret AgControl)`;
+    if (!inv) {
+      return `<div class="agtitle"><h1>SQL Server instances</h1><p class="facts">The instance inventory is not installed yet.</p></div>
+        <section class="panel"><h2>Install the inventory</h2><p class="sub">Run once on the controller, then add instances in the Manage Instances window.
+        The monitor checks them on every pass from then on.</p>
+        ${cmdBox('install', "Invoke-DbaQuery -SqlInstance <controller> -SqlCredential $sa -Database AgSyncControl -File .\\sql\\Inventory.sql -EnableException\n.\\ops\\Show-AgInstanceManager.ps1")}</section>`;
+    }
+    const sum = invSummary(inv);
+    const agsOf = (id) => inv.ags.filter((a) => a.InstanceId === id);
+    const monitored = new Set(inv.monitoredAgs || []);
+    const decomH = inv.instances[0]?.DecommissionAfterHours ?? 24;
+    const noAg = sum.live.filter((i) => i.Status === 'Available' && !agsOf(i.InstanceId).length);
+    const order = { PossiblyDecommissioned: 0, NotAvailable: 1, LoginFailed: 2, NeedsAddress: 3, NotChecked: 4, Available: 5 };
+    const rows = [...sum.live].sort((a, b) => (order[a.Status] ?? 9) - (order[b.Status] ?? 9) || (a.Environment || '').localeCompare(b.Environment || '') || a.ConnectionName.localeCompare(b.ConnectionName));
+
+    // Verdict: what needs a DBA right now
+    const decom = sum.live.filter((i) => i.Status === 'PossiblyDecommissioned'), na = sum.live.filter((i) => i.Status === 'NotAvailable');
+    const refused = sum.live.filter((i) => i.Status === 'LoginFailed'), needs = sum.live.filter((i) => i.Status === 'NeedsAddress');
+    const names = (l) => l.map((i) => `<b>${esc(nameOf(i))}</b>`).join(', ');
+    const lastCheck = sum.live.map((i) => i.LastCheckedAt).filter(Boolean).sort().pop();
+    let tone = 'ok', h = `<span class="tone-ok">All ${sum.live.length} monitored ${sum.live.length === 1 ? 'instance' : 'instances'} answered the last check.</span>`,
+        p = `Every instance in the list below is checked every minute${lastCheck ? `, most recently ${esc(ago(lastCheck))}` : ''}: each one connected and signed in.`;
+    if (!sum.live.length) { tone = 'warn'; h = '<span class="tone-warn">No instances are being monitored yet.</span>'; p = 'Click + Add instance: its AGs and their partner replicas are found automatically.'; }
+    else if (decom.length || na.length) {
+      tone = 'crit';
+      h = `<span class="tone-crit">${decom.length + na.length} ${decom.length + na.length === 1 ? 'instance is' : 'instances are'} not answering.</span>`;
+      p = [decom.length ? `${names(decom)} ${decom.length === 1 ? 'has' : 'have'} not answered for over ${decomH} h: possibly decommissioned. Confirm with Infra, then remove ${decom.length === 1 ? 'it' : 'them'} with a reason.` : '',
+           na.length ? `${names(na)}: stopped, unreachable, or decommissioned without notice. ${na.length === 1 ? 'It is' : 'They are'} flagged as possibly decommissioned after ${decomH} h.` : ''].filter(Boolean).join(' ');
+    }
+    else if (refused.length) { tone = 'warn'; h = `<span class="tone-warn">${refused.length} ${refused.length === 1 ? 'instance refuses' : 'instances refuse'} their sign-in.</span>`; p = `${names(refused)} answered, so ${refused.length === 1 ? 'it is' : 'they are'} up: check the login's access, or add ${refused.length === 1 ? 'it' : 'them'} again with the right login.`; }
+    else if (needs.length) { tone = 'warn'; h = `<span class="tone-warn">${needs.length} AG ${needs.length === 1 ? 'partner needs' : 'partners need'} an address.</span>`; p = `${names(needs)} ${needs.length === 1 ? 'was' : 'were'} found as AG replicas, but ${needs.length === 1 ? 'its' : 'their'} replica name does not connect from here. Add ${needs.length === 1 ? 'it' : 'them'} with the address that does (host,port).`; }
+
+    const statusCell = (i) => {
+      const k = INV[i.Status] || { tone: 'info', dot: 'stale', text: i.Status };
+      const since = i.Status === 'NotAvailable' || i.Status === 'PossiblyDecommissioned'
+        ? ` since ${esc(whenUtc(i.NotAvailableSince))}` : '';
+      const why = i.Status === 'Available' ? '' : i.Status === 'NeedsAddress' ? `Replica name does not connect from the monitor. Found via ${esc(i.DiscoveredVia || 'an AG')}.`
+                : i.LastError ? esc(i.LastError.length > 220 ? i.LastError.slice(0, 220) + '…' : i.LastError) : '';
+      return `<div class="st ${k.tone}"><span class="dot ${k.dot}"></span>${esc(k.text)}${since}</div>${why ? `<div class="why">${why}</div>` : ''}`;
+    };
+    const NCOL = 11;
+    const removeCell = (i) => {
+      if (!canChange()) return '';
+      const plan = removalPlan(d, i.InstanceId);
+      if (plan && plan.allowed && plan.removesSelf) return `<button type="button" class="mini danger" data-ask="inst" data-key="${i.InstanceId}" title="${esc(planLabel(plan))}${plan.stop.length ? ', with its secondaries' : ''}">Remove</button>`;
+      const via = plan && !plan.allowed ? [...new Set(plan.via.map((v) => v.primary).filter(Boolean))] : [];
+      return via.length ? `<span class="sm" title="A secondary is removed from its primary, with the whole AG">via ${via.map(esc).join(', ')}</span>` : '';
+    };
+    // "SQL Server Authentication" over the login it signs in as
+    const auth = (i) => { const t = signInOf(i), m = t.match(/^(.*?) as (.*)$/); return m ? `${esc(m[1])}<div style="color:var(--ink)">${esc(m[2])}</div>` : esc(t); };
+    const agRowCells = (i, a) => {
+      if (!a) return `<td colspan="3"><span class="sm">${i.Status === 'Available' ? `No AG on this instance${i.HadrEnabled === false ? ' (Always On not enabled)' : ''}`
+        : i.Status === 'NotChecked' ? 'Not checked yet' : 'Unknown: never connected'}</span></td>`;
+      const isMon = monitored.has(a.AgName), last = i.Status !== 'Available' ? ` <span class="sm">last known, ${esc(ago(a.SeenAt))}</span>` : '';
+      const isPri = (a.LocalRole || roleOf(state.data, i, a.AgName)) === 'PRIMARY';
+      const action = !canChange() || !isPri ? '' : isMon
+        ? `<button type="button" class="mini" data-ask="ag" data-key="${i.InstanceId}|${esc(a.AgName)}" title="Stop this AG's monitor, for all its replicas">Stop monitoring</button>`
+        : i.Status === 'Available' ? `<button type="button" class="mini" data-monitor="${esc(a.AgName)}" title="Collect this AG's health every minute, with alerts and a command center">Start monitoring</button>` : '';
+      return `<td><b>${esc(a.AgName)}</b>${last}</td>
+        <td class="role"><span class="sm" style="color:var(--ink)">${esc((a.LocalRole || 'role unknown').toLowerCase())}</span><span class="sm">, ${a.DatabaseCount ?? 0} db</span></td>
+        <td class="mon">${isMon ? '<span class="tag ok">monitored</span>' : '<span class="tag warn">not monitored</span>'}${action}</td>`;
+    };
+    const table = `<div style="overflow-x:auto"><table class="inv"><thead><tr><th>Status</th><th>Instance</th><th>Environment</th>
+        <th>Availability group</th><th>Role here</th><th>Monitoring</th>
+        <th>Last seen</th><th>Version</th><th>Sign-in</th><th>Added</th><th></th></tr></thead><tbody>
+      ${rows.map((i) => {
+        const list = agsOf(i.InstanceId), n = Math.max(1, list.length), rs = n > 1 ? ` rowspan="${n}"` : '';
+        const left = `<td class="span"${rs}>${statusCell(i)}</td>
+          <td class="span"${rs}><button type="button" class="cn" data-inst="${i.InstanceId}" style="background:none;border:0;padding:0;cursor:pointer;color:var(--log);text-align:left">${esc(i.ConnectionName)}</button>${i.ServerName && i.ServerName !== i.ConnectionName ? `<div class="sm">${esc(i.ServerName)}</div>` : ''}</td>
+          <td class="span"${rs}>${i.Environment ? `<span class="tag" style="margin:0">${esc(i.Environment)}</span>` : '<span class="sm">–</span>'}</td>`;
+        const right = `<td class="span seen"${rs}><span title="${esc(i.LastSeenAt || '')}">${i.LastSeenAt ? esc(ago(i.LastSeenAt)) : 'never'}</span><div class="sm">checked ${esc(ago(i.LastCheckedAt))}</div></td>
+          <td class="span"${rs}>${esc(i.ProductVersion || '–')}${i.Edition ? `<div class="sm">${esc(i.Edition.replace(/ Edition.*$/, ''))}</div>` : ''}</td>
+          <td class="span sm" style="min-width:12ch"${rs}>${auth(i)}</td>
+          <td class="span sm added"${rs}>${i.Source === 'Discovered' ? `discovered via ${esc(i.DiscoveredVia || '?')}` : esc(i.AddedBy)}<div>${esc((i.AddedAt || '').slice(0, 10))}</div></td>
+          <td class="span"${rs}>${removeCell(i)}</td>`;
+        const trs = (list.length ? list : [null]).map((a, k) => {
+          const cls = [list.length > 1 && k < n - 1 ? 'agrow' : '', k > 0 ? 'more' : '', k === n - 1 ? 'grp-end' : ''].filter(Boolean).join(' ');
+          return `<tr class="${cls}">${k === 0 ? left : ''}${agRowCells(i, a)}${k === 0 ? right : ''}</tr>`;
+        }).join('');
+        // The "are you sure?" bar for this instance or one of its AGs, under its rows
+        const mine = state.pending && (state.pending.inst === i.InstanceId);
+        return trs + (mine ? `<tr class="confirmrow"><td colspan="${NCOL}">${pendingBar()}</td></tr>` : '');
+      }).join('')}</tbody></table></div>`;
+
+    // Only what a person removed from monitoring. A discovered address that turned out to be an instance already
+    // registered under another name (agsql2 = localhost,14342) was merged by the inventory: nothing stopped being monitored.
+    const cutoff = Date.now() - 30 * 86400000;
+    const removed = (inv.instances || []).filter((i) => !i.IsActive && i.RemovedBy && i.RemovedBy !== 'inventory' && ms(i.RemovedAt) > cutoff)
+      .sort((x, y) => ms(y.RemovedAt) - ms(x.RemovedAt));
+    const why = (i) => { const r = String(i.RemovedReason || '').trim().replace(/[.\s]+$/, ''); return `${r ? esc(r) + '. ' : ''}Removed by ${esc(i.RemovedBy)}.`; };
+    const people = [...new Set(removed.map((i) => i.RemovedBy))];
+    const last = removed[0];
+    const gone = `<section class="panel" id="removedpanel" style="margin-top:16px"><h2>Instances removed from monitoring in the last 30 days</h2>
+      <p class="sub">Who stopped monitoring each instance, when, and why. Each one drops off this list 30 days after its removal; the record stays in the inventory for the audit trail. Add an instance again to bring it back.</p>
+      <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:10px">
+        <div class="kpi ${removed.length ? 'warn' : 'ok'}"><div class="v">${removed.length}</div><div class="l">${removed.length === 1 ? 'Instance removed' : 'Instances removed'} in the last 30 days</div></div>
+        <div class="kpi"><div class="v" style="font-size:20px">${people.length ? people.map(esc).join(', ') : '–'}</div><div class="l">Removed by</div></div>
+        <div class="kpi"><div class="v" style="font-size:20px">${last ? esc(String(last.RemovedAt || '').slice(0, 10)) : '–'}</div><div class="l">${last ? `Last removal: ${esc(last.ConnectionName)}` : 'Last removal'}</div></div>
+      </div>
+      ${removed.length ? `<ol class="tl res">${removed.map((i) => `<li><div><div class="what"><span class="cn" style="font-family:var(--mono)">${esc(i.ConnectionName)}</span>${i.Environment ? ` <span class="tag">${esc(i.Environment)}</span>` : ''}</div>
+        <div class="who">${why(i)}</div></div><span class="tm">${esc(String(i.RemovedAt || '').slice(0, 16).replace('T', ' '))} UTC</span></li>`).join('')}</ol>`
+        : '<p class="empty">No one has removed an instance from monitoring in the last 30 days.</p>'}</section>`;
+
+    document.title = `${sum.problems ? `(${sum.problems}) ` : ''}Instances | ${d.brand?.product || 'Always On Command Center'}`;
+    const agNames = new Set(inv.ags.map((a) => a.AgName)), monCount = [...agNames].filter((a) => monitored.has(a)).length;
+    const connected = sum.live.filter((i) => i.Status === 'Available').length;
+    return `<div class="agtitle"><h1>Monitored SQL Server instances</h1>
+        <p class="facts">Monitoring ${sum.live.length} ${sum.live.length === 1 ? 'instance' : 'instances'}: ${connected} connected${noAg.length ? `, ${noAg.length} with no AG` : ''}.
+        ${agNames.size ? `${agNames.size} ${agNames.size === 1 ? 'availability group' : 'availability groups'} found, ${monCount} monitored.` : 'No availability groups found yet.'}</p></div>
+      <div class="verdict ${tone}"><h2>${h}</h2><p>${p}</p></div>
+      <section class="panel"><h2>Instances being monitored</h2><p class="sub">One row for each availability group on an instance. Status is what the last check measured; an instance that stops answering keeps its last known AGs, with the time it was last seen.
+        ${canChange() ? 'Remove and Stop monitoring are on the primary: removing a primary removes its AG with its secondaries. A standalone instance, or one that no longer answers, can be removed on its own. Both ask first.' : 'Read-only: reopen the dashboard with ops\\Start-AgCommandCenter.ps1 to add, remove or stop monitoring.'}</p>${table}</section>
+      ${gone}`;
+  }
+
+  // ---- the local service (ops/Start-AgCommandCenter.ps1): changes from this page ------------
+  // Opened from http://localhost with the key the service handed over, the page can test, add, remove and check.
+  // Opened as a file, or without the key, it is read-only.
+  function initService() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    const u = new URL(location.href), k = u.searchParams.get('key');
+    try { if (k) sessionStorage.setItem('aocc.key', k); state.key = k || sessionStorage.getItem('aocc.key'); } catch { state.key = k; }
+    if (k) { u.searchParams.delete('key'); history.replaceState(null, '', u.pathname + u.search + u.hash); }   // the key does not stay in the address bar
+    fetch('/api/status', { cache: 'no-store', headers: { 'X-AOCC-Key': state.key || '' } }).then((r) => r.ok ? r.json() : null).then((j) => {
+      state.svc = j;
+      if (j && state.key && j.keyOk === false) staleKey();
+      if (state.data) { $('#side').innerHTML = ''; render(); } }).catch(() => {});
+  }
+  // A tab kept from before the service restarted holds an old change key: say so at once, and go read-only
+  function staleKey() {
+    state.key = null; state.staleKey = true; try { sessionStorage.removeItem('aocc.key'); } catch { }
+    state.hdrKey = null;
+  }
+  const canChange = () => !!(state.svc && state.key);
+  // The signed-in user's avatar: one strong colour that never means a status here (green, amber, red, grey do)
+  const avatarColor = () => '#d6336c';
+  // How an instance signs in, as SSMS names it. The monitor's own account (AuthMode Default) is a SQL login too.
+  function signInOf(i) {
+    const as = i.SignedInAs ? ` as ${i.SignedInAs}` : '';
+    if (i.AuthMode === 'Windows') return `Windows Authentication${as}`;
+    if (i.AuthMode === 'Secret' || i.AuthMode === 'Default') return `SQL Server Authentication${as}`;
+    return i.AuthMode || 'unknown';
+  }
+  function api(path, body) {
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-AOCC-Key': state.key || '' }, body: JSON.stringify(body || {}) })
+      .then((r) => r.json().catch(() => ({})).then((j) => {
+        if (r.status === 403 && state.key) { staleKey(); $('#side').innerHTML = ''; setTimeout(render, 0); throw new Error('This tab is from before the service restarted, so its change key is old. Close it, then run ops\\Start-AgCommandCenter.ps1: it opens a tab with the current key.'); }
+        if (!r.ok) throw new Error(j.error || `The service answered ${r.status}`); return j; }));
+  }
+  function describeTest(t) {
+    if (t.outcome === 'Available') {
+      const ags = t.ags?.length ? t.ags.map((a) => `${a.ag}: ${(a.role || 'role unknown').toLowerCase()} here; replicas ${a.replicas}`).join('\n')
+                : `No AG on this instance${t.hadrEnabled ? '' : ' (Always On is not enabled)'}.`;
+      if (t.isSysadmin) return { tone: 'crit', text: `Connected to ${t.serverName}, but the sign-in ${t.signedInAs} is sysadmin there: it will not be saved.\nThe inventory check runs every minute and needs only VIEW SERVER STATE and VIEW ANY DEFINITION. Use a read-only login.` };
+      return { tone: 'ok', text: `Connected to ${t.serverName} in ${t.ms} ms as ${t.signedInAs} (read-only). SQL Server ${t.version}, ${t.edition}.${t.ip ? ` Address ${t.ip}${t.port ? ', port ' + t.port : ''}.` : ''}\n${ags}` };
+    }
+    if (t.outcome === 'LoginFailed') return { tone: 'warn', text: `The instance answered, but refused the sign-in. Check the account's access.\n${t.error || ''}` };
+    return { tone: 'crit', text: `No answer after ${t.ms} ms: stopped, unreachable, wrong name or port, or decommissioned.\n${t.error || ''}` };
+  }
+  function addPage() {
+    const sv = state.svc || {};
+    document.title = `Add instance | ${state.data?.brand?.product || 'Always On Command Center'}`;
+    return `<div class="agtitle"><h1>Add SQL Server instance</h1><p class="facts">Test the connection, then save. Adding one replica of an AG finds its partners.</p></div>
+      <section class="panel"><form class="f" id="addform" autocomplete="off">
+        <label for="f-conn">Instance (host, host\\instance or host,port)</label><input type="text" id="f-conn" required>
+        <div class="small" style="margin:4px 0 0">It is shown by its own server name (@@SERVERNAME), read from the instance once it connects.</div>
+        <label for="f-env">Environment</label><input type="text" id="f-env" list="envs" placeholder="Production, Pilot, Test, Dev, Lab, or your own">
+        <datalist id="envs">${['Production', 'Pilot', 'QA', 'Test', 'Dev', 'Lab'].concat([...new Set(instancesOf(state.data || {}).map((i) => i.Environment).filter(Boolean))])
+          .filter((v, k, a) => a.findIndex((x) => x.toLowerCase() === v.toLowerCase()) === k).map((v) => `<option value="${esc(v)}">`).join('')}</datalist>
+        <label for="f-auth">Authentication</label>
+        <select id="f-auth"><option value="Windows">Windows Authentication</option><option value="Sql">SQL Server Authentication</option></select>
+        <div class="hint" id="f-win">Signs in as ${esc(sv.windowsUser || sv.user || 'the account running the monitor')}, the Windows account running the monitor.</div>
+        <div id="f-sql" hidden>
+          <label for="f-login">Login</label><input type="text" id="f-login" autocomplete="off" spellcheck="false">
+          <label for="f-pw">Password</label><input type="password" id="f-pw" autocomplete="new-password">
+          <div class="hint">Tested first. Saved only if it signs in and is not sysadmin: encrypted on this computer (Windows DPAPI) for the monitor, never in the inventory, and never shown again.</div>
+        </div>
+        <div class="opt" style="margin-top:12px"><input type="checkbox" id="f-trust" ${sv.trust ? 'checked' : ''}><label for="f-trust" style="margin:0;color:var(--ink)">Trust server certificate (lab or self-signed certificates)</label></div>
+        <div class="opt" style="margin-top:14px"><input type="checkbox" id="f-lr" checked><label for="f-lr" style="margin:0;color:var(--ink)">Install the log reader, for Logs and events</label></div>
+        <div class="hint" style="margin-left:26px">Lets the monitor's read-only login read the error log, the Agent log and job history through one signed procedure, with no server role. Goes on this instance and its AG partners. It needs a sysadmin sign-in once, for the install; that sign-in is not saved.</div>
+        <div id="f-lr-adm" style="margin-left:26px">${admFields('f')}</div>
+        <label for="f-notes">Notes (optional)</label><input type="text" id="f-notes">
+        <div class="res" id="f-res">Test the connection before saving.</div>
+        <div class="row"><button type="button" id="f-test">Test connection</button><button type="submit" class="primary" id="f-save">Save</button><button type="button" id="f-cancel">Cancel</button></div>
+      </form></section>`;
+  }
+  function wireAddForm() {
+    const f = $('#addform'); if (!f || f.dataset.wired) return; f.dataset.wired = '1';
+    const res = $('#f-res'), show = (tone, text) => { res.className = 'res ' + (tone || ''); res.textContent = text; };
+    let tested = null;
+    const read = () => ({ connection: $('#f-conn').value.trim(), environment: $('#f-env').value.trim(),
+      notes: $('#f-notes').value.trim(), auth: $('#f-auth').value, trust: $('#f-trust').checked,
+      ...($('#f-auth').value === 'Sql' ? { login: $('#f-login').value.trim(), password: $('#f-pw').value } : {}),
+      ...($('#f-lr').checked ? { logReader: true, ...admRead('f') } : {}) });
+    const authUi = () => { const sql = $('#f-auth').value === 'Sql'; $('#f-sql').hidden = !sql; $('#f-win').hidden = sql; tested = null;
+      try { localStorage.setItem('aocc.auth', $('#f-auth').value); } catch { } };
+    try { const last = localStorage.getItem('aocc.auth'); if (last === 'Sql' || last === 'Windows') $('#f-auth').value = last; } catch { }
+    admWire('f');
+    $('#f-lr').addEventListener('change', () => { $('#f-lr-adm').hidden = !$('#f-lr').checked; });
+    $('#f-auth').addEventListener('change', () => { authUi(); if ($('#f-auth').value === 'Sql' && !$('#f-login').value) $('#f-login').focus(); }); authUi();
+    // A changed address, login or password needs a new test
+    ['#f-conn', '#f-login', '#f-pw', '#f-trust'].forEach((q) => $(q).addEventListener('input', () => { tested = null; }));
+    const check = (b) => { if (!b.connection) { show('warn', 'Enter the instance name first.'); return false; }
+      if (/^\d+$/.test(b.connection)) { show('warn', `"${b.connection}" is only a port. Enter host,port, e.g. localhost,${b.connection}.`); return false; }
+      if (b.auth === 'Sql' && !b.login) { show('warn', 'Enter the SQL login.'); $('#f-login').focus(); return false; }
+      if (b.auth === 'Sql' && !b.password) { show('warn', `Enter the password for ${b.login}.`); $('#f-pw').focus(); return false; }
+      if (b.auth === 'Sql' && b.login.toLowerCase() === 'sa') { show('crit', 'sa is sysadmin: use a read-only login (VIEW SERVER STATE and VIEW ANY DEFINITION).'); return false; }
+      if (b.logReader && b.adminAuth === 'Sql' && (!b.adminLogin || !b.adminPassword)) { show('warn', 'Enter the admin login and password for the log reader, choose Windows Authentication, or untick the log reader.'); $('#f-adm-login').focus(); return false; }
+      return true; };
+    const test = () => { const b = read(); if (!check(b)) return Promise.resolve(null); show('', `Connecting to ${b.connection}...`); $('#f-test').disabled = true;
+      return api('/api/test', b).then((t) => { tested = { conn: b.connection, auth: b.auth, t }; const x = describeTest(t); show(x.tone, x.text); return t; })
+        .catch((e) => { show('crit', e.message); return null; }).finally(() => { $('#f-test').disabled = false; }); };
+    $('#f-test').addEventListener('click', test);
+    $('#f-cancel').addEventListener('click', () => { state.view = 'instances'; store.set('view', 'instances'); render(); });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault(); const b = read(); if (!check(b)) return;
+      const t = tested && tested.conn === b.connection && tested.auth === b.auth ? tested.t : await test();
+      if (t && t.isSysadmin) { show('crit', `Not saved: ${t.signedInAs} is sysadmin on ${t.serverName}. Use a read-only login.`); return; }
+      if (t && t.outcome !== 'Available' && !confirm(`The test did not connect (${t.outcome}). Save it anyway? It will show as not available until it answers.`)) return;
+      $('#f-save').disabled = true; show('', b.logReader ? 'Saving, finding its AG partners, then installing the log reader on each...' : 'Saving, then checking every instance for its AG partners...');
+      try {
+        const r = await api('/api/add', b);
+        state.view = 'instance'; state.sel = r.instanceId; store.set('view', 'instance'); store.set('sel', r.instanceId);
+        if ($('#f-pw')) $('#f-pw').value = '';
+        if ($('#f-adm-pw')) $('#f-adm-pw').value = '';
+        state.flash = `Added ${b.connection}. ${lrSummary(r.logReader)}`.trim(); load(true);
+      } catch (err) { show('crit', 'Not saved: ' + err.message); $('#f-save').disabled = false; }
+    });
+    $('#f-conn').focus();
+  }
+
+  // ---- left pane: every instance, grouped by AG ---------------------------------------------
+  function instancesOf(d) { return (d.inventory?.instances || []).filter((i) => i.IsActive); }
+  // An instance is always shown by its own name (@@SERVERNAME), read from the instance and never typed;
+  // until it has connected, by the address it was added with. Two environments can never show the same "DB1".
+  const nameOf = (i) => i ? (i.ServerName || i.ConnectionName) : '';
+  // Environments in the order a DBA reads them; anything else after, alphabetically; then "Not set"
+  const ENV_ORDER = ['production', 'prod', 'pilot', 'uat', 'qa', 'test', 'dev', 'development', 'lab'];
+  const envRank = (e) => { if (!e) return 999; const k = ENV_ORDER.indexOf(e.toLowerCase()); return k < 0 ? 100 : k; };
+  // "3 known instances: 1 connected, 2 discovered": connected = answered on the last check
+  function knownLine(d) {
+    const all = instancesOf(d), con = all.filter((i) => i.Status === 'Available').length, disc = all.filter((i) => i.Source === 'Discovered' && i.Status !== 'Available').length;
+    const other = all.length - con - disc;
+    return `${all.length} known ${all.length === 1 ? 'instance' : 'instances'}: ${con} connected${disc ? `, ${disc} discovered` : ''}${other ? `, ${other} not answering` : ''}`;
+  }
+  // Direct monitoring coverage of an AG: how many of its replicas the monitor connects to itself
+  function coverage(d, agName) {
+    const mem = agMembers(d, agName);
+    const con = mem.filter((m) => m.inst && m.inst.Status === 'Available').length;
+    return { con, total: mem.length };
+  }
+  function agsOfInstance(d, id) {
+    const own = (d.inventory?.ags || []).filter((a) => a.InstanceId === id);
+    if (own.length) return own;
+    const i = (d.inventory?.instances || []).find((x) => x.InstanceId === id);
+    if (!i || i.LastSeenAt) return own;
+    // Never connected (a discovered partner): its AGs are the ones whose replicas include its name
+    const name = i.ServerName || i.ConnectionName, out = [], seen = new Set();
+    (d.inventory?.ags || []).forEach((a) => { if (!seen.has(a.AgName) && (a.Replicas || '').split(',').some((x) => x.trim().replace(/\s*\(\w+\)$/, '') === name)) { seen.add(a.AgName); out.push({ ...a, InstanceId: id, LocalRole: null, inferred: true }); } });
+    d.ags.forEach((g) => { if (!seen.has(g.name) && g.replicas.some((r) => r.ReplicaServerName === name)) { seen.add(g.name); out.push({ InstanceId: id, AgName: g.name, LocalRole: null, Replicas: null, DatabaseCount: null, SeenAt: g.snapshot.CollectedAt, inferred: true }); } });
+    return out;
+  }
+  const monitoredAg = (d, name) => (d.inventory?.monitoredAgs || []).includes(name) ? d.ags.find((x) => x.name === name) : null;
+  // This instance's role in an AG: the monitor's latest snapshot first (fresher), then what the inventory check saw
+  function roleOf(d, i, agName) {
+    const me = i.ServerName || i.ConnectionName;
+    const live = monitoredAg(d, agName)?.replicas.find((r) => r.ReplicaServerName === me)?.Role;
+    const seen = live || agsOfInstance(d, i.InstanceId).find((a) => a.AgName === agName)?.LocalRole;
+    if (seen) return seen;
+    // Not seen directly: if the AG's primary is known and is another replica, this one is a secondary
+    const p = agPrimaryName(d, agName);
+    return p && p !== me && agReplicaNames(d, agName).includes(me) ? 'SECONDARY' : null;
+  }
+  // The AG's primary, from the monitor's snapshot or from the instance that reported itself PRIMARY
+  function agPrimaryName(d, agName) {
+    const snap = monitoredAg(d, agName)?.replicas.find((r) => r.Role === 'PRIMARY')?.ReplicaServerName;
+    if (snap) return snap;
+    const row = (d.inventory?.ags || []).find((a) => a.AgName === agName && a.LocalRole === 'PRIMARY');
+    return row ? (d.inventory.instances || []).find((x) => x.InstanceId === row.InstanceId)?.ServerName || null : null;
+  }
+  const agReplicaNames = (d, agName) => [...new Set((d.inventory?.ags || []).filter((a) => a.AgName === agName)
+    .flatMap((a) => (a.Replicas || '').split(',').map((x) => x.trim().replace(/\s*\(\w+\)$/, '')).filter(Boolean)))];
+  const instanceByServer = (d, name) => instancesOf(d).find((x) => x.ServerName === name || x.ConnectionName === name);
+  // Every replica of an AG, with its role: from the monitor's snapshot when the AG is monitored, else from the inventory
+  function agMembers(d, agName) {
+    const m = new Map();
+    (d.inventory?.ags || []).filter((a) => a.AgName === agName).forEach((a) => {
+      (a.Replicas || '').split(',').map((x) => x.trim()).filter((x) => /\w/.test(x)).forEach((x) => {
+        const mt = x.match(/^(.*?)\s*\((\w+)\)$/); const name = mt ? mt[1] : x;
+        if (!m.has(name)) m.set(name, { name, mode: mt ? mt[2] : null, role: null, health: null, conn: null });
+      });
+      const inst = (d.inventory.instances || []).find((x) => x.InstanceId === a.InstanceId);
+      if (inst?.ServerName) { const e = m.get(inst.ServerName) || { name: inst.ServerName, mode: null }; e.role = e.role || a.LocalRole; m.set(inst.ServerName, e); }
+    });
+    const snap = monitoredAg(d, agName);
+    snap?.replicas.forEach((r) => {
+      const e = m.get(r.ReplicaServerName) || { name: r.ReplicaServerName };
+      Object.assign(e, { role: r.Role || e.role, mode: short(r.AvailabilityMode), health: r.SynchronizationHealth, conn: r.ConnectedState, reachable: r.IsReachable });
+      m.set(r.ReplicaServerName, e);
+    });
+    const pName = agPrimaryName(d, agName);
+    m.forEach((e) => { if (!e.role && pName) e.role = e.name === pName ? 'PRIMARY' : 'SECONDARY'; });
+    return [...m.values()].map((e) => ({ ...e, inst: instanceByServer(d, e.name) }))
+      .sort((a, b) => (a.role === 'PRIMARY' ? 0 : 1) - (b.role === 'PRIMARY' ? 0 : 1) || a.name.localeCompare(b.name));
+  }
+  // Only the primary of a monitored AG opens its command center
+  const primaryOf = (d, i) => agsOfInstance(d, i.InstanceId).map((a) => a.AgName).find((ag) => monitoredAg(d, ag) && roleOf(d, i, ag) === 'PRIMARY') || null;
+  function sideStatus(i, d, role) {
+    const k = INV[i.Status] || { tone: 'info', dot: 'stale', text: i.Status };
+    if (i.Status === 'NeedsAddress' && role) return { dot: role === 'PRIMARY' ? 'primary' : 'secondary', tone: 'warn', text: 'add its address to connect' };
+    if (i.Status === 'Available') {
+      if (role === 'PRIMARY') return { dot: 'primary', tone: '', text: '' };
+      if (role) return { dot: 'secondary', tone: '', text: '' };
+      const n = agsOfInstance(d, i.InstanceId).length; return { dot: n ? 'healthy' : 'standalone', tone: '', text: n ? '' : 'no AG' };
+    }
+    if (i.Status === 'NotAvailable' || i.Status === 'PossiblyDecommissioned') return { dot: k.dot, tone: 'crit', text: `${k.text}, last seen ${i.LastSeenAt ? ago(i.LastSeenAt) : 'never'}` };
+    return { dot: k.dot, tone: k.tone === 'warn' ? 'warn' : '', text: k.text };
+  }
+  function sideItem(d, i, agName) {
+    const role = agName ? roleOf(d, i, agName) : null;
+    const st = sideStatus(i, d, role);
+    // The primary of a monitored AG, answering: its green Open button opens the command center
+    const opens = agName && role === 'PRIMARY' && i.Status === 'Available' && monitoredAg(d, agName) ? agName : null;
+    const sub = [role ? role.toLowerCase() : '', i.ServerName && i.ServerName !== i.ConnectionName ? i.ConnectionName : '', st.text].filter(Boolean).join(', ');
+    const current = state.view === 'instance' && state.sel === i.InstanceId;
+    return `<div class="row"><button type="button" class="it" data-inst="${i.InstanceId}" aria-current="${current}"
+        title="${role === 'PRIMARY' ? 'Primary: click for its details (and to remove it)' : role ? `Secondary of ${esc(agName)}: click to see the AG and its primary` : 'Click for details'}">
+      <span class="dot ${st.dot}"></span><span><div class="nm">${esc(nameOf(i))}</div>${sub ? `<div class="sb ${st.tone}">${esc(sub)}</div>` : ''}</span></button>
+      ${opens ? `<button type="button" class="go" data-ag="${esc(opens)}" title="Open the ${esc(opens)} command center">Open</button>` : ''}</div>`;
+  }
+  function renderSideList(d) {
+    const box = $('#sidelist'); if (!box) return;
+    const q = state.q.trim().toLowerCase();
+    if (!d.inventory) {
+      // Inventory not installed: list the AGs the monitor collects, so the left pane is never empty
+      box.innerHTML = `<div class="sec">Availability groups</div>${d.ags.map((a) => `<button type="button" class="it" data-ag="${esc(a.name)}" aria-current="${state.view === 'ag' && state.ag === a.name}">
+          <span class="dot ${agStatus(a)}"></span><span><div class="nm">${esc(a.displayName)}</div><div class="sb">${a.replicas.length} replicas, primary ${esc(a.snapshot.PrimaryReplica || 'none')}</div></span></button>`).join('')}
+        <div class="empty">Install the instance inventory to list every instance here, with or without an AG.</div>`;
+      return;
+    }
+    const all = instancesOf(d).filter((i) => !q || [i.ConnectionName, i.DisplayName, i.ServerName, i.Environment, i.IpAddress, i.HostName,
+      ...agsOfInstance(d, i.InstanceId).map((a) => a.AgName)].some((v) => (v || '').toString().toLowerCase().includes(q)));
+    const rolePos = (r) => r === 'PRIMARY' ? 0 : r ? 1 : 2;
+    // An AG's environment: its primary's, else any member's that has one
+    const agEnv = (ag, members) => (members.find((i) => roleOf(d, i, ag) === 'PRIMARY' && i.Environment) || members.find((i) => i.Environment))?.Environment || '';
+    const groups = new Map();
+    all.forEach((i) => agsOfInstance(d, i.InstanceId).forEach((a) => { if (!groups.has(a.AgName)) groups.set(a.AgName, []); if (!groups.get(a.AgName).includes(i)) groups.get(a.AgName).push(i); }));
+    const noAg = all.filter((i) => !agsOfInstance(d, i.InstanceId).length);
+    const envs = new Map();
+    const bucket = (e) => { const k = (e || '').trim(); const key = k.toLowerCase();
+      if (!envs.has(key)) envs.set(key, { name: k || 'Not set', rank: envRank(k), ags: [], solo: [], attention: [] }); return envs.get(key); };
+    groups.forEach((members, ag) => bucket(agEnv(ag, members)).ags.push([ag, members]));
+    noAg.forEach((i) => (i.Status === 'Available' ? bucket(i.Environment).solo : bucket(i.Environment).attention).push(i));
+    let html = `<button type="button" class="it all" data-view="instances" aria-current="${state.view === 'instances'}"><span class="dot ${invSummary(d.inventory).dot}"></span><span><div class="nm">Overview: all instances</div><div class="sb">${esc(knownLine(d))}</div></span></button>`;
+    [...envs.values()].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name)).forEach((env) => {
+      const n = new Set([...env.ags.flatMap(([, m]) => m), ...env.solo, ...env.attention]).size;
+      html += `<div class="envh"><b>${esc(env.name)}</b><span>${n} ${n === 1 ? 'instance' : 'instances'}</span></div>`;
+      if (env.ags.length) {
+        html += `<div class="sec">Availability groups</div>`;
+        env.ags.sort((a, b) => a[0].localeCompare(b[0])).forEach(([ag, members]) => {
+          const cov = coverage(d, ag), mon = !!monitoredAg(d, ag);
+          members.sort((x, y) => rolePos(roleOf(d, x, ag)) - rolePos(roleOf(d, y, ag)) || nameOf(x).localeCompare(nameOf(y)));
+          html += `<div class="agblk" aria-current="${state.view === 'ag' && state.ag === ag}"><div class="agh"><b>${esc(ag)}</b>
+              ${mon ? `<span title="AG health comes from the primary. Connected: replicas the monitor reaches itself.">${cov.con} of ${cov.total} connected</span>`
+                    : canChange() ? `<button type="button" class="startmon" data-monitor="${esc(ag)}" title="Collect this AG's health every minute, with alerts and a command center">Start monitoring</button>` : '<span>not monitored</span>'}</div>
+            ${members.map((i) => sideItem(d, i, ag)).join('')}</div>`;
+        });
+      }
+      if (env.solo.length) html += `<div class="sec">Standalone (no AG)</div>${env.solo.sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map((i) => sideItem(d, i)).join('')}`;
+      if (env.attention.length) html += `<div class="sec">Needs attention</div>${env.attention.map((i) => sideItem(d, i)).join('')}`;
+    });
+    if (!all.length) html += `<div class="empty">${q ? 'No instance matches.' : 'No instances registered yet.'}</div>`;
+    box.innerHTML = html;
+  }
+  function renderSide(d) {
+    if (!$('#sidelist')) {
+      // Built once, so the search box keeps its text and focus through the 15-second refresh
+      $('#side').innerHTML = `<div class="hd"><b>SQL Server instances</b><ul class="legend"><li><span class="dot primary"></span>Primary</li><li><span class="dot secondary"></span>Secondary</li><li><span class="dot standalone"></span>Standalone (no AG)</li><li><span class="dot critical"></span>Not answering</li></ul>
+          <input type="search" id="sideq" placeholder="Search name, IP, AG or environment" aria-label="Search instances">
+          ${canChange() ? '<button type="button" class="addbtn" data-view="add">+ Add instance</button>' : ''}</div>
+        <div id="sidelist"></div>
+        ${canChange() ? `<div class="me"><span class="av" aria-hidden="true" style="background:${avatarColor(state.svc.user)}">${esc((state.svc.user || '?').charAt(0).toUpperCase())}</span><div title="Every add, remove and stop is recorded under this name">Logged on as <b>${esc(state.svc.user)}</b></div></div>`
+          : `<div class="me ro"><span class="av" aria-hidden="true">&#8211;</span><div><b>Read-only</b><span style="font-size:11.5px">${state.staleKey ? 'This tab is from before the service restarted. Close it and run ops\\Start-AgCommandCenter.ps1' : /^https?:$/.test(location.protocol) ? 'Reopen with ops\\Start-AgCommandCenter.ps1 to make changes' : 'Opened as a file: run ops\\Start-AgCommandCenter.ps1'}</span></div></div>`}`;
+      $('#sideq').addEventListener('input', (e) => { state.q = e.target.value; renderSideList(state.data); });
+    }
+    renderSideList(d);
+  }
+
+  // ---- right pane: one instance's details -------------------------------------------------
+  // The AGs this instance can open: only those it is the primary of
+  function monitoredAgsOf(d, id) {
+    const i = (d.inventory?.instances || []).find((x) => x.InstanceId === id);
+    return i ? agsOfInstance(d, id).filter((a) => monitoredAg(d, a.AgName) && roleOf(d, i, a.AgName) === 'PRIMARY') : [];
+  }
+  function instancePage(d, id) {
+    const i = (d.inventory?.instances || []).find((x) => x.InstanceId === id);
+    if (!i) return null;
+    state.cmds = {};
+    const k = INV[i.Status] || { tone: 'info', dot: 'stale', text: i.Status };
+    const ags = agsOfInstance(d, id), mon = new Set(d.inventory.monitoredAgs || []), openable = monitoredAgsOf(d, id);
+    const ctlName = d.inventory.controller ? psq(d.inventory.controller) : '<controller>';
+    const down = i.Status === 'NotAvailable' || i.Status === 'PossiblyDecommissioned';
+    const banner = down ? `<div class="verdict crit"><h2><span class="tone-crit">${esc(k.text)} since ${esc(whenUtc(i.NotAvailableSince))}.</span></h2>
+          <p>Last seen ${i.LastSeenAt ? `${esc(ago(i.LastSeenAt))} (${esc(whenUtc(i.LastSeenAt))})` : 'never'}. ${i.Status === 'PossiblyDecommissioned' ? 'Confirm with Infra, then remove it with a reason.' : `Stopped, unreachable, or decommissioned without notice. Flagged as possibly decommissioned after ${i.DecommissionAfterHours ?? 24} h.`}${i.LastError ? `<br><span style="font-size:12.5px">${esc(i.LastError)}</span>` : ''}</p></div>`
+      : i.Status === 'LoginFailed' ? `<div class="verdict warn"><h2><span class="tone-warn">Answers, but refuses its sign-in.</span></h2><p>It is up: check the login's access, or add it again with the right login.${i.LastError ? `<br>${esc(i.LastError)}` : ''}</p></div>`
+      : i.Status === 'NeedsAddress' ? `<div class="verdict warn"><h2><span class="tone-warn">Found in an AG, but its name does not connect from here.</span></h2><p>Found via ${esc(i.DiscoveredVia || 'an AG')}. Add it with the address that connects (host or host,port): it then merges with this entry.</p></div>`
+      : i.Status === 'NotChecked' ? `<div class="verdict warn"><h2><span class="tone-warn">Not checked yet.</span></h2><p>The monitor checks it on its next pass.</p></div>` : '';
+    const ip = i.IpAddress ? `${esc(i.IpAddress)}${i.TcpPort ? `, port ${esc(i.TcpPort)}` : ''} <span class="sm">as the instance reports it</span>` : '<span class="sm">not reported yet</span>';
+    const auth = esc(signInOf(i));
+    const agHtml = ags.length ? ags.map((a) => {
+        const isMon = !!monitoredAg(d, a.AgName), myRole = roleOf(d, i, a.AgName), members = agMembers(d, a.AgName);
+        const prim = members.find((x) => x.role === 'PRIMARY');
+        state.cmds['mon-' + a.AgName] = `.\\ops\\Register-AgHealthMonitor.ps1 -AgName ${psq(a.AgName)} -Replica ${members.map((x) => psq(x.inst?.ConnectionName || x.name)).join(',')} -ControlInstance ${ctlName} -RunNow`;
+        const rows = members.map((x) => {
+          const isP = x.role === 'PRIMARY', me = x.name === (i.ServerName || i.ConnectionName);
+          const state_ = x.reachable === false ? 'unreachable' : x.conn === 'DISCONNECTED' ? 'disconnected' : x.health ? words(x.health) : '–';
+          return `<tr class="${me ? 'me' : ''}"><td><span class="rl ${isP ? 'p' : 's'}"><span class="dot ${isP ? 'primary' : 'secondary'}"></span>${esc(x.name)}</span>${me ? ' <span class="tag" style="margin-left:4px">this instance</span>' : ''}</td>
+            <td>${isP ? 'Primary' : x.role ? 'Secondary' : 'role unknown'}</td><td>${esc(x.mode || '–')}</td><td>${esc(state_)}</td>
+            <td>${me ? `<span style="font-family:var(--mono);font-size:12.5px">${esc(i.ConnectionName)}</span>`
+                 : x.inst ? `<button type="button" class="linkbtn" data-inst="${x.inst.InstanceId}" style="font-family:var(--mono);font-size:12.5px" title="Open ${esc(nameOf(x.inst))}">${esc(x.inst.ConnectionName)}</button>`
+                 : '<span class="sm" style="color:var(--faint)">not registered</span>'}</td>
+            </tr>`;
+        }).join('');
+        const lead = myRole === 'PRIMARY' ? `${esc(nameOf(i))} is the primary of ${esc(a.AgName)}.`
+          : myRole ? `${esc(nameOf(i))} is a secondary of ${esc(a.AgName)}. A secondary has no command center of its own: open the primary's${prim ? `, ${esc(prim.name)}` : ''}.`
+          : `Member of ${esc(a.AgName)}; role unknown until it answers.`;
+        return `<div class="agbox"><div class="t"><b>${esc(a.AgName)}</b>
+            <span class="tag" style="margin:0">${esc((myRole || 'role unknown').toLowerCase())} here</span>
+            ${isMon ? '<span class="tag ok" style="margin:0">monitored</span>' : '<span class="tag warn" style="margin:0">not monitored</span>'}
+            ${isMon && canChange() && myRole === 'PRIMARY' ? `<button type="button" class="openbtn" data-ask="ag" data-key="${id}|${esc(a.AgName)}">Stop monitoring</button>` : ''}
+            ${isMon ? `<button type="button" class="openbtn go" data-ag="${esc(a.AgName)}">${myRole === 'PRIMARY' ? 'Open command center' : `Open the primary's command center${prim ? ` (${esc(prim.name)})` : ''}`}</button>`
+                    : !down ? (canChange() ? `<button type="button" class="openbtn" data-monitor="${esc(a.AgName)}">Start monitoring ${esc(a.AgName)}</button>`
+                                           : `<button type="button" class="openbtn" data-cmd="mon-${esc(a.AgName)}">Copy the command to monitor it</button>`) : ''}</div>
+          <div class="r">${lead}${a.DatabaseCount != null ? ` ${a.DatabaseCount} ${a.DatabaseCount === 1 ? 'database' : 'databases'}.` : ''}${down ? ` Last known, ${esc(ago(a.SeenAt))}.` : ''}${a.inferred ? ' Known from the AG itself: this instance has not connected from here yet.' : ''}</div>
+          <table class="mem"><thead><tr><th>Replica</th><th>Role</th><th>Commit</th><th>Health</th><th>Address</th></tr></thead><tbody>${rows}</tbody></table>
+          ${state.pending && state.pending.inst === id && state.pending.kind === 'ag' && state.pending.ag === a.AgName ? pendingBar() : ''}</div>`;
+      }).join('')
+      : `<p class="sub" style="margin:6px 0 0">${i.Status === 'Available' ? `No AG on this instance${i.HadrEnabled === false ? ': Always On is not enabled' : ''}.` : 'Unknown until it connects.'}</p>`;
+    state.cmds['rm'] = `Remove-AgInstance -ControlInstance ${ctlName} -ControlCredential (Get-AgHealthSecret AgControl) -ConnectionName ${psq(i.ConnectionName)} -Reason '<why, e.g. Decommissioned by Infra, CHG...>'`;
+    document.title = `${nameOf(i)} | ${d.brand?.product || 'Always On Command Center'}`;
+    return `<div class="icard ${openable.length ? 'openable' : ''}" data-open="${id}" ${openable.length ? 'title="Double-click to open the command center"' : ''}>
+      <div class="agtitle"><h1>${esc(nameOf(i))}${i.ServerName && i.ServerName !== i.ConnectionName ? ` <span class="kind">${esc(i.ConnectionName)}</span>` : ''}${i.Environment ? `<span class="tag">${esc(i.Environment)}</span>` : ''}${canChange() && i.Status === 'Available' ? `<button type="button" class="flowbtn" style="margin-left:auto" data-tl-inst="${i.InstanceId}">Logs and events</button>` : ''}</h1>
+        <p class="facts"><span class="dot ${i.Status === 'Available' && !ags.length ? 'standalone' : k.dot}" style="display:inline-block;margin-right:6px"></span>${esc(i.Status === 'Available' ? (ags.length ? 'Available' : 'Available, no AG') : k.text)}. Checked ${esc(ago(i.LastCheckedAt))}.</p></div>
+      ${banner}
+      <div class="grid-2">
+        <section class="panel"><h2>Instance</h2>
+          <dl class="facts">
+            <dt>Instance</dt><dd><span style="font-family:var(--mono);font-size:13px">${esc(i.ConnectionName)}</span></dd>
+            <dt>Server name</dt><dd>${i.ServerName ? `${esc(i.ServerName)} <span class="sm">@@SERVERNAME</span>` : '–'}</dd>
+            <dt>Host</dt><dd>${esc(i.HostName || '–')}</dd>
+            <dt>IP address</dt><dd>${ip}</dd>
+            <dt>Environment</dt><dd>${esc(i.Environment || '–')}</dd>
+            <dt>Version</dt><dd>${esc(i.ProductVersion || '–')}${i.Edition ? ` <span class="sm">${esc(i.Edition)}</span>` : ''}</dd>
+            <dt>Last seen</dt><dd>${i.LastSeenAt ? `${esc(ago(i.LastSeenAt))} <span class="sm">${esc(whenUtc(i.LastSeenAt))}</span>` : 'never'}</dd>
+            <dt>Signs in with</dt><dd>${auth}</dd>
+            <dt>Log reader</dt><dd>${i.LogReader === 'Installed' ? 'Installed: Logs and events can read its error log, Agent log and job history'
+              : i.LogReader === 'NoPermission' ? '<span style="color:var(--warn)">Installed, but this sign-in has no EXECUTE on it</span><span class="hint"> add the instance again with the log reader ticked</span>'
+              : i.LogReader === 'Missing' ? '<span style="color:var(--warn)">Not installed</span><span class="hint"> Logs and events shows only its Extended Events. Add it again with "Install the log reader" ticked.</span>'
+              : '<span class="hint">Not checked yet</span>'}</dd>
+            <dt>Added</dt><dd>${i.Source === 'Discovered' ? `discovered via ${esc(i.DiscoveredVia || '?')}` : `by ${esc(i.AddedBy)}`}, ${esc((i.AddedAt || '').slice(0, 10))}</dd>
+            ${i.Notes ? `<dt>Notes</dt><dd>${esc(i.Notes)}</dd>` : ''}
+          </dl></section>
+        <section class="panel"><h2>Availability groups</h2>${agHtml}
+          ${openable.length ? `<p class="hint">Primary of ${esc(openable[0].AgName)}: click it in the list, or double-click this page, to open its command center.</p>` : ''}</section>
+      </div>
+      <section class="panel" style="margin-top:16px"><h2>Remove from monitoring</h2>${canChange() ? (() => {
+          const plan = removalPlan(d, id);
+          if (plan && !plan.allowed) {
+            const v = plan.via.find((x) => x.primary), pi = v ? instanceByServer(d, v.primary) : null;
+            return `<p class="sub">${esc(nameOf(i))} is a secondary of ${plan.via.map((x) => esc(x.ag)).join(' and ')}. A secondary is removed from its primary${v ? `, <b>${esc(v.primary)}</b>` : ''}: that removes the AG with all its replicas.</p>
+              ${pi ? `<div class="rmrow"><button type="button" data-inst="${pi.InstanceId}">Go to ${esc(nameOf(pi))}</button></div>` : ''}`;
+          }
+          const label = plan ? planLabel(plan) : '';
+          if (!label) return '<p class="sub">Nothing to remove here: this instance stays because of the AGs it is a replica of.</p>';
+          return `<p class="sub">${plan.stop.length ? `Stops monitoring ${plan.stop.map(esc).join(' and ')} and removes ${plan.remove.length ? plan.remove.map((x) => esc(nameOf(x))).join(', ') : 'no instance'}${plan.keep.length ? `; ${plan.keep.map((k) => esc(nameOf(k.inst))).join(', ')} ${plan.keep.length === 1 ? 'stays' : 'stay'} for ${[...new Set(plan.keep.flatMap((k) => k.other))].map(esc).join(' and ')}` : ''}.` : 'The monitor stops checking this instance.'} You are asked to confirm first; who did it and when is kept.</p>
+            <div class="rmrow"><button type="button" class="danger" data-ask="inst" data-key="${id}">${esc(label)}</button></div>
+            ${state.pending && state.pending.inst === id && state.pending.kind === 'inst' ? pendingBar() : ''}`;
+        })()
+        : '<p class="sub">Read-only: reopen the dashboard with ops\\Start-AgCommandCenter.ps1 to remove it.</p>'}</section>
+    </div>`;
+  }
+
+  // ---- page -------------------------------------------------------------------------------
+  // The header's Refresh button ends exactly where the cards below it end
+  function alignHeader() {
+    const m = $('#main'), h = document.querySelector('header.top'); if (!m || !h) return;
+    const pr = parseFloat(getComputedStyle(m).paddingRight) || 0;
+    const edge = m.getBoundingClientRect().right - pr;
+    h.style.paddingRight = Math.max(12, document.documentElement.clientWidth - edge) + 'px';
+  }
+  window.addEventListener('resize', alignHeader);
+  function render() {
+    const d = state.data;
+    if (!d) { onboarding(null); return; }
+    if (!d.ags) d.ags = [];
+    const hh = document.querySelector('header.top')?.offsetHeight; if (hh) document.documentElement.style.setProperty('--hh', hh + 'px');
+    alignHeader();
+    renderHeader(d);
+    renderSide(d);
+    renderMain(d);
+    alignHeader();   // again: the page's scrollbar may have appeared
+  }
+  function renderMain(d) {
+    if (state.view === 'timeline') {
+      if (!canChange() || !state.tl) { state.view = state.tl?.back?.view || 'instances'; }
+      else { if (!$('#tlpage')) { $('#main').innerHTML = timelinePage(); wireTimeline(); tlDraw(); } return; }
+    }
+    if (state.view === 'add') {
+      if (!canChange()) { state.view = 'instances'; }
+      else { if (!$('#addform')) { $('#main').innerHTML = addPage(); wireAddForm(); } return; }   // never redrawn while being filled in
+    }
+    if (state.pending && document.querySelector('.confirm') && !state.forceDraw) return;
+    state.forceDraw = false;
+    const scrollY = window.scrollY;
+    const age = (Date.now() - ms(d.generatedAt)) / 60000;
+    const stale = !(age < staleMin()) ? `<div class="banner">This data is ${esc(dur(age * 60))} old. Check that the scheduled task "AG Health Monitor" is running.</div>` : '';
+    if (state.view === 'instance') {
+      const page = instancePage(d, state.sel);
+      if (page) {
+        // A reason being typed survives the 15-second refresh
+        const why = $('#rm-why')?.value || '';
+        $('#main').innerHTML = stale + (state.flash ? `<div class="banner" style="border-color:#1e6e5a;color:var(--ok);background:#12332b">${esc(state.flash)}</div>` : '') + page;
+        state.flash = null;
+        if (why && $('#rm-why')) $('#rm-why').value = why;
+        window.scrollTo(0, scrollY); return;
+      }
+      state.view = d.inventory ? 'instances' : 'ag';
+    }
+    const flash = state.flash ? `<div class="banner" style="border-color:#1e6e5a;color:var(--ok);background:#12332b">${esc(state.flash)}</div>` : '';
+    if (state.view === 'instances') { $('#main').innerHTML = stale + flash + instancesPage(d); state.flash = null; window.scrollTo(0, scrollY); return; }
+    if (!d.ags.length) { onboarding('The data file has no AGs yet: the monitor has not stored a snapshot.'); return; }
+    const vis = d.ags.filter((a) => !state.hidden.has(a.name) && a.visible);
+    if (!vis.some((a) => a.name === state.ag)) state.ag = (vis[0] || d.ags[0]).name;
+    const ag = d.ags.find((a) => a.name === state.ag);
+    const view = replicaView(ag), v = verdict(ag, view);
+    const dbCount = new Set(ag.databases.map((x) => x.DatabaseName)).size;
+    const crit = ag.alerts.filter((a) => a.Severity === 'Critical').length;
+    document.title = `${crit ? `(${crit}) ` : ''}${ag.displayName}: Always On availability group | ${d.brand?.product || 'Always On Command Center'}`;
+    $('#main').innerHTML = `${stale}
+      <div class="agtitle"><h1>${esc(ag.displayName)} <span class="kind">Always On availability group</span>${ag.environment ? `<span class="tag">${esc(ag.environment)}</span>` : ''}</h1>
+        <p class="facts">${view.length} replicas, ${dbCount} ${dbCount === 1 ? 'database' : 'databases'}, primary ${(() => { const pi = d.inventory && ag.snapshot.PrimaryReplica ? instanceByServer(d, ag.snapshot.PrimaryReplica) : null;
+          return pi ? `<button type="button" class="linkbtn" data-inst="${pi.InstanceId}" title="Instance details: IP, host, version">${esc(ag.snapshot.PrimaryReplica)}</button>` : esc(ag.snapshot.PrimaryReplica || 'none'); })()}.
+          ${d.inventory ? (() => { const c = coverage(d, ag.name); return `<span title="AG health comes from the primary. Direct connection is the monitor reaching a replica itself: needed for that replica's own checks (suspend reason, error log, redo blockers).">Direct connection: ${c.con} of ${c.total} replicas.</span>`; })() : ''} ${ag.alerts.length ? `${ag.alerts.length} open ${ag.alerts.length === 1 ? 'incident' : 'incidents'}.` : 'No open incidents.'}</p></div>
+      <div class="verdict ${v.tone}"><h2>${v.h}</h2><p>${v.p}</p>
+        ${v.rows.length ? `<ul class="vlist">${v.rows.map((r) => `<li><span class="dot ${r.tone === 'ok' ? 'healthy' : r.tone === 'crit' ? 'critical' : 'warning'}"></span>
+          <b>${esc(r.v.r.ReplicaServerName)}</b><span class="mode">${r.sync ? 'synchronous' : 'asynchronous'}</span>
+          <span class="say">${r.say}</span>${r.notes.join('')}</li>`).join('')}</ul>` : ''}</div>
+      ${state.flow ? flowPanel(ag, view) : ''}
+      <div class="grid"><section class="panel"><h2>Replica topology and log flow<span style="float:right;display:flex;gap:8px">${canChange() ? `<button type="button" class="flowbtn" data-tl-ag="${esc(ag.name)}">Logs and events</button>` : ''}<button type="button" class="flowbtn" data-flow="1" aria-pressed="${state.flow ? 'true' : 'false'}">${state.flow ? 'Hide data flow' : 'Data flow'}</button></span></h2><p class="sub">Log flows from the primary, ${esc(ag.snapshot.PrimaryReplica || 'none')}, to each secondary. The dots move faster when more log is moving, and stop when it stops.</p>${topology(view)}${dbTable(view)}</section>${side(ag, view)}</div>
+      <section class="panel" id="logpanel" style="margin-top:16px">${logPanel(view)}</section>
+      ${incidents(ag)}
+      <div class="grid-2">${timeline(ag)}${drift(ag)}</div>
+      ${resolved(ag)}`;
+    window.scrollTo(0, scrollY);
+    if (state.goAlert) {   // opened from an alert email: open that incident and bring it into view
+      const id = state.goAlert; state.goAlert = null;
+      if (ag.alerts.some((a) => a.AlertId === id)) {
+        state.open.add(id);
+        const el = document.querySelector(`.inc[data-id="${id}"]`);
+        if (el) { el.classList.add('open', 'flash'); el.querySelector('button.head')?.setAttribute('aria-expanded', 'true');
+          el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -(document.querySelector('header.top')?.offsetHeight || 0) - 12);
+          setTimeout(() => el.classList.remove('flash'), 2500); }
+      } else {
+        $('#main').insertAdjacentHTML('afterbegin', `<p class="hashnote">Alert ${id} is no longer open. It is under Resolved in the last 24 hours, below.</p>`);
+      }
+    }
+    ag.alerts.forEach((a) => state.seen.add(a.AlertId));
+    state.first = false;
+  }
+  function onboarding(reason) {
+    $('#main').innerHTML = `<div class="onboard"><h1>Waiting for the monitor</h1>
+      <p>${esc(reason || 'This page reads data.js from its own folder, and that file is not there yet.')}</p>
+      <p>If you opened the copy in the repo, open the live one instead: the monitor keeps it, with its data, in
+      <code>%LOCALAPPDATA%\AlwaysOnCommandCenter\dashboard\index.html</code>.</p>
+      <p>The scheduled monitor writes it every minute. To write it now, run:</p>
+      <pre>Import-Module C:\\Labs\\AgSync\\AgHealth\\AgHealth.psm1
+Export-AgDashboardData -ControlInstance 'localhost,14340' -ControlCredential (Get-AgHealthSecret AgControl)</pre>
+      <p>This page checks again every 15 seconds.</p></div>`;
+  }
+
+  // ---- data: re-read data.js every 15 seconds (a script tag works from a file, fetch does not) ----
+  function load(force) {
+    const s = document.createElement('script');
+    s.src = window.__demoSrc ? window.__demoSrc() : 'data.js?t=' + Date.now();
+    s.onload = () => {
+      s.remove();
+      const d = window.AOCC_DATA;
+      if (!d) return;
+      // Same file as last time: keep the page (and its animation) as it is
+      if (!force && state.data && d.generatedAt === state.data.generatedAt) return;
+      state.data = d; render();
+    };
+    s.onerror = () => { s.remove(); if (!state.data) onboarding(null); else render(); };
+    document.head.appendChild(s);
+  }
+
+  // ---- interaction --------------------------------------------------------------------------
+  function selectAg(name) { state.view = 'ag'; store.set('view', 'ag'); state.ag = name; store.set('ag', name); state.first = true; window.scrollTo(0, 0); render(); }
+  function selectInstance(id) {
+    state.view = 'instance'; state.sel = id; store.set('view', 'instance'); store.set('sel', id);
+    // Only the highlight changes in the list (no rebuild), so a double-click lands on the same element
+    document.querySelectorAll('#sidelist .it').forEach((b) => b.setAttribute('aria-current', String(b.dataset.inst != null && Number(b.dataset.inst) === id)));
+    document.querySelectorAll('#sidelist .agblk').forEach((b) => b.setAttribute('aria-current', 'false'));
+    window.scrollTo(0, 0); renderHeader(state.data); renderMain(state.data);
+  }
+  function openInstance(id) {
+    const ags = monitoredAgsOf(state.data, id);
+    if (ags.length) selectAg(ags[0].AgName); else selectInstance(id);
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-jump],[data-tl-ag],[data-tl-inst],[data-tl-alert],[data-tl-back],[data-tlr],[data-tl-read],[data-tl-more],[data-tlrow],[data-tli],[data-frange],[data-fapply],[data-flow],[data-ask],[data-confirm],[data-monitor],[data-hide],[data-show],[data-inst],[data-ag],[data-view],[data-cmd],[data-copy],.inc > button.head');
+    if (!t) return;
+    if (t.dataset.jump) { document.getElementById(t.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (t.dataset.tlAg) { const a = state.data.ags.find((x) => x.name === t.dataset.tlAg); openTimeline({ ag: t.dataset.tlAg, label: a ? a.displayName : t.dataset.tlAg }); return; }
+    if (t.dataset.tlInst) { const i = instancesOf(state.data).find((x) => x.InstanceId === Number(t.dataset.tlInst)); openTimeline({ instanceId: Number(t.dataset.tlInst), label: i ? nameOf(i) : 'instance' }); return; }
+    if (t.dataset.tlAlert) { const [ag, at] = t.dataset.tlAlert.split('|'), a = state.data.ags.find((x) => x.name === ag), at0 = Number(at);
+      openTimeline({ ag, label: a ? a.displayName : ag }, at0 - 900000, Math.min(Date.now(), at0 + 900000), at0); return; }
+    if (t.dataset.tlBack) { const b = state.tl.back; state.view = b.view; state.ag = b.ag; state.sel = b.sel; state.tl = null; $('#main').innerHTML = ''; render(); return; }
+    if (t.dataset.tlr) { const tl = state.tl; tl.range = t.dataset.tlr; document.querySelectorAll('[data-tlr]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+      $('#tl-custom').hidden = tl.range !== 'custom'; if (tl.range !== 'custom') { tl.anchor = null; tlRead(); } return; }
+    if (t.dataset.tlRead) { const tl = state.tl;
+      if (tl.range === 'custom') { const f = Date.parse($('#tlf').value + (($('#tlf').value.length === 16) ? ':00Z' : 'Z')), to = Date.parse($('#tlt').value + (($('#tlt').value.length === 16) ? ':00Z' : 'Z'));
+        if (isNaN(f) || isNaN(to) || to <= f) { $('#tlt').setCustomValidity('The end must be after the start'); $('#tlt').reportValidity(); return; }
+        if (to - f > 7 * 86400000) { $('#tlt').setCustomValidity('Choose 7 days or less'); $('#tlt').reportValidity(); return; }
+        $('#tlt').setCustomValidity(''); tl.fromMs = f; tl.toMs = to; }
+      tlRead(); return; }
+    if (t.dataset.tlMore) { state.tl.limit += 400; tlDraw(); return; }
+    if (t.dataset.tlrow != null || t.dataset.tli != null) { const tl = state.tl, n = Number(t.dataset.tlrow ?? t.dataset.tli), ev = tl.view[n];
+      if (t.dataset.tlrow != null && tl.sel === n) { if (tl.open.has(n)) tl.open.delete(n); else tl.open.add(n); }
+      tl.sel = n; tl.anchor = atOf(ev); if (t.dataset.tli != null) tl.scrollTo = tl.groupOf ? tl.groupOf[n] : n; tlDraw(); return; }
+    if (t.dataset.frange) {
+      state.flowRange = t.dataset.frange;
+      if (t.dataset.frange === 'custom' && !state.flowFrom) { state.flowTo = Math.floor(Date.now() / 60000) * 60000; state.flowFrom = state.flowTo - 3 * 3600000; }
+      render(); return;
+    }
+    if (t.dataset.fapply) {
+      const f = Date.parse($('#ff').value + ':00Z'), to = Date.parse($('#ft').value + ':00Z');
+      if (isNaN(f) || isNaN(to) || to <= f) { $('#ft').setCustomValidity('The end must be after the start'); $('#ft').reportValidity(); return; }
+      if (Date.now() - f > 14 * 86400000) { $('#ff').setCustomValidity('Snapshots are kept for 14 days'); $('#ff').reportValidity(); return; }
+      state.flowFrom = f; state.flowTo = to; state.flowDraft = null; state.flowData = null; render(); return;
+    }
+    if (t.dataset.flow) { state.flow = !state.flow; render(); if (state.flow) document.querySelector('.flow')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (t.dataset.ask) { askRemove(t.dataset.ask, t.dataset.key); return; }
+    if (t.dataset.confirm) { if (t.dataset.confirm === 'yes') confirmPending(); else { state.pending = null; drawPending(); } return; }
+    if (t.dataset.hide) { e.stopPropagation(); state.hidden.add(t.dataset.hide); store.set('hidden', [...state.hidden]); render(); return; }
+    if (t.dataset.show) { state.hidden.delete(t.dataset.show); store.set('hidden', [...state.hidden]); render(); return; }
+    if (t.dataset.openAg) { state.sel = Number(t.dataset.inst); store.set('sel', state.sel); selectAg(t.dataset.openAg); return; }
+    if (t.dataset.inst) { selectInstance(Number(t.dataset.inst)); return; }
+    if (t.dataset.monitor) {
+      const ag = t.dataset.monitor;
+      if (!confirm(`Start monitoring ${ag}?\n\nA scheduled task collects its health every minute, with alerts and a command center, using the same accounts and notifications as your current monitor. Its replicas come from the inventory.\n\nAutomatic sync stays off for ${ag}: drift is detected and reported only, until you turn sync on for it.`)) return;
+      const label = t.textContent; t.disabled = true; t.textContent = 'Starting...';
+      api('/api/monitor', { ag })
+        .then((r) => {
+          state.flash = `Monitoring ${ag} from ${r.replicas.join(', ')}. Its first snapshot arrives within a minute or two; automatic sync is off for it (detect only).${r.guardNote ? ' ' + r.guardNote : ''}`;
+          load(true); setTimeout(() => load(true), 70000); setTimeout(() => load(true), 130000);
+        })
+        .catch((err) => { alert(`Not started: ${err.message}`); t.disabled = false; t.textContent = label; });
+      return;
+    }
+    if (t.dataset.view) { state.view = t.dataset.view; store.set('view', state.view); window.scrollTo(0, 0); render(); return; }
+    if (t.dataset.ag) { selectAg(t.dataset.ag); return; }
+    if (t.dataset.cmd) {
+      const text = state.cmds[t.dataset.cmd] || '', label = t.textContent;
+      const done = () => { t.textContent = 'Copied'; t.classList.add('done'); setTimeout(() => { t.textContent = label; t.classList.remove('done'); }, 1600); };
+      const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch { /* nothing to do */ } ta.remove(); };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+      return;
+    }
+    if (t.dataset.copy) {
+      const [id, step] = t.dataset.copy.split(':').map(Number);
+      const ag = state.data.ags.find((a) => a.name === state.ag);
+      const sql = ag.alerts.find((a) => a.AlertId === id)?.Plan.find((p) => p.Step === step)?.Sql || '';
+      const lab = t.querySelector('span') || t;
+      const done = () => { lab.textContent = 'Copied'; t.classList.add('done'); setTimeout(() => { lab.textContent = 'Copy'; t.classList.remove('done'); }, 1600); };
+      const fallback = () => { const ta = document.createElement('textarea'); ta.value = sql; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch { /* nothing to do */ } ta.remove(); };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(sql).then(done, fallback); else fallback();
+      return;
+    }
+    const inc = t.closest('.inc'); const id = Number(inc.dataset.id);
+    if (state.open.has(id)) state.open.delete(id); else state.open.add(id);
+    inc.classList.toggle('open'); t.setAttribute('aria-expanded', state.open.has(id));
+  });
+  document.addEventListener('dblclick', (e) => {
+    const it = e.target.closest('#sidelist .it[data-inst]'), card = e.target.closest('.icard[data-open]');
+    if (e.target.closest('button,a,pre,input') && !it) return;     // copying a command is not "open"
+    const id = it ? Number(it.dataset.inst) : card ? Number(card.dataset.open) : null;
+    if (id == null) return;
+    window.getSelection()?.removeAllRanges();
+    openInstance(id);
+  });
+  document.addEventListener('keydown', (e) => {
+    const it = e.target.closest?.('#sidelist .it[data-inst]');
+    if (it && e.key === 'Enter' && e.shiftKey) { e.preventDefault(); openInstance(Number(it.dataset.inst)); return; }
+    const c = e.target.closest?.('.fleet .card');
+    if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectAg(c.dataset.ag); }
+  });
+
+  // Opened on a given page (from the Manage Instances window): #instances or #ag=<name>
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+    if (h === 'instances') { state.view = 'instances'; store.set('view', 'instances'); }
+    else if (h.startsWith('ag=')) {
+      const q = new URLSearchParams(h);   // #ag=<name> or, from an alert email, #ag=<name>&alert=<id>
+      state.view = 'ag'; state.ag = q.get('ag'); store.set('view', 'ag'); store.set('ag', state.ag);
+      const id = Number(q.get('alert')); state.goAlert = id > 0 ? id : null;
+    }
+    else return false;
+    return true;
+  }
+  fromHash();
+  initService();
+  window.addEventListener('hashchange', () => { if (fromHash() && state.data) { window.scrollTo(0, 0); render(); } });
+
+  load();
+  window.__demoLoad = load; setInterval(() => load(), REFRESH_MS);
+  setInterval(() => { if (state.data) $('#livetext').textContent = `Updated ${ago(state.data.generatedAt)}`; }, 1000);
+})();
+</script>
+</body>
+</html>

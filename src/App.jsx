@@ -122,7 +122,7 @@ export default function SQLITTechSolutionsWebsite() {
   ];
 
   const navItems = [
-    ["/index-command-center/", "Index Command Center"],
+    ["/command-centers/", "Command Centers"],
     ["#services", "Services"],
     ["#case-studies", "Case Studies"],
     ["#testimonials", "Client Experience"],
@@ -140,6 +140,24 @@ const githubProjects = [
     href: "https://github.com/lachungo/sql-server-vldb-index-maintenance-framework",
     demo: "/index-command-center/",
     image: "/sql-server-vldb-index-maintenance-orchestration.png",
+  },
+  {
+    title: "RCA Toolkit Command Center for SQL Server",
+    outcome:
+      "From \"the app is slow\" to a root cause you can defend. Lines up blocking chains, waits, Query Store plans, deadlocks and the transaction log against one incident window across seven domains, names the root cause with a score and evidence coverage, and rules out every other domain with a reason. Read-only and deterministic, with plain-English Ask and approval-gated KILL scripts that a person runs.",
+    href: "https://github.com/lachungo/sql-server-rca-command-center",
+    demo: "/rca-command-center/",
+    demoLabel: "Live demo: RCA Toolkit Command Center",
+    image: "/rca-command-center/img/incident.jpg",
+  },
+  {
+    title: "Always On Command Center for SQL Server",
+    outcome:
+      "AG-aware health, forensics and guided remediation: a failover verdict for every replica, topology with live log flow, six transaction-log rules, Object Guard for drops and mass deletes, and Diagnose, Fix, Verify runbooks. Alerts close only on measured recovery. Proven in the lab on suspended and frozen DR replicas, planned failovers, a full log and a 300,000-row delete recovered from a standby.",
+    href: "https://github.com/lachungo/sql-server-always-on-command-center",
+    demo: "/always-on-command-center/",
+    demoLabel: "Live demo: Always On Command Center",
+    image: "/always-on-command-center/img/suspended.jpg",
   },
   {
     title: "Diagnosing CPU Saturation in SQL Server Always On (Azure)",
@@ -645,7 +663,7 @@ const githubProjects = [
                         href={project.demo}
                         className="mt-4 ml-4 inline-block rounded-full bg-gradient-to-r from-cyan-300 to-blue-500 px-4 py-1.5 text-sm font-semibold text-slate-950 hover:brightness-110"
                       >
-                        Live demo: Index Command Center →
+                        {project.demoLabel || "Live demo: Index Command Center"} →
                       </a>
                     )}
                   </div>
