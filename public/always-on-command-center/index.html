@@ -74,18 +74,22 @@ tr:last-child td{border-bottom:0}
 .card ul{margin:0;padding-left:18px;color:#cbd5e1;font-size:14px}
 .card .btns{margin-top:auto;padding-top:8px}
 .card .btn{min-height:40px;padding:0 14px;font-size:14px}
-.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
 .prod:first-of-type{border-top:0}
-.prod.rev .txt{order:2}
 .prod h2{color:#fff}
+.prod > div:first-child{position:sticky;top:96px}
+@media(max-width:900px){.prod > div:first-child{position:static}}
 .prod .tag{color:#b9c5db;font-size:17px;margin:10px 0 0}
 .hit{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
 .hit li{position:relative;padding-left:30px;color:#cbd5e1;font-size:16px}
 .hit li b{color:#fff}
 .hit li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6)}
 .hit li::after{content:"";position:absolute;left:6px;top:7px;width:5px;height:9px;border:solid #020617;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.hit li .why{display:block;margin-top:4px;color:#94a3b8;font-size:15px}
+.hit li .why i{font-style:normal;color:var(--cy);font-weight:600}
+.vs{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--cy);background:rgba(34,211,238,.06);border-radius:0 10px 10px 0;color:#cbd5e1;font-size:15px}
 .prod .num{display:inline-block;margin-top:16px;color:var(--cy);font:600 14px "IBM Plex Mono",ui-monospace,monospace}
-@media(max-width:900px){.prod{grid-template-columns:1fr}.prod.rev .txt{order:0}}
+@media(max-width:900px){.prod{grid-template-columns:1fr}}
 .cta{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(59,130,246,.06)),var(--deep);color:#e6ebf5;border-top:1px solid rgba(255,255,255,.06)}
 .cta .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
 .cta h2{color:#fff}.cta p{color:#b9c5db;margin:10px 0 0}
@@ -111,9 +115,9 @@ tr:last-child td{border-bottom:0}
   <nav aria-label="Products">
     <a href="/">&larr; Home</a>
     <a href="/command-centers/">Command Centers</a>
-    <a href="/index-command-center/">Index</a>
-    <a href="/rca-command-center/">RCA Toolkit</a>
-    <a class="on" href="/always-on-command-center/">Always On</a>
+    <a href="/index-command-center/">VLDB Index Maintenance</a>
+    <a href="/rca-command-center/">Performance RCA Toolkit</a>
+    <a class="on" href="/always-on-command-center/">Always On High Availability</a>
     <a href="#contact">Contact</a>
   </nav>
 </div></header>

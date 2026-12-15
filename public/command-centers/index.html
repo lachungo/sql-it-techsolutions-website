@@ -74,18 +74,22 @@ tr:last-child td{border-bottom:0}
 .card ul{margin:0;padding-left:18px;color:#cbd5e1;font-size:14px}
 .card .btns{margin-top:auto;padding-top:8px}
 .card .btn{min-height:40px;padding:0 14px;font-size:14px}
-.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
 .prod:first-of-type{border-top:0}
-.prod.rev .txt{order:2}
 .prod h2{color:#fff}
+.prod > div:first-child{position:sticky;top:96px}
+@media(max-width:900px){.prod > div:first-child{position:static}}
 .prod .tag{color:#b9c5db;font-size:17px;margin:10px 0 0}
 .hit{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
 .hit li{position:relative;padding-left:30px;color:#cbd5e1;font-size:16px}
 .hit li b{color:#fff}
 .hit li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6)}
 .hit li::after{content:"";position:absolute;left:6px;top:7px;width:5px;height:9px;border:solid #020617;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.hit li .why{display:block;margin-top:4px;color:#94a3b8;font-size:15px}
+.hit li .why i{font-style:normal;color:var(--cy);font-weight:600}
+.vs{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--cy);background:rgba(34,211,238,.06);border-radius:0 10px 10px 0;color:#cbd5e1;font-size:15px}
 .prod .num{display:inline-block;margin-top:16px;color:var(--cy);font:600 14px "IBM Plex Mono",ui-monospace,monospace}
-@media(max-width:900px){.prod{grid-template-columns:1fr}.prod.rev .txt{order:0}}
+@media(max-width:900px){.prod{grid-template-columns:1fr}}
 .cta{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(59,130,246,.06)),var(--deep);color:#e6ebf5;border-top:1px solid rgba(255,255,255,.06)}
 .cta .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
 .cta h2{color:#fff}.cta p{color:#b9c5db;margin:10px 0 0}
@@ -111,9 +115,9 @@ tr:last-child td{border-bottom:0}
   <nav aria-label="Products">
     <a href="/">&larr; Home</a>
     <a class="on" href="/command-centers/">Command Centers</a>
-    <a href="/index-command-center/">Index</a>
-    <a href="/rca-command-center/">RCA Toolkit</a>
-    <a href="/always-on-command-center/">Always On</a>
+    <a href="/index-command-center/">VLDB Index Maintenance</a>
+    <a href="/rca-command-center/">Performance RCA Toolkit</a>
+    <a href="/always-on-command-center/">Always On High Availability</a>
     <a href="#contact">Contact</a>
   </nav>
 </div></header>
@@ -122,38 +126,41 @@ tr:last-child td{border-bottom:0}
   <div class="kicker">SQL-IT-Tech Solutions &middot; Command Centers</div>
   <h1>Three command centers for SQL Server</h1>
   <p class="lede">Built by a DBA for the three questions DBAs are actually asked: <b>is it safe to fail over</b>, <b>why is the app slow</b>, and <b>can this index be fixed tonight</b>. Each one measures before it acts, shows its evidence, and leaves the decision to a person. Every demo is a replay of a real lab run: click around, nothing connects to a server.</p>
-  <div class="btns"><a class="btn sec" href="#index">Index</a><a class="btn sec" href="#rca">RCA Toolkit</a><a class="btn sec" href="#aocc">Always On</a></div>
+  <div class="btns"><a class="btn sec" href="#index">VLDB Index Maintenance</a><a class="btn sec" href="#rca">Performance RCA Toolkit</a><a class="btn sec" href="#aocc">Always On High Availability</a></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="prod" id="index">
-    <div class="txt"><span class="num">1 / 3</span>
-      <h2>Index Command Center</h2><p class="tag">Index maintenance for multi-terabyte databases that does only what was measured, chosen and approved.</p>
-      <ul class="hit"><li><b>Measures before it touches anything:</b> fragmentation, page density and statistics age per index. Nothing is flagged just because time has passed.</li><li><b>You choose, with a change ticket:</b> rebuild, reorganize or update statistics, queued item by item with the ticket recorded.</li><li><b>Online and resumable inside the window:</b> a rebuild still running when the window closes pauses and resumes in the next one.</li><li><b>Protects the log and the disk:</b> space and log checked before every item; log backups at 50% used during long runs.</li><li><b>Proves the result:</b> a before-and-after report per run, and indexes that gained nothing are flagged as candidates to stop maintaining.</li><li><b>Hard rules:</b> never shrinks a file, never deletes a backup, stops only its own session.</li></ul>
-      <p class="cap">In the lab: <b>40.8% &rarr; 0.0%</b> fragmentation and <b>78.4% &rarr; 98.1%</b> page density on a 7.59 GB clustered index, online and resumable.</p>
-      <div class="btns"><a class="btn pri" href="/index-command-center/demo/">Open the demo</a><a class="btn sec" href="/index-command-center/">Product page</a><a class="btn sec" href="https://github.com/lachungo/sql-server-index-maintenance-command-center">GitHub</a></div></div>
     <div><a class="shot" href="/index-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/index-command-center/demo/</span><span class="go">Try it &rarr;</span></div>
     <img src="/index-command-center/demo-shot.jpg" alt="Index Command Center console" loading="lazy" width="1440" height="900"></a></div>
+    <div class="txt"><span class="num">1 / 3 &middot; VLDB Index Maintenance</span>
+      <h2>Index Command Center</h2><p class="tag">Index maintenance for multi-terabyte databases that does only what was measured, chosen and approved.</p>
+      <p class="vs">Scheduled scripts such as Ola Hallengren&rsquo;s IndexOptimize and SQL Server Maintenance Plans are excellent and widely trusted. They run on thresholds, on a schedule. VLDBs under change control need more than that.</p>
+      <ul class="hit"><li><b>Measured work, not a schedule.</b> Fragmentation, page density and statistics are captured for every index, and a person picks what runs from those numbers.<span class="why"><i>Why it matters:</i> on a 30 TB database a needless rebuild burns hours of maintenance window, gigabytes of log and AG bandwidth for no gain.</span></li><li><b>Rebuilds that fit, even when the index is bigger than its free space.</b> The planner checks space first and, when it will not fit in place, moves the index online to a spare filegroup or rebuilds it partition by partition.<span class="why"><i>Why it matters:</i> VLDB rebuilds fail on space at 2 AM. This plans around it before starting, and never shrinks a file to make room.</span></li><li><b>The log is predicted and protected.</b> Log use is predicted before each item and log backups are taken at 50% used while it runs.<span class="why"><i>Why it matters:</i> a full log on an AG primary stops every write in the application, not just the maintenance.</span></li><li><b>Resumes across windows instead of overrunning.</b> A resumable rebuild still running when the window closes pauses, and continues in the next window from where it stopped.<span class="why"><i>Why it matters:</i> no more choosing between running into business hours and throwing away hours of work.</span></li><li><b>A change ticket and proof on every item.</b> Production items carry the CHG ticket into the queue and the report, with measured before-and-after values; indexes that gained nothing are flagged to stop maintaining.<span class="why"><i>Why it matters:</i> the CAB and the auditors get evidence, and the team stops spending windows on indexes that never benefit.</span></li></ul>
+      <p class="cap">In the lab: <b>40.8% &rarr; 0.0%</b> fragmentation and <b>78.4% &rarr; 98.1%</b> page density on a 7.59 GB clustered index, online and resumable.</p>
+      <div class="btns"><a class="btn pri" href="/index-command-center/demo/">Open the demo</a><a class="btn sec" href="/index-command-center/">Full details</a><a class="btn sec" href="https://github.com/lachungo/sql-server-index-maintenance-command-center">GitHub</a></div></div>
   </div>
 
-  <div class="prod rev" id="rca">
-    <div class="txt"><span class="num">2 / 3</span>
-      <h2>RCA Toolkit Command Center</h2><p class="tag">From "the app is slow" to a root cause you can defend, for one incident window.</p>
-      <ul class="hit"><li><b>One verdict, not twenty charts:</b> root cause, contributing domains and symptoms, scored across seven domains (CPU, blocking, I/O, memory, tempdb, log, connectivity).</li><li><b>Says what started first</b> and rules out every other domain with a written reason.</li><li><b>Who blocks whom, live:</b> head blocker, victims, waits, host, login and query text, with an approval-gated KILL script for a person to run.</li><li><b>Victims are not culprits:</b> queries that only waited on a lock are never sent for tuning.</li><li><b>Deadlock graphs, Query Store plans and parameter sniffing</b> in the same console.</li><li><b>Ask in plain English:</b> "why was the app slow yesterday at 5pm?" becomes checks and an answer. Read-only, deterministic, INCONCLUSIVE when evidence is thin.</li></ul>
-      <p class="cap">In the lab: <b>Blocking / Wait chain, PRIMARY, HIGH</b>, 93.6% of wait time in the window; the head blocker held 4 sessions.</p>
-      <div class="btns"><a class="btn pri" href="/rca-command-center/demo/">Open the demo</a><a class="btn sec" href="/rca-command-center/">Product page</a><a class="btn sec" href="https://github.com/lachungo/sql-server-rca-command-center">GitHub</a></div></div>
+  <div class="prod" id="rca">
     <div><a class="shot" href="/rca-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/rca-command-center/demo/</span><span class="go">Try it &rarr;</span></div>
     <img src="/rca-command-center/img/incident.jpg" alt="RCA Toolkit Command Center console" loading="lazy" width="1440" height="900"></a></div>
+    <div class="txt"><span class="num">2 / 3 &middot; Performance RCA Toolkit</span>
+      <h2>RCA Toolkit Command Center</h2><p class="tag">From "the app is slow" to a root cause you can defend, for one incident window.</p>
+      <p class="vs">SQL Sentry, SolarWinds DPA, Redgate Monitor and sp_WhoIsActive are excellent at collecting and showing signals. This starts where they stop: it reasons over the signals and gives a verdict.</p>
+      <ul class="hit"><li><b>A verdict, not another dashboard.</b> For one incident window it names the root cause, the contributing domains and the symptoms, scored across seven domains.<span class="why"><i>Why it matters:</i> at 3 AM nobody has time to correlate twenty charts in their head, and two engineers reading the same charts often reach different answers.</span></li><li><b>What started first, and what it was not.</b> It orders the domains by when each became abnormal and writes a ruled-out reason for every domain it did not choose.<span class="why"><i>Why it matters:</i> the post-incident review always asks "why not CPU? why not storage?" Here the answer is already written, with the evidence.</span></li><li><b>Victims are not culprits.</b> Queries that only waited on a lock are never flagged for tuning; the head blocker is.<span class="why"><i>Why it matters:</i> top-query lists send teams tuning the blocked queries while the real cause, an open transaction, keeps blocking.</span></li><li><b>It says when it does not know.</b> Evidence coverage is measured (FULL, PARTIAL, INSUFFICIENT) and thin evidence gives an INCONCLUSIVE verdict.<span class="why"><i>Why it matters:</i> a confident wrong root cause costs more than no answer: the wrong team gets paged and the real fix waits.</span></li><li><b>Safe to run in regulated estates.</b> Read-only, deterministic, no AI model, nothing leaves the server. Ask works in plain English, and a KILL script is approval-gated for a person to run.<span class="why"><i>Why it matters:</i> a read-only tool that sends nothing out is one a bank or hospital security review can approve; a tool that changes things or sends data out usually is not.</span></li></ul>
+      <p class="cap">In the lab: <b>Blocking / Wait chain, PRIMARY, HIGH</b>, 93.6% of wait time in the window; the head blocker held 4 sessions.</p>
+      <div class="btns"><a class="btn pri" href="/rca-command-center/demo/">Open the demo</a><a class="btn sec" href="/rca-command-center/">Full details</a><a class="btn sec" href="https://github.com/lachungo/sql-server-rca-command-center">GitHub</a></div></div>
   </div>
 
   <div class="prod" id="aocc">
-    <div class="txt"><span class="num">3 / 3</span>
-      <h2>Always On Command Center</h2><p class="tag">Availability group health you can act on at 3 AM: evidence, the script to run, and proof it worked.</p>
-      <ul class="hit"><li><b>A failover verdict for every replica:</b> can it become primary with no data loss right now, and if not, exactly why.</li><li><b>Live topology and log flow:</b> send and redo queues, data at risk and estimated redo time, with unreported values shown as gaps, never as 0.</li><li><b>Six transaction-log rules on every replica:</b> space, growth capacity, persistent reuse wait and log backup age across replicas.</li><li><b>Object Guard:</b> drops, unapproved schema changes and mass deletes, with who, when, from where, and a standby-restore recovery plan.</li><li><b>AG Sync:</b> logins, Agent jobs and new databases kept consistent across replicas, so a failover does not lock the application out.</li><li><b>Guided runbooks:</b> every alert carries evidence and Diagnose, Fix, Verify scripts, and closes only on measured recovery.</li></ul>
-      <p class="cap">In the lab: the HA path stayed at <b>0 s</b> while a suspended DR replica fell <b>71 s</b> behind; a <b>270,000-row</b> delete was caught with the account and statement.</p>
-      <div class="btns"><a class="btn pri" href="/always-on-command-center/demo/">Open the demo</a><a class="btn sec" href="/always-on-command-center/">Product page</a><a class="btn sec" href="https://github.com/lachungo/sql-server-always-on-command-center">GitHub</a></div></div>
     <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/always-on-command-center/demo/</span><span class="go">Try it &rarr;</span></div>
     <img src="/always-on-command-center/img/suspended.jpg" alt="Always On Command Center console" loading="lazy" width="1440" height="900"></a></div>
+    <div class="txt"><span class="num">3 / 3 &middot; Always On High Availability</span>
+      <h2>Always On Command Center</h2><p class="tag">Availability group health you can act on at 3 AM: evidence, the script to run, and proof it worked.</p>
+      <p class="vs">The Always On dashboard in SSMS and generic monitors report whether replicas are synchronized. A failover depends on much more than that, and the outage usually starts after the failover.</p>
+      <ul class="hit"><li><b>"Can I fail over right now?" answered per replica.</b> Each secondary gets a verdict: no data loss or not, and why. Replication readiness and operational readiness are separate.<span class="why"><i>Why it matters:</i> a replica can show synchronized while the log is 99% full or the application login is missing there. Green is not the same as ready.</span></li><li><b>The instance fails over too, not just the databases.</b> AG Sync keeps logins, SQL Agent jobs and new databases consistent across replicas and shows drift both ways.<span class="why"><i>Why it matters:</i> the failover takes seconds; the outage comes after, when the application cannot log in and the nightly jobs do not exist on the new primary.</span></li><li><b>Who deleted what, and how to get it back.</b> Object Guard catches drops, unapproved schema changes and mass deletes with who, when, from where and the statement, plus a standby-restore recovery plan.<span class="why"><i>Why it matters:</i> an AG copies a DELETE to every replica in milliseconds. High availability is not a backup.</span></li><li><b>Every alert brings its fix.</b> Each alert carries the evidence from the moment it opened and Diagnose, Fix and Verify scripts filled in for that replica and database.<span class="why"><i>Why it matters:</i> the on-call DBA starts from the answer, not from a blank SSMS window and a search engine.</span></li><li><b>Closes only on measured recovery.</b> An alert closes after healthy snapshots prove it, and a value SQL Server did not report is shown as a gap, never as 0.<span class="why"><i>Why it matters:</i> no false "all clear", no alert storms from flapping, and no zero that hides a replica that stopped reporting.</span></li></ul>
+      <p class="cap">In the lab: the HA path stayed at <b>0 s</b> while a suspended DR replica fell <b>71 s</b> behind; a <b>270,000-row</b> delete was caught with the account and statement.</p>
+      <div class="btns"><a class="btn pri" href="/always-on-command-center/demo/">Open the demo</a><a class="btn sec" href="/always-on-command-center/">Full details</a><a class="btn sec" href="https://github.com/lachungo/sql-server-always-on-command-center">GitHub</a></div></div>
   </div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><p class="cap">Source available, not open source: each GitHub repository shows the console, schema, lab and documentation so the engineering can be reviewed. The engines stay private; walkthroughs on request.</p></div></section>
