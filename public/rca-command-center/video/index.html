@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RCA Toolkit Command Center: video | SQL-IT-Tech Solutions LLC</title>
+<meta name="description" content="RCA Toolkit Command Center walkthrough video. From &quot;the app is slow&quot; to a root cause you can defend: blocking, waits, plans, Query Store and deadlocks lined up against one incident window.">
+<meta property="og:title" content="RCA Toolkit Command Center: video | SQL-IT-Tech Solutions LLC">
+<meta property="og:description" content="RCA Toolkit Command Center walkthrough video. From &quot;the app is slow&quot; to a root cause you can defend: blocking, waits, plans, Query Store and deadlocks lined up against one incident window.">
+<meta property="og:image" content="https://sql-it-techsolutions.com/rca-command-center/video/poster.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050b14;--ink:#e2e8f0;--mut:#94a3b8;--line:#1c2a40;--card:#0b1626;--soft:#08121f;--deep:#07111f;--cy:#22d3ee;--ok:#16a34a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--cy)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,36px)}
+.lede{color:#b9c5db;max-width:70ch;margin:10px 0 0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.nav{background:rgba(7,17,31,.92);color:#e6ebf5;padding:12px max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:40;backdrop-filter:blur(12px)}
+.nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.01em}
+.brand .tile{width:44px;height:44px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#020617;background:linear-gradient(135deg,#67e8f9,#38bdf8 50%,#3b82f6);box-shadow:0 8px 20px rgba(6,182,212,.2)}
+.brand small{display:block;font-weight:400;color:#93a4c3;font-size:12px;letter-spacing:0}
+.nav nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav nav a{color:#c9d3e6;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+.nav nav a.on{background:#1b2742;color:#fff}
+.nav nav a:hover{color:#fff}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.hero h1{font-size:clamp(34px,4.6vw,52px);color:#fff}
+.hero p{color:#b9c5db;font-size:17px;max-width:62ch;margin:12px 0 0}
+.kicker{color:var(--cy);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(16,185,129,.08));border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px 12px}
+.facts b{display:block;color:#fff;font-size:20px;white-space:nowrap}
+.facts span{font-size:13px;color:#9fb0cd}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;text-decoration:none;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#020617}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sec{border-color:#34446a;color:#e5ebf7;background:transparent}
+.btn.sec:hover{border-color:#5b6f9c}
+.shot{display:block;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:#0b1220;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.08);text-decoration:none;color:inherit}
+.shot .chrome{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#111b2c;border-bottom:1px solid #1e293b}
+.shot .chrome i{width:11px;height:11px;border-radius:50%;display:inline-block;background:#f87171}.shot .chrome i+i{background:#fbbf24}.shot .chrome i+i+i{background:#34d399}
+.shot .chrome .url{margin-left:10px;flex:1;background:#0b1626;border-radius:7px;padding:3px 10px;font-size:13px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot .chrome .go{font-size:13px;color:var(--cy);font-weight:600;white-space:nowrap}
+.shot img{display:block;width:100%;height:auto}
+.shot:hover{box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 2px rgba(34,211,238,.45)}
+.cap{font-size:14px;color:var(--mut);margin:10px 2px 0}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:24px}
+.feat h3{font-size:20px;color:#fff;margin:16px 0 6px}
+.feat p{margin:0;color:#b9c5db}
+.tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td b{color:#fff}
+tr:last-child td{border-bottom:0}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:20px 0 0;padding:0;list-style:none}
+.rules li{padding-left:28px;position:relative;font-size:16px}
+.rules li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--ok)}
+.rules li::after{content:"";position:absolute;left:5px;top:8px;width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-bottom:1px solid var(--line)}
+.card .in{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:22px;color:#fff}
+.card p{margin:0;color:#b9c5db;font-size:15px}
+.card ul{margin:0;padding-left:18px;color:#cbd5e1;font-size:14px}
+.card .btns{margin-top:auto;padding-top:8px}
+.card .btn{min-height:40px;padding:0 14px;font-size:14px}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
+.prod:first-of-type{border-top:0}
+.prod h2{color:#fff}
+.prod > div:first-child{position:sticky;top:96px}
+@media(max-width:900px){.prod > div:first-child{position:static}}
+.prod .tag{color:#b9c5db;font-size:17px;margin:10px 0 0}
+.hit{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.hit li{position:relative;padding-left:30px;color:#cbd5e1;font-size:16px}
+.hit li b{color:#fff}
+.hit li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6)}
+.hit li::after{content:"";position:absolute;left:6px;top:7px;width:5px;height:9px;border:solid #020617;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.hit li .why{display:block;margin-top:4px;color:#94a3b8;font-size:15px}
+.hit li .why i{font-style:normal;color:var(--cy);font-weight:600}
+.vs{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--cy);background:rgba(34,211,238,.06);border-radius:0 10px 10px 0;color:#cbd5e1;font-size:15px}
+.prod .num{display:inline-block;margin-top:16px;color:var(--cy);font:600 14px "IBM Plex Mono",ui-monospace,monospace}
+@media(max-width:900px){.prod{grid-template-columns:1fr}}
+.cta{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(59,130,246,.06)),var(--deep);color:#e6ebf5;border-top:1px solid rgba(255,255,255,.06)}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.cta h2{color:#fff}.cta p{color:#b9c5db;margin:10px 0 0}
+.more{display:grid;gap:10px}
+.more a{display:block;background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px;text-decoration:none}
+.more a:hover{border-color:#3b82f6}
+.more b{color:#fff}.more span{display:block;color:#9fb0cd;font-size:14px}
+.hero .slogan{font-size:clamp(20px,2.2vw,26px);color:#e2e8f0;font-weight:600;margin:12px 0 0;max-width:40ch;line-height:1.3}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:24px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.gal figure a{display:block;background:#0b1220;border-bottom:1px solid var(--line)}
+.gal figure img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top left}
+.gal figcaption{padding:14px 16px 16px}
+.gal figcaption b{display:block;color:#fff;font-size:18px;line-height:1.3}
+.gal figcaption span{display:block;margin-top:6px;color:#b9c5db;font-size:15px}
+.gal figcaption span i{font-style:normal;color:var(--cy);font-weight:600}
+.gal figure.wide{grid-column:span 2}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.thumbs a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;background:var(--card)}
+.thumbs a:hover{border-color:#3b82f6}
+.thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.thumbs span{display:block;padding:6px 8px;font-size:12px;color:#cbd5e1;line-height:1.3}
+@media(max-width:860px){.gal{grid-template-columns:1fr}.gal figure.wide{grid-column:auto}}
+@media(max-width:480px){.thumbs{grid-template-columns:1fr 1fr}.thumbs a:last-child{display:none}}
+.vid{border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.08)}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.foot{background:#060d18;color:#64748b;font-size:14px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.08)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+.foot a{color:#c9d3e6}
+@media(max-width:1000px){.cc{grid-template-columns:1fr}.card img{aspect-ratio:16/9}}
+@media(max-width:860px){.hero .top,.feat,.cta .wrap{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+@media(max-width:480px){.facts{grid-template-columns:1fr 1fr}.facts div:last-child{grid-column:span 2}.facts b{white-space:normal}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/" aria-label="SQL-IT-Tech Solutions LLC home">
+    <span class="tile">SQL</span>
+    <span>SQL-IT-Tech Solutions LLC<small>Atlanta, GA &middot; Senior SQL Server Consulting &middot; Cloud Modernization</small></span>
+  </a>
+  <nav aria-label="Products">
+    <a href="/">Home</a>
+    <a href="/command-centers/">Command Centers</a>
+    <a href="/index-command-center/">VLDB Index Maintenance</a>
+    <a class="on" href="/rca-command-center/">Performance RCA Toolkit</a>
+    <a href="/always-on-command-center/">Always On High Availability</a>
+    <a href="/projects/">GitHub Projects</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</div></header>
+
+<section class="band hero" id="top"><div class="wrap">
+  <div class="kicker">Performance RCA Toolkit &middot; Walkthrough video</div>
+  <h1>RCA Toolkit Command Center</h1>
+  <p class="slogan">See it run, about 3 minutes.</p>
+  <p>A live blocking incident, who blocks whom, the root cause for the incident window, what was ruled out, and Ask in plain English. Recorded in the lab on synthetic data.</p>
+  <div class="btns">
+    <a class="btn pri" href="/rca-command-center/demo/">Open the full demo</a>
+    <a class="btn sec" href="https://github.com/lachungo/sql-server-rca-command-center">Source on GitHub</a>
+    <a class="btn sec" href="/rca-command-center/">Back to the product page</a>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="vid"><video controls playsinline preload="metadata" poster="poster.jpg"><source src="rca-toolkit-command-center.mp4" type="video/mp4">Your browser cannot play this video. <a href="rca-toolkit-command-center.mp4">Download it</a>.</video></div>
+  <p class="cap">Click full screen for the best view.</p>
+</div></section>
+<section class="band cta" id="contact"><div class="wrap">
+  <div>
+    <h2>Talk about what you just watched</h2>
+    <p>Louis Achungo, senior SQL Server DBA and architect, 25 years. Email achungolm@gmail.com, call 678-629-4984, or connect on LinkedIn. Code walkthroughs and commercial licensing on request.</p>
+    <div class="btns"><a class="btn pri" href="mailto:achungolm@gmail.com">Email achungolm@gmail.com</a><a class="btn sec" href="https://www.linkedin.com/in/louis-achungo/">LinkedIn</a><a class="btn sec" href="https://github.com/lachungo/">GitHub</a></div>
+  </div>
+  <div class="more">
+    <a href="/index-command-center/"><b>VLDB Index Command Center</b><span>Index maintenance for very large databases that measures first, asks for the change ticket, and runs rebuilds online and resumable inside the window.</span></a>
+    <a href="/always-on-command-center/"><b>Always On Monitor</b><span>Availability group health you can act on: failover verdicts, log flow, transaction-log rules, Object Guard and guided Diagnose, Fix, Verify runbooks.</span></a>
+  </div>
+</div></section>
+<footer class="foot"><div class="wrap"><span>&copy; 2026 SQL-IT-Tech Solutions LLC &middot; Atlanta, GA &middot; Database Administration &middot; Cloud Migration &middot; Performance Tuning</span><span><a href="/">sql-it-techsolutions.com</a></span></div></footer>
+</body>
+</html>
