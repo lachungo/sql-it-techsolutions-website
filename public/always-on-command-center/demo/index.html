@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Always On Command Center</title>
+<title>Always On Monitor</title>
 <!--
-  Always On Command Center: live dashboard.
+  Always On Monitor: live dashboard.
   Reads data.js from this folder (written every minute by ops/Invoke-AgHealthMonitor.ps1 through
   Export-AgDashboardData) and refreshes it every 15 seconds. No server, no network, nothing to install.
   Author: Louis Achungo | SQL IT Tech Solutions
@@ -587,7 +587,7 @@
   // ---- header and fleet ----------------------------------------------------------------
   function renderHeader(d) {
     const b = d.brand || {};
-    $('#brand').innerHTML = `${b.logo ? `<img src="${esc(b.logo)}" alt="">` : ''}<div><div class="co">${esc(b.name || b.product)}</div><div class="prod">${esc(b.product || 'Always On Command Center')}</div></div>`;
+    $('#brand').innerHTML = `${b.logo ? `<img src="${esc(b.logo)}" alt="">` : ''}<div><div class="co">${esc(b.name || b.product)}</div><div class="prod">${esc(b.product || 'Always On Monitor')}</div></div>`;
     const age = (Date.now() - ms(d.generatedAt)) / 60000;
     $('#live').classList.toggle('stale', !(age < staleMin()));
     $('#livetext').textContent = `Updated ${ago(d.generatedAt)}`;
@@ -1418,7 +1418,7 @@
         <div class="who">${why(i)}</div></div><span class="tm">${esc(String(i.RemovedAt || '').slice(0, 16).replace('T', ' '))} UTC</span></li>`).join('')}</ol>`
         : '<p class="empty">No one has removed an instance from monitoring in the last 30 days.</p>'}</section>`;
 
-    document.title = `${sum.problems ? `(${sum.problems}) ` : ''}Instances | ${d.brand?.product || 'Always On Command Center'}`;
+    document.title = `${sum.problems ? `(${sum.problems}) ` : ''}Instances | ${d.brand?.product || 'Always On Monitor'}`;
     const agNames = new Set(inv.ags.map((a) => a.AgName)), monCount = [...agNames].filter((a) => monitored.has(a)).length;
     const connected = sum.live.filter((i) => i.Status === 'Available').length;
     return `<div class="agtitle"><h1>Monitored SQL Server instances</h1>
@@ -1476,7 +1476,7 @@
   }
   function addPage() {
     const sv = state.svc || {};
-    document.title = `Add instance | ${state.data?.brand?.product || 'Always On Command Center'}`;
+    document.title = `Add instance | ${state.data?.brand?.product || 'Always On Monitor'}`;
     return `<div class="agtitle"><h1>Add SQL Server instance</h1><p class="facts">Test the connection, then save. Adding one replica of an AG finds its partners.</p></div>
       <section class="panel"><form class="f" id="addform" autocomplete="off">
         <label for="f-conn">Instance (host, host\\instance or host,port)</label><input type="text" id="f-conn" required>
@@ -1754,7 +1754,7 @@
       }).join('')
       : `<p class="sub" style="margin:6px 0 0">${i.Status === 'Available' ? `No AG on this instance${i.HadrEnabled === false ? ': Always On is not enabled' : ''}.` : 'Unknown until it connects.'}</p>`;
     state.cmds['rm'] = `Remove-AgInstance -ControlInstance ${ctlName} -ControlCredential (Get-AgHealthSecret AgControl) -ConnectionName ${psq(i.ConnectionName)} -Reason '<why, e.g. Decommissioned by Infra, CHG...>'`;
-    document.title = `${nameOf(i)} | ${d.brand?.product || 'Always On Command Center'}`;
+    document.title = `${nameOf(i)} | ${d.brand?.product || 'Always On Monitor'}`;
     return `<div class="icard ${openable.length ? 'openable' : ''}" data-open="${id}" ${openable.length ? 'title="Double-click to open the command center"' : ''}>
       <div class="agtitle"><h1>${esc(nameOf(i))}${i.ServerName && i.ServerName !== i.ConnectionName ? ` <span class="kind">${esc(i.ConnectionName)}</span>` : ''}${i.Environment ? `<span class="tag">${esc(i.Environment)}</span>` : ''}${canChange() && i.Status === 'Available' ? `<button type="button" class="flowbtn" style="margin-left:auto" data-tl-inst="${i.InstanceId}">Logs and events</button>` : ''}</h1>
         <p class="facts"><span class="dot ${i.Status === 'Available' && !ags.length ? 'standalone' : k.dot}" style="display:inline-block;margin-right:6px"></span>${esc(i.Status === 'Available' ? (ags.length ? 'Available' : 'Available, no AG') : k.text)}. Checked ${esc(ago(i.LastCheckedAt))}.</p></div>
@@ -1852,7 +1852,7 @@
     const view = replicaView(ag), v = verdict(ag, view);
     const dbCount = new Set(ag.databases.map((x) => x.DatabaseName)).size;
     const crit = ag.alerts.filter((a) => a.Severity === 'Critical').length;
-    document.title = `${crit ? `(${crit}) ` : ''}${ag.displayName}: Always On availability group | ${d.brand?.product || 'Always On Command Center'}`;
+    document.title = `${crit ? `(${crit}) ` : ''}${ag.displayName}: Always On availability group | ${d.brand?.product || 'Always On Monitor'}`;
     $('#main').innerHTML = `${stale}
       <div class="agtitle"><h1>${esc(ag.displayName)} <span class="kind">Always On availability group</span>${ag.environment ? `<span class="tag">${esc(ag.environment)}</span>` : ''}</h1>
         <p class="facts">${view.length} replicas, ${dbCount} ${dbCount === 1 ? 'database' : 'databases'}, primary ${(() => { const pi = d.inventory && ag.snapshot.PrimaryReplica ? instanceByServer(d, ag.snapshot.PrimaryReplica) : null;

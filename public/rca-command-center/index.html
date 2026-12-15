@@ -97,6 +97,23 @@ tr:last-child td{border-bottom:0}
 .more a{display:block;background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px;text-decoration:none}
 .more a:hover{border-color:#3b82f6}
 .more b{color:#fff}.more span{display:block;color:#9fb0cd;font-size:14px}
+.hero .slogan{font-size:clamp(20px,2.2vw,26px);color:#e2e8f0;font-weight:600;margin:12px 0 0;max-width:40ch;line-height:1.3}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:24px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.gal figure a{display:block;background:#0b1220;border-bottom:1px solid var(--line)}
+.gal figure img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top left}
+.gal figcaption{padding:14px 16px 16px}
+.gal figcaption b{display:block;color:#fff;font-size:18px;line-height:1.3}
+.gal figcaption span{display:block;margin-top:6px;color:#b9c5db;font-size:15px}
+.gal figcaption span i{font-style:normal;color:var(--cy);font-weight:600}
+.gal figure.wide{grid-column:span 2}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.thumbs a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;background:var(--card)}
+.thumbs a:hover{border-color:#3b82f6}
+.thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.thumbs span{display:block;padding:6px 8px;font-size:12px;color:#cbd5e1;line-height:1.3}
+@media(max-width:860px){.gal{grid-template-columns:1fr}.gal figure.wide{grid-column:auto}}
+@media(max-width:480px){.thumbs{grid-template-columns:1fr 1fr}.thumbs a:last-child{display:none}}
 .foot{background:#060d18;color:#64748b;font-size:14px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.08)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
 .foot a{color:#c9d3e6}
@@ -125,8 +142,9 @@ tr:last-child td{border-bottom:0}
 <section class="band hero" id="top"><div class="wrap">
   <div class="top">
     <div>
-      <div class="kicker">RCA Toolkit Command Center for SQL Server</div>
-      <h1>From &quot;the app is slow&quot; to a root cause you can defend</h1>
+      <div class="kicker">Performance RCA Toolkit &middot; SQL Server</div>
+      <h1>RCA Toolkit Command Center</h1>
+      <p class="slogan">From &ldquo;the app is slow&rdquo; to a root cause you can defend.</p>
       <p>It lines up blocking, waits, plans, Query Store, deadlocks and the transaction log against one incident window and answers what a DBA is really asked: what is the cause, what is only a symptom, what started first, and what can be ruled out. Read-only and deterministic: the same evidence always gives the same verdict, with its reasons shown.</p>
       <div class="btns">
         <a class="btn pri" href="demo/">Open the full demo</a>
@@ -134,36 +152,45 @@ tr:last-child td{border-bottom:0}
         <a class="btn sec" href="/command-centers/">All command centers</a>
       </div>
     </div>
-    <div class="facts" aria-label="Measured in the lab"><div><b>PRIMARY &middot; HIGH</b><span>Blocking / Wait chain named as root cause in the lab incident, score 133.6</span></div><div><b>93.6%</b><span>of wait time in that window was the blocking chain; head blocker held 4 sessions</span></div><div><b>7 domains</b><span>each ruled in or out with a reason; thin evidence gives INCONCLUSIVE</span></div></div>
+    <div class="facts" aria-label="Measured in the lab"><div><b>PRIMARY &middot; HIGH</b><span>Blocking / Wait chain named as root cause in the lab incident, score 133.6</span></div><div><b>93.6%</b><span>of wait time in that window was the blocking chain; the head blocker held 4 sessions</span></div><div><b>7 domains</b><span>each ruled in or out with a reason; thin evidence gives INCONCLUSIVE</span></div></div>
   </div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <a class="shot" href="demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/rca-command-center/demo/</span><span class="go">Open the demo &rarr;</span></div>
-    <img src="/rca-command-center/img/incident.jpg" alt="Incident analysis: Blocking / Wait chain, primary, high confidence, with what started first and the correlation map" loading="lazy" width="1440" height="900"></a><p class="cap">Incident analysis for a staged blocking incident on the lab instance: the verdict, its score, evidence coverage and what started first.</p>
+    <img src="/rca-command-center/img/incident.jpg" alt="RCA Toolkit Command Center console" loading="lazy"></a><p class="cap">Incident analysis for a staged blocking incident: the verdict, its score, evidence coverage and what started first.</p>
 </div></section>
 
-<section class="band" id="how"><div class="wrap">
-  <h2>What it answers</h2>
-  <div class="feat">
-    <div><a class="shot" href="/rca-command-center/demo/#blocking"><div class="chrome"><i></i><i></i><i></i><span class="url">Blocking / Wait chain</span><span class="go">Try it &rarr;</span></div>
-    <img src="/rca-command-center/img/blocking.jpg" alt="Who blocks whom: head blocker 66 holding four sessions" loading="lazy" width="1440" height="900"></a>
-      <h3>Who blocks whom, live</h3><p>One row per session, the way sp_WhoIsActive shows it: head blocker, blocked by, duration, application, host, login, wait and query text. The KILL script it writes is approval-gated and never run by the tool.</p></div>
-    <div><a class="shot" href="/rca-command-center/demo/#overview"><div class="chrome"><i></i><i></i><i></i><span class="url">Ask</span><span class="go">Try it &rarr;</span></div>
-    <img src="/rca-command-center/img/ask.jpg" alt="Ask: why is BlockingLab slow, with the checks it ran" loading="lazy" width="1440" height="900"></a>
-      <h3>Ask in plain English</h3><p>"Why is BlockingLab slow?" becomes a time window, a set of read-only checks and an answer, with the checks shown. Built-in rules, no AI model, nothing leaves the server. "Kill the head blocker" is refused.</p></div>
-    <div><a class="shot" href="/rca-command-center/demo/#deadlocks"><div class="chrome"><i></i><i></i><i></i><span class="url">Deadlocks</span><span class="go">Try it &rarr;</span></div>
-    <img src="/rca-command-center/img/deadlock.jpg" alt="Deadlock graph: victim session 64 rolled back" loading="lazy" width="1440" height="900"></a>
-      <h3>Deadlocks drawn in the console</h3><p>The deadlock graph from system_health, drawn the way SSMS draws the .xdl: victim, survivor, the locks each held and waited for, and how it happened in two sentences.</p></div>
-    <div><a class="shot" href="/rca-command-center/demo/#overview"><div class="chrome"><i></i><i></i><i></i><span class="url">Overview</span><span class="go">Try it &rarr;</span></div>
-    <img src="/rca-command-center/img/overview.jpg" alt="Overview: blocking hot, seven domains and the live signals" loading="lazy" width="1440" height="900"></a>
-      <h3>Is anything wrong right now?</h3><p>Seven domains on one page with certified cause-and-effect edges. Busy is not the same as broken: a wait type with almost no sessions behind it is called background noise.</p></div>
+<section class="band" id="proof"><div class="wrap">
+  <h2>No time for the demo? The proof in screenshots</h2>
+  <p class="lede">Every screenshot is from the lab, on synthetic data. Click one to open it full size.</p>
+  <div class="gal">
+    <figure><a href="/rca-command-center/img/05-incident-root-cause.jpg"><img src="/rca-command-center/img/05-incident-root-cause.jpg" alt="A root cause with a score and evidence coverage." loading="lazy"></a>
+      <figcaption><b>A root cause with a score and evidence coverage.</b><span><i>Why it matters:</i> one defensible verdict for the incident window instead of twenty charts to correlate at 3 AM.</span></figcaption></figure>
+    <figure><a href="/rca-command-center/img/06-ruled-out-and-timeline.jpg"><img src="/rca-command-center/img/06-ruled-out-and-timeline.jpg" alt="Every other domain ruled out, with a reason." loading="lazy"></a>
+      <figcaption><b>Every other domain ruled out, with a reason.</b><span><i>Why it matters:</i> it answers &ldquo;why not CPU? why not storage?&rdquo; before the post-incident review asks.</span></figcaption></figure>
+    <figure><a href="/rca-command-center/img/02-who-blocks-whom.jpg"><img src="/rca-command-center/img/02-who-blocks-whom.jpg" alt="Who blocks whom, sp_WhoIsActive style." loading="lazy"></a>
+      <figcaption><b>Who blocks whom, sp_WhoIsActive style.</b><span><i>Why it matters:</i> head blocker, victims, host, login and query text in one row each, refreshed every 5 seconds.</span></figcaption></figure>
+    <figure><a href="/rca-command-center/img/03-kill-script-approval.jpg"><img src="/rca-command-center/img/03-kill-script-approval.jpg" alt="A KILL script that needs an approval and checks it is still the same session." loading="lazy"></a>
+      <figcaption><b>A KILL script that needs an approval and checks it is still the same session.</b><span><i>Why it matters:</i> session IDs are reused: killing the wrong one is a second outage. The tool never runs it; a person does.</span></figcaption></figure>
+    <figure><a href="/rca-command-center/img/10-victim-live-plan.jpg"><img src="/rca-command-center/img/10-victim-live-plan.jpg" alt="Victims are not culprits: nothing to tune here." loading="lazy"></a>
+      <figcaption><b>Victims are not culprits: nothing to tune here.</b><span><i>Why it matters:</i> it stops teams tuning queries that were only waiting on a lock while the open transaction keeps blocking.</span></figcaption></figure>
+    <figure><a href="/rca-command-center/img/12-deadlock-graph.jpg"><img src="/rca-command-center/img/12-deadlock-graph.jpg" alt="Deadlocks drawn in the console." loading="lazy"></a>
+      <figcaption><b>Deadlocks drawn in the console.</b><span><i>Why it matters:</i> victim, survivor and both locks in two sentences, without opening the .xdl in SSMS.</span></figcaption></figure>
+    <figure><a href="/rca-command-center/img/09-ask-yesterday-5-10pm.jpg"><img src="/rca-command-center/img/09-ask-yesterday-5-10pm.jpg" alt="Ask: &amp;ldquo;why was the app slow yesterday between 5 and 10 pm?&amp;rdquo;" loading="lazy"></a>
+      <figcaption><b>Ask: &ldquo;why was the app slow yesterday between 5 and 10 pm?&rdquo;</b><span><i>Why it matters:</i> plain English becomes a time window and read-only checks, and the checks are shown so the answer can be trusted.</span></figcaption></figure>
+    <figure><a href="/rca-command-center/img/16-log-chain-not-started.jpg"><img src="/rca-command-center/img/16-log-chain-not-started.jpg" alt="Finds a FULL recovery database that behaves like SIMPLE." loading="lazy"></a>
+      <figcaption><b>Finds a FULL recovery database that behaves like SIMPLE.</b><span><i>Why it matters:</i> no point-in-time restore is possible until a full backup starts the log chain. Better found now than during a restore.</span></figcaption></figure>
+    <figure><a href="/rca-command-center/img/11-query-store-plan-graph.jpg"><img src="/rca-command-center/img/11-query-store-plan-graph.jpg" alt="Query Store plans, drawn graphically." loading="lazy"></a>
+      <figcaption><b>Query Store plans, drawn graphically.</b><span><i>Why it matters:</i> plan regressions and parameter sniffing in the same console as the incident, not in another tool.</span></figcaption></figure>
+    <figure><a href="/rca-command-center/img/17-ask-kill-refused.jpg"><img src="/rca-command-center/img/17-ask-kill-refused.jpg" alt="Asked to kill the head blocker, it refuses." loading="lazy"></a>
+      <figcaption><b>Asked to kill the head blocker, it refuses.</b><span><i>Why it matters:</i> read-only by design: it can be approved for production where a tool that acts on its own cannot.</span></figcaption></figure>
   </div>
 </div></section>
 
 <section class="band" id="results"><div class="wrap">
   <h2>Proven in the lab</h2>
-  <div class="tbl"><table><thead><tr><th>Drill</th><th>Measured result</th></tr></thead><tbody><tr><td><b>Staged blocking incident (head blocker in an open transaction)</b></td><td>Root cause <b>Blocking / Wait chain, PRIMARY, HIGH</b>, score 133.6; head blocker session 66 held up to 4 sessions, longest wait 125 s; 93.6% of wait time in the window.</td></tr><tr><td><b>Parameter sniffing during the same incident</b></td><td>Plan regressions surfaced from Query Store with the graphical plan; sessions that only waited on a lock were never sent for tuning.</td></tr><tr><td><b>Deadlock at about 90 seconds</b></td><td>Captured from system_health and drawn with victim, survivor and both key locks; the .xdl downloads for SSMS.</td></tr><tr><td><b>Ask: &quot;kill the head blocker&quot;</b></td><td>Refused: the console is read-only. It explains the approval-gated KILL script a person runs instead.</td></tr><tr><td><b>Ask about an unknown database</b></td><td>"Why is NoSuchDb slow" is flagged as a database that does not exist, not answered with a guess.</td></tr></tbody></table></div>
+  <div class="tbl"><table><thead><tr><th>Drill</th><th>Measured result</th></tr></thead><tbody><tr><td><b>Staged blocking incident (head blocker in an open transaction)</b></td><td>Root cause <b>Blocking / Wait chain, PRIMARY, HIGH</b>, score 133.6; head blocker session 66 held up to 4 sessions, longest wait 125 s; 93.6% of wait time in the window.</td></tr><tr><td><b>Parameter sniffing during the same incident</b></td><td>Plan regressions surfaced from Query Store with the graphical plan; sessions that only waited on a lock were never sent for tuning.</td></tr><tr><td><b>Deadlock at about 90 seconds</b></td><td>Captured from system_health and drawn with victim, survivor and both key locks; the .xdl downloads for SSMS.</td></tr><tr><td><b>Ask: &amp;ldquo;kill the head blocker&amp;rdquo;</b></td><td>Refused: the console is read-only. It points to the approval-gated KILL script a person runs instead.</td></tr><tr><td><b>Ask about an unknown database</b></td><td>&ldquo;Why is NoSuchDb slow&rdquo; is flagged as a database that does not exist, not answered with a guess.</td></tr></tbody></table></div>
   <p class="cap">Lab results on synthetic data. Not yet measured on a production estate, and no figure here is a prediction.</p>
 </div></section>
 
@@ -173,13 +200,13 @@ tr:last-child td{border-bottom:0}
 </div></section>
 <section class="band cta" id="contact"><div class="wrap">
   <div>
-    <h2>Talk about your &quot;the app is slow&quot; tickets</h2>
+    <h2>Talk about your &amp;ldquo;the app is slow&amp;rdquo; tickets</h2>
     <p>Louis Achungo, senior SQL Server DBA and architect, 25 years. Email achungolm@gmail.com, call 678-629-4984, or connect on LinkedIn. Code walkthroughs and commercial licensing on request.</p>
     <div class="btns"><a class="btn pri" href="mailto:achungolm@gmail.com">Email achungolm@gmail.com</a><a class="btn sec" href="https://www.linkedin.com/in/louis-achungo/">LinkedIn</a><a class="btn sec" href="https://github.com/lachungo/">GitHub</a></div>
   </div>
   <div class="more">
-    <a href="/always-on-command-center/"><b>Always On Command Center</b><span>Availability group health you can act on: failover verdicts, log flow, transaction-log rules, Object Guard and guided Diagnose, Fix, Verify runbooks.</span></a>
-    <a href="/index-command-center/"><b>Index Command Center</b><span>Index maintenance for very large databases that measures first, asks for the change ticket, and runs rebuilds online and resumable inside the window.</span></a>
+    <a href="/always-on-command-center/"><b>Always On Monitor</b><span>Availability group health you can act on: failover verdicts, log flow, transaction-log rules, Object Guard and guided Diagnose, Fix, Verify runbooks.</span></a>
+    <a href="/index-command-center/"><b>VLDB Index Command Center</b><span>Index maintenance for very large databases that measures first, asks for the change ticket, and runs rebuilds online and resumable inside the window.</span></a>
   </div>
 </div></section>
 <footer class="foot"><div class="wrap"><span>&copy; 2026 SQL-IT-Tech Solutions LLC &middot; Atlanta, GA &middot; Database Administration &middot; Cloud Migration &middot; Performance Tuning</span><span><a href="/">sql-it-techsolutions.com</a></span></div></footer>

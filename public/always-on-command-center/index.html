@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Always On Command Center | SQL-IT-Tech Solutions LLC</title>
-<meta name="description" content="Always On Command Center: availability group health, failover verdicts, log rules, Object Guard and guided remediation for SQL Server. Interactive demo of a suspended replica and a mass delete.">
-<meta property="og:title" content="Always On Command Center | SQL-IT-Tech Solutions LLC">
-<meta property="og:description" content="Always On Command Center: availability group health, failover verdicts, log rules, Object Guard and guided remediation for SQL Server. Interactive demo of a suspended replica and a mass delete.">
+<title>Always On Monitor | SQL-IT-Tech Solutions LLC</title>
+<meta name="description" content="Always On Monitor: availability group health, failover verdicts, log rules, Object Guard and guided remediation for SQL Server. Interactive demo of a suspended replica and a mass delete.">
+<meta property="og:title" content="Always On Monitor | SQL-IT-Tech Solutions LLC">
+<meta property="og:description" content="Always On Monitor: availability group health, failover verdicts, log rules, Object Guard and guided remediation for SQL Server. Interactive demo of a suspended replica and a mass delete.">
 <meta property="og:image" content="https://sql-it-techsolutions.com/always-on-command-center/img/suspended.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -97,6 +97,23 @@ tr:last-child td{border-bottom:0}
 .more a{display:block;background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px;text-decoration:none}
 .more a:hover{border-color:#3b82f6}
 .more b{color:#fff}.more span{display:block;color:#9fb0cd;font-size:14px}
+.hero .slogan{font-size:clamp(20px,2.2vw,26px);color:#e2e8f0;font-weight:600;margin:12px 0 0;max-width:40ch;line-height:1.3}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:24px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.gal figure a{display:block;background:#0b1220;border-bottom:1px solid var(--line)}
+.gal figure img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top left}
+.gal figcaption{padding:14px 16px 16px}
+.gal figcaption b{display:block;color:#fff;font-size:18px;line-height:1.3}
+.gal figcaption span{display:block;margin-top:6px;color:#b9c5db;font-size:15px}
+.gal figcaption span i{font-style:normal;color:var(--cy);font-weight:600}
+.gal figure.wide{grid-column:span 2}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.thumbs a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;background:var(--card)}
+.thumbs a:hover{border-color:#3b82f6}
+.thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.thumbs span{display:block;padding:6px 8px;font-size:12px;color:#cbd5e1;line-height:1.3}
+@media(max-width:860px){.gal{grid-template-columns:1fr}.gal figure.wide{grid-column:auto}}
+@media(max-width:480px){.thumbs{grid-template-columns:1fr 1fr}.thumbs a:last-child{display:none}}
 .foot{background:#060d18;color:#64748b;font-size:14px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.08)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
 .foot a{color:#c9d3e6}
@@ -125,9 +142,10 @@ tr:last-child td{border-bottom:0}
 <section class="band hero" id="top"><div class="wrap">
   <div class="top">
     <div>
-      <div class="kicker">Always On Command Center for SQL Server</div>
-      <h1>Availability groups you can trust the business to</h1>
-      <p>Can I fail over to this replica right now, what exactly is wrong, which query do I run, and did it work? The Command Center answers each with evidence: failover verdicts, topology with live log flow, six transaction-log rules, Object Guard for drops and mass deletes, and guided Diagnose, Fix, Verify runbooks. Alerts close only on measured recovery.</p>
+      <div class="kicker">Always On High Availability &middot; SQL Server</div>
+      <h1>Always On Monitor</h1>
+      <p class="slogan">Availability groups you can trust the business to.</p>
+      <p>Can I fail over to this replica right now, what exactly is wrong, which query do I run, and did it work? Always On Monitor answers each with evidence: failover verdicts, topology with live log flow, six transaction-log rules, Object Guard for drops and mass deletes, and guided Diagnose, Fix, Verify runbooks. Alerts close only on measured recovery.</p>
       <div class="btns">
         <a class="btn pri" href="demo/">Open the full demo</a>
         <a class="btn sec" href="https://github.com/lachungo/sql-server-always-on-command-center">Source on GitHub</a>
@@ -140,30 +158,39 @@ tr:last-child td{border-bottom:0}
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <a class="shot" href="demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/always-on-command-center/demo/</span><span class="go">Open the demo &rarr;</span></div>
-    <img src="/always-on-command-center/img/suspended.jpg" alt="aglab_ag with agsql3 suspended: red dashed link, DR lag 1 min 11 s, agsql1 still a no-data-loss target" loading="lazy" width="1440" height="900"></a><p class="cap">The DR replica suspended in the lab: the page still names agsql1 as a no-data-loss failover target while agsql3 falls behind.</p>
+    <img src="/always-on-command-center/img/suspended.jpg" alt="Always On Monitor console" loading="lazy"></a><p class="cap">The DR replica suspended in the lab: the page still names agsql1 as a no-data-loss failover target while agsql3 falls behind.</p>
 </div></section>
 
-<section class="band" id="how"><div class="wrap">
-  <h2>What it answers</h2>
-  <div class="feat">
-    <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">aglab_ag</span><span class="go">Try it &rarr;</span></div>
-    <img src="/always-on-command-center/img/suspended.jpg" alt="Failover verdict and topology during a suspended replica" loading="lazy" width="1440" height="900"></a>
-      <h3>A failover verdict, not just a status</h3><p>For every secondary: can it become primary with no data loss, and if not, why. Replication readiness and operational readiness are separate, so a full log blocks a "ready" verdict.</p></div>
-    <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">Object Guard</span><span class="go">Try it &rarr;</span></div>
-    <img src="/always-on-command-center/img/massdelete.jpg" alt="Mass data loss alert and Object Guard timeline: 270,000 rows removed by app_user" loading="lazy" width="1440" height="900"></a>
-      <h3>Object Guard: who deleted what</h3><p>Drops, unapproved schema changes and mass deletes, with who, when, from where and the statement. The recovery plan restores to a standby and copies rows back only once the business confirms.</p></div>
-    <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">aglab_ag</span><span class="go">Try it &rarr;</span></div>
-    <img src="/always-on-command-center/img/healthy.jpg" alt="Healthy aglab_ag: log flowing to agsql1 and agsql3" loading="lazy" width="1440" height="900"></a>
-      <h3>Healthy looks healthy</h3><p>Log flowing to each replica, data at risk and estimated redo time, with send queues shown as SQL Server reports them and gaps drawn as gaps, never as zero.</p></div>
-    <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">Incidents</span><span class="go">Try it &rarr;</span></div>
-    <img src="/always-on-command-center/img/massdelete.jpg" alt="Open incidents with Critical log and mass data loss alerts" loading="lazy" width="1440" height="900"></a>
-      <h3>Alerts that close themselves, on evidence</h3><p>Rules stored as data; an alert opens after consecutive breaches, escalates, reminds with then-and-now values and closes only after healthy snapshots measure the recovery. HTML email and Slack.</p></div>
+<section class="band" id="proof"><div class="wrap">
+  <h2>No time for the demo? The proof in screenshots</h2>
+  <p class="lede">Every screenshot is from the lab, on synthetic data. Click one to open it full size.</p>
+  <div class="gal">
+    <figure><a href="/always-on-command-center/img/01-ag-overview.jpg"><img src="/always-on-command-center/img/01-ag-overview.jpg" alt="A failover verdict at the top of every availability group." loading="lazy"></a>
+      <figcaption><b>A failover verdict at the top of every availability group.</b><span><i>Why it matters:</i> the first question in an outage, &ldquo;can I fail over without losing data?&rdquo;, is answered before anything else.</span></figcaption></figure>
+    <figure><a href="/always-on-command-center/img/08-dr-replica-frozen.jpg"><img src="/always-on-command-center/img/08-dr-replica-frozen.jpg" alt="DR frozen for 8 minutes, HA still safe." loading="lazy"></a>
+      <figcaption><b>DR frozen for 8 minutes, HA still safe.</b><span><i>Why it matters:</i> it separates the replica you can fail over to now from the one that is behind, so nobody fails over to the wrong one.</span></figcaption></figure>
+    <figure><a href="/always-on-command-center/img/14-data-flow-and-readiness.jpg"><img src="/always-on-command-center/img/14-data-flow-and-readiness.jpg" alt="Replication ready, operationally not ready." loading="lazy"></a>
+      <figcaption><b>Replication ready, operationally not ready.</b><span><i>Why it matters:</i> a synchronized replica with an overdue log backup or a full log is not ready, and the page says so in red.</span></figcaption></figure>
+    <figure><a href="/always-on-command-center/img/04-guided-remediation.jpg"><img src="/always-on-command-center/img/04-guided-remediation.jpg" alt="Diagnose, Fix and Verify scripts, filled in for that AG and replica." loading="lazy"></a>
+      <figcaption><b>Diagnose, Fix and Verify scripts, filled in for that AG and replica.</b><span><i>Why it matters:</i> the on-call DBA starts from the answer with a Copy button, not from a blank SSMS window.</span></figcaption></figure>
+    <figure><a href="/always-on-command-center/img/05-alert-email.jpg"><img src="/always-on-command-center/img/05-alert-email.jpg" alt="The email carries the evidence and the fix." loading="lazy"></a>
+      <figcaption><b>The email carries the evidence and the fix.</b><span><i>Why it matters:</i> whoever is paged can act from the phone notification, with the measured values from the moment it opened.</span></figcaption></figure>
+    <figure><a href="/always-on-command-center/img/02-log-health-critical.jpg"><img src="/always-on-command-center/img/02-log-health-critical.jpg" alt="Six transaction-log rules on every replica." loading="lazy"></a>
+      <figcaption><b>Six transaction-log rules on every replica.</b><span><i>Why it matters:</i> a full log on the primary stops every write; this catches space, growth room, reuse wait and backup age before it does.</span></figcaption></figure>
+    <figure><a href="/always-on-command-center/img/10-mass-delete-alert.jpg"><img src="/always-on-command-center/img/10-mass-delete-alert.jpg" alt="A mass delete caught: who, from where, and the statement." loading="lazy"></a>
+      <figcaption><b>A mass delete caught: who, from where, and the statement.</b><span><i>Why it matters:</i> an AG copies a DELETE to every replica in milliseconds. High availability is not a backup.</span></figcaption></figure>
+    <figure><a href="/always-on-command-center/img/11-mass-delete-sha256.jpg"><img src="/always-on-command-center/img/11-mass-delete-sha256.jpg" alt="Recovered and proven: SHA-256 digests identical." loading="lazy"></a>
+      <figcaption><b>Recovered and proven: SHA-256 digests identical.</b><span><i>Why it matters:</i> production is never restored over: a standby is compared key by key, and the rows go back only once the business confirms.</span></figcaption></figure>
+    <figure><a href="/always-on-command-center/img/16-exception-on-hold.jpg"><img src="/always-on-command-center/img/16-exception-on-hold.jpg" alt="A login only on the secondary is caught, and its exception is put on hold when the primary changes." loading="lazy"></a>
+      <figcaption><b>A login only on the secondary is caught, and its exception is put on hold when the primary changes.</b><span><i>Why it matters:</i> the failover that locks the application out is usually a login or a job that only existed on one replica.</span></figcaption></figure>
+    <figure><a href="/always-on-command-center/img/20-timeline-failover.jpg"><img src="/always-on-command-center/img/20-timeline-failover.jpg" alt="One timeline across replicas, in UTC, to the millisecond." loading="lazy"></a>
+      <figcaption><b>One timeline across replicas, in UTC, to the millisecond.</b><span><i>Why it matters:</i> Extended Events, error logs, Agent logs and alerts from every replica in one place: the failover story reads top to bottom.</span></figcaption></figure>
   </div>
 </div></section>
 
 <section class="band" id="results"><div class="wrap">
   <h2>Proven in the lab</h2>
-  <div class="tbl"><table><thead><tr><th>Drill</th><th>Measured result</th></tr></thead><tbody><tr><td><b>Suspend data movement on the async DR replica (15 Dec 2026, in the demo)</b></td><td>Database suspended, Replica not healthy and Async secondary not moving opened; data at risk reached <b>71 s</b> while the HA path stayed at <b>0 s</b>; all three closed by measurement after resume.</td></tr><tr><td><b>Mass delete of 270,000 rows as an application login (in the demo)</b></td><td><b>Mass data loss, Critical</b>, with account app_user, host, program and statement; closed by measurement once the rows were restored.</td></tr><tr><td><b>docker pause the DR replica for 11 minutes under 40 MB/min</b></td><td>Critical alerts within 2 minutes; DR lag climbed to 11 min while the HA path stayed at 0 s; the ~400 MB backlog was sent after unpause and all 5 alerts closed.</td></tr><tr><td><b>Planned failover</b></td><td>Every secondary synchronized at the primary's LSN first; <b>writes unavailable 2.3 s</b>, every replica moving data again after 6.1 s, no data loss.</td></tr><tr><td><b>Full transaction log (LOG_BACKUP)</b></td><td>99.8% of 2.1 GB on all three replicas: Critical on space and backup age; after the log backup, 2.9% and every alert closed with a resolved email.</td></tr><tr><td><b>Recovery of a 300,000-row delete</b></td><td>Standby restore to one second before, key-level SHA-256 comparison, copy back, identical digests; alert closed with the business decision recorded.</td></tr></tbody></table></div>
+  <div class="tbl"><table><thead><tr><th>Drill</th><th>Measured result</th></tr></thead><tbody><tr><td><b>Suspend data movement on the async DR replica (in the demo)</b></td><td>Database suspended, Replica not healthy and Async secondary not moving opened; data at risk reached <b>71 s</b> while the HA path stayed at <b>0 s</b>; all three closed by measurement after resume.</td></tr><tr><td><b>Mass delete of 270,000 rows as an application login (in the demo)</b></td><td><b>Mass data loss, Critical</b>, with account app_user, host, program and statement; closed by measurement once the rows were restored.</td></tr><tr><td><b>docker pause the DR replica for 11 minutes under 40 MB/min</b></td><td>Critical alerts within 2 minutes; DR lag climbed to 11 min while the HA path stayed at 0 s; the ~400 MB backlog was sent after unpause and all 5 alerts closed.</td></tr><tr><td><b>Planned failover</b></td><td>Every secondary synchronized at the primary&rsquo;s LSN first; <b>writes unavailable 2.3 s</b>, every replica moving data again after 6.1 s, no data loss.</td></tr><tr><td><b>Full transaction log (LOG_BACKUP)</b></td><td>99.8% of 2.1 GB on all three replicas: Critical on space and backup age; after the log backup, 2.9% and every alert closed with a resolved email.</td></tr><tr><td><b>Recovery of a 300,000-row delete</b></td><td>Standby restore to one second before, key-level SHA-256 comparison, copy back, identical digests; alert closed with the business decision recorded.</td></tr></tbody></table></div>
   <p class="cap">Lab results on synthetic data. Not yet measured on a production estate, and no figure here is a prediction.</p>
 </div></section>
 
@@ -179,7 +206,7 @@ tr:last-child td{border-bottom:0}
   </div>
   <div class="more">
     <a href="/rca-command-center/"><b>RCA Toolkit Command Center</b><span>From &quot;the app is slow&quot; to a root cause you can defend: blocking, waits, plans, Query Store and deadlocks lined up against one incident window.</span></a>
-    <a href="/index-command-center/"><b>Index Command Center</b><span>Index maintenance for very large databases that measures first, asks for the change ticket, and runs rebuilds online and resumable inside the window.</span></a>
+    <a href="/index-command-center/"><b>VLDB Index Command Center</b><span>Index maintenance for very large databases that measures first, asks for the change ticket, and runs rebuilds online and resumable inside the window.</span></a>
   </div>
 </div></section>
 <footer class="foot"><div class="wrap"><span>&copy; 2026 SQL-IT-Tech Solutions LLC &middot; Atlanta, GA &middot; Database Administration &middot; Cloud Migration &middot; Performance Tuning</span><span><a href="/">sql-it-techsolutions.com</a></span></div></footer>

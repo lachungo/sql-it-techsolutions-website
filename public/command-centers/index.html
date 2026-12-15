@@ -97,6 +97,23 @@ tr:last-child td{border-bottom:0}
 .more a{display:block;background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px;text-decoration:none}
 .more a:hover{border-color:#3b82f6}
 .more b{color:#fff}.more span{display:block;color:#9fb0cd;font-size:14px}
+.hero .slogan{font-size:clamp(20px,2.2vw,26px);color:#e2e8f0;font-weight:600;margin:12px 0 0;max-width:40ch;line-height:1.3}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:24px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.gal figure a{display:block;background:#0b1220;border-bottom:1px solid var(--line)}
+.gal figure img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top left}
+.gal figcaption{padding:14px 16px 16px}
+.gal figcaption b{display:block;color:#fff;font-size:18px;line-height:1.3}
+.gal figcaption span{display:block;margin-top:6px;color:#b9c5db;font-size:15px}
+.gal figcaption span i{font-style:normal;color:var(--cy);font-weight:600}
+.gal figure.wide{grid-column:span 2}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.thumbs a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;background:var(--card)}
+.thumbs a:hover{border-color:#3b82f6}
+.thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.thumbs span{display:block;padding:6px 8px;font-size:12px;color:#cbd5e1;line-height:1.3}
+@media(max-width:860px){.gal{grid-template-columns:1fr}.gal figure.wide{grid-column:auto}}
+@media(max-width:480px){.thumbs{grid-template-columns:1fr 1fr}.thumbs a:last-child{display:none}}
 .foot{background:#060d18;color:#64748b;font-size:14px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.08)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
 .foot a{color:#c9d3e6}
@@ -132,9 +149,10 @@ tr:last-child td{border-bottom:0}
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="prod" id="index">
     <div><a class="shot" href="/index-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/index-command-center/demo/</span><span class="go">Try it &rarr;</span></div>
-    <img src="/index-command-center/demo-shot.jpg" alt="Index Command Center console" loading="lazy" width="1440" height="900"></a></div>
+    <img src="/index-command-center/img/01-instances-pies.jpg" alt="VLDB Index Command Center console" loading="lazy"></a>
+      <div class="thumbs"><a href="/index-command-center/#proof"><img src="/index-command-center/img/07-change-ticket.jpg" alt="No ticket, no production work" loading="lazy"><span>No ticket, no production work</span></a><a href="/index-command-center/#proof"><img src="/index-command-center/img/08-live-progress.jpg" alt="Live progress and time left" loading="lazy"><span>Live progress and time left</span></a><a href="/index-command-center/#proof"><img src="/index-command-center/img/12-report-results.jpg" alt="Before-and-after report" loading="lazy"><span>Before-and-after report</span></a></div></div>
     <div class="txt"><span class="num">1 / 3 &middot; VLDB Index Maintenance</span>
-      <h2>Index Command Center</h2><p class="tag">Index maintenance for multi-terabyte databases that does only what was measured, chosen and approved.</p>
+      <h2>VLDB Index Command Center</h2><p class="tag">Index maintenance for multi-terabyte databases that does only what was measured, chosen and approved.</p>
       <p class="vs">Scheduled scripts such as Ola Hallengren&rsquo;s IndexOptimize and SQL Server Maintenance Plans are excellent and widely trusted. They run on thresholds, on a schedule. VLDBs under change control need more than that.</p>
       <ul class="hit"><li><b>Measured work, not a schedule.</b> Fragmentation, page density and statistics are captured for every index, and a person picks what runs from those numbers.<span class="why"><i>Why it matters:</i> on a 30 TB database a needless rebuild burns hours of maintenance window, gigabytes of log and AG bandwidth for no gain.</span></li><li><b>Rebuilds that fit, even when the index is bigger than its free space.</b> The planner checks space first and, when it will not fit in place, moves the index online to a spare filegroup or rebuilds it partition by partition.<span class="why"><i>Why it matters:</i> VLDB rebuilds fail on space at 2 AM. This plans around it before starting, and never shrinks a file to make room.</span></li><li><b>The log is predicted and protected.</b> Log use is predicted before each item and log backups are taken at 50% used while it runs.<span class="why"><i>Why it matters:</i> a full log on an AG primary stops every write in the application, not just the maintenance.</span></li><li><b>Resumes across windows instead of overrunning.</b> A resumable rebuild still running when the window closes pauses, and continues in the next window from where it stopped.<span class="why"><i>Why it matters:</i> no more choosing between running into business hours and throwing away hours of work.</span></li><li><b>A change ticket and proof on every item.</b> Production items carry the CHG ticket into the queue and the report, with measured before-and-after values; indexes that gained nothing are flagged to stop maintaining.<span class="why"><i>Why it matters:</i> the CAB and the auditors get evidence, and the team stops spending windows on indexes that never benefit.</span></li></ul>
       <p class="cap">In the lab: <b>40.8% &rarr; 0.0%</b> fragmentation and <b>78.4% &rarr; 98.1%</b> page density on a 7.59 GB clustered index, online and resumable.</p>
@@ -143,7 +161,8 @@ tr:last-child td{border-bottom:0}
 
   <div class="prod" id="rca">
     <div><a class="shot" href="/rca-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/rca-command-center/demo/</span><span class="go">Try it &rarr;</span></div>
-    <img src="/rca-command-center/img/incident.jpg" alt="RCA Toolkit Command Center console" loading="lazy" width="1440" height="900"></a></div>
+    <img src="/rca-command-center/img/incident.jpg" alt="RCA Toolkit Command Center console" loading="lazy"></a>
+      <div class="thumbs"><a href="/rca-command-center/#proof"><img src="/rca-command-center/img/06-ruled-out-and-timeline.jpg" alt="Every other domain ruled out" loading="lazy"><span>Every other domain ruled out</span></a><a href="/rca-command-center/#proof"><img src="/rca-command-center/img/03-kill-script-approval.jpg" alt="Approval-gated KILL script" loading="lazy"><span>Approval-gated KILL script</span></a><a href="/rca-command-center/#proof"><img src="/rca-command-center/img/09-ask-yesterday-5-10pm.jpg" alt="Ask in plain English" loading="lazy"><span>Ask in plain English</span></a></div></div>
     <div class="txt"><span class="num">2 / 3 &middot; Performance RCA Toolkit</span>
       <h2>RCA Toolkit Command Center</h2><p class="tag">From "the app is slow" to a root cause you can defend, for one incident window.</p>
       <p class="vs">SQL Sentry, SolarWinds DPA, Redgate Monitor and sp_WhoIsActive are excellent at collecting and showing signals. This starts where they stop: it reasons over the signals and gives a verdict.</p>
@@ -154,9 +173,10 @@ tr:last-child td{border-bottom:0}
 
   <div class="prod" id="aocc">
     <div><a class="shot" href="/always-on-command-center/demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/always-on-command-center/demo/</span><span class="go">Try it &rarr;</span></div>
-    <img src="/always-on-command-center/img/suspended.jpg" alt="Always On Command Center console" loading="lazy" width="1440" height="900"></a></div>
+    <img src="/always-on-command-center/img/suspended.jpg" alt="Always On Monitor console" loading="lazy"></a>
+      <div class="thumbs"><a href="/always-on-command-center/#proof"><img src="/always-on-command-center/img/04-guided-remediation.jpg" alt="Diagnose, Fix, Verify scripts" loading="lazy"><span>Diagnose, Fix, Verify scripts</span></a><a href="/always-on-command-center/#proof"><img src="/always-on-command-center/img/10-mass-delete-alert.jpg" alt="Mass delete: who and how" loading="lazy"><span>Mass delete: who and how</span></a><a href="/always-on-command-center/#proof"><img src="/always-on-command-center/img/08-dr-replica-frozen.jpg" alt="DR frozen, HA still safe" loading="lazy"><span>DR frozen, HA still safe</span></a></div></div>
     <div class="txt"><span class="num">3 / 3 &middot; Always On High Availability</span>
-      <h2>Always On Command Center</h2><p class="tag">Availability group health you can act on at 3 AM: evidence, the script to run, and proof it worked.</p>
+      <h2>Always On Monitor</h2><p class="tag">Availability group health you can act on at 3 AM: evidence, the script to run, and proof it worked.</p>
       <p class="vs">The Always On dashboard in SSMS and generic monitors report whether replicas are synchronized. A failover depends on much more than that, and the outage usually starts after the failover.</p>
       <ul class="hit"><li><b>"Can I fail over right now?" answered per replica.</b> Each secondary gets a verdict: no data loss or not, and why. Replication readiness and operational readiness are separate.<span class="why"><i>Why it matters:</i> a replica can show synchronized while the log is 99% full or the application login is missing there. Green is not the same as ready.</span></li><li><b>The instance fails over too, not just the databases.</b> AG Sync keeps logins, SQL Agent jobs and new databases consistent across replicas and shows drift both ways.<span class="why"><i>Why it matters:</i> the failover takes seconds; the outage comes after, when the application cannot log in and the nightly jobs do not exist on the new primary.</span></li><li><b>Who deleted what, and how to get it back.</b> Object Guard catches drops, unapproved schema changes and mass deletes with who, when, from where and the statement, plus a standby-restore recovery plan.<span class="why"><i>Why it matters:</i> an AG copies a DELETE to every replica in milliseconds. High availability is not a backup.</span></li><li><b>Every alert brings its fix.</b> Each alert carries the evidence from the moment it opened and Diagnose, Fix and Verify scripts filled in for that replica and database.<span class="why"><i>Why it matters:</i> the on-call DBA starts from the answer, not from a blank SSMS window and a search engine.</span></li><li><b>Closes only on measured recovery.</b> An alert closes after healthy snapshots prove it, and a value SQL Server did not report is shown as a gap, never as 0.<span class="why"><i>Why it matters:</i> no false "all clear", no alert storms from flapping, and no zero that hides a replica that stopped reporting.</span></li></ul>
       <p class="cap">In the lab: the HA path stayed at <b>0 s</b> while a suspended DR replica fell <b>71 s</b> behind; a <b>270,000-row</b> delete was caught with the account and statement.</p>
@@ -171,9 +191,9 @@ tr:last-child td{border-bottom:0}
     <div class="btns"><a class="btn pri" href="mailto:achungolm@gmail.com">Email achungolm@gmail.com</a><a class="btn sec" href="https://www.linkedin.com/in/louis-achungo/">LinkedIn</a><a class="btn sec" href="https://github.com/lachungo/">GitHub</a></div>
   </div>
   <div class="more">
-    <a href="/index-command-center/"><b>Index Command Center</b><span>Index maintenance for very large databases that measures first, asks for the change ticket, and runs rebuilds online and resumable inside the window.</span></a>
+    <a href="/index-command-center/"><b>VLDB Index Command Center</b><span>Index maintenance for very large databases that measures first, asks for the change ticket, and runs rebuilds online and resumable inside the window.</span></a>
     <a href="/rca-command-center/"><b>RCA Toolkit Command Center</b><span>From &quot;the app is slow&quot; to a root cause you can defend: blocking, waits, plans, Query Store and deadlocks lined up against one incident window.</span></a>
-    <a href="/always-on-command-center/"><b>Always On Command Center</b><span>Availability group health you can act on: failover verdicts, log flow, transaction-log rules, Object Guard and guided Diagnose, Fix, Verify runbooks.</span></a>
+    <a href="/always-on-command-center/"><b>Always On Monitor</b><span>Availability group health you can act on: failover verdicts, log flow, transaction-log rules, Object Guard and guided Diagnose, Fix, Verify runbooks.</span></a>
   </div>
 </div></section>
 <footer class="foot"><div class="wrap"><span>&copy; 2026 SQL-IT-Tech Solutions LLC &middot; Atlanta, GA &middot; Database Administration &middot; Cloud Migration &middot; Performance Tuning</span><span><a href="/">sql-it-techsolutions.com</a></span></div></footer>

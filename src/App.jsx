@@ -151,12 +151,12 @@ const githubProjects = [
     image: "/rca-command-center/img/incident.jpg",
   },
   {
-    title: "Always On Command Center for SQL Server",
+    title: "Always On Monitor for SQL Server",
     outcome:
       "AG-aware health, forensics and guided remediation: a failover verdict for every replica, topology with live log flow, six transaction-log rules, Object Guard for drops and mass deletes, and Diagnose, Fix, Verify runbooks. Alerts close only on measured recovery. Proven in the lab on suspended and frozen DR replicas, planned failovers, a full log and a 300,000-row delete recovered from a standby.",
     href: "https://github.com/lachungo/sql-server-always-on-command-center",
     demo: "/always-on-command-center/",
-    demoLabel: "Live demo: Always On Command Center",
+    demoLabel: "Live demo: Always On Monitor",
     image: "/always-on-command-center/img/suspended.jpg",
   },
   {
@@ -663,7 +663,7 @@ const githubProjects = [
                         href={project.demo}
                         className="mt-4 ml-4 inline-block rounded-full bg-gradient-to-r from-cyan-300 to-blue-500 px-4 py-1.5 text-sm font-semibold text-slate-950 hover:brightness-110"
                       >
-                        {project.demoLabel || "Live demo: Index Command Center"} →
+                        {project.demoLabel || "Live demo: VLDB Index Command Center"} →
                       </a>
                     )}
                   </div>
