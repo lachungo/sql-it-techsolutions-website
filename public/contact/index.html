@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a consultation | SQL-IT-Tech Solutions LLC</title>
+<meta name="description" content="Book a consultation with Louis Achungo, senior SQL Server DBA and architect in Atlanta: performance, Always On, VLDB maintenance, cloud migration, or a role you are hiring for.">
+<meta property="og:title" content="Book a consultation | SQL-IT-Tech Solutions LLC">
+<meta property="og:description" content="Book a consultation with Louis Achungo, senior SQL Server DBA and architect in Atlanta: performance, Always On, VLDB maintenance, cloud migration, or a role you are hiring for.">
+<meta property="og:image" content="https://sql-it-techsolutions.com/rca-command-center/img/incident.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050b14;--ink:#e2e8f0;--mut:#94a3b8;--line:#1c2a40;--card:#0b1626;--soft:#08121f;--deep:#07111f;--cy:#22d3ee;--ok:#16a34a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--cy)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,36px)}
+.lede{color:#b9c5db;max-width:70ch;margin:10px 0 0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.nav{background:rgba(7,17,31,.92);color:#e6ebf5;padding:12px max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:40;backdrop-filter:blur(12px)}
+.nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.01em}
+.brand .tile{width:44px;height:44px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#020617;background:linear-gradient(135deg,#67e8f9,#38bdf8 50%,#3b82f6);box-shadow:0 8px 20px rgba(6,182,212,.2)}
+.brand small{display:block;font-weight:400;color:#93a4c3;font-size:12px;letter-spacing:0}
+.nav nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav nav a{color:#c9d3e6;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+.nav nav a.on{background:#1b2742;color:#fff}
+.nav nav a:hover{color:#fff}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.hero h1{font-size:clamp(34px,4.6vw,52px);color:#fff}
+.hero p{color:#b9c5db;font-size:17px;max-width:62ch;margin:12px 0 0}
+.kicker{color:var(--cy);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(16,185,129,.08));border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px 12px}
+.facts b{display:block;color:#fff;font-size:20px;white-space:nowrap}
+.facts span{font-size:13px;color:#9fb0cd}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;text-decoration:none;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#020617}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sec{border-color:#34446a;color:#e5ebf7;background:transparent}
+.btn.sec:hover{border-color:#5b6f9c}
+.shot{display:block;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:#0b1220;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.08);text-decoration:none;color:inherit}
+.shot .chrome{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#111b2c;border-bottom:1px solid #1e293b}
+.shot .chrome i{width:11px;height:11px;border-radius:50%;display:inline-block;background:#f87171}.shot .chrome i+i{background:#fbbf24}.shot .chrome i+i+i{background:#34d399}
+.shot .chrome .url{margin-left:10px;flex:1;background:#0b1626;border-radius:7px;padding:3px 10px;font-size:13px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot .chrome .go{font-size:13px;color:var(--cy);font-weight:600;white-space:nowrap}
+.shot img{display:block;width:100%;height:auto}
+.shot:hover{box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 2px rgba(34,211,238,.45)}
+.cap{font-size:14px;color:var(--mut);margin:10px 2px 0}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:24px}
+.feat h3{font-size:20px;color:#fff;margin:16px 0 6px}
+.feat p{margin:0;color:#b9c5db}
+.tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td b{color:#fff}
+tr:last-child td{border-bottom:0}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:20px 0 0;padding:0;list-style:none}
+.rules li{padding-left:28px;position:relative;font-size:16px}
+.rules li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--ok)}
+.rules li::after{content:"";position:absolute;left:5px;top:8px;width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-bottom:1px solid var(--line)}
+.card .in{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:22px;color:#fff}
+.card p{margin:0;color:#b9c5db;font-size:15px}
+.card ul{margin:0;padding-left:18px;color:#cbd5e1;font-size:14px}
+.card .btns{margin-top:auto;padding-top:8px}
+.card .btn{min-height:40px;padding:0 14px;font-size:14px}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
+.prod:first-of-type{border-top:0}
+.prod h2{color:#fff}
+.prod > div:first-child{position:sticky;top:96px}
+@media(max-width:900px){.prod > div:first-child{position:static}}
+.prod .tag{color:#b9c5db;font-size:17px;margin:10px 0 0}
+.hit{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.hit li{position:relative;padding-left:30px;color:#cbd5e1;font-size:16px}
+.hit li b{color:#fff}
+.hit li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6)}
+.hit li::after{content:"";position:absolute;left:6px;top:7px;width:5px;height:9px;border:solid #020617;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.hit li .why{display:block;margin-top:4px;color:#94a3b8;font-size:15px}
+.hit li .why i{font-style:normal;color:var(--cy);font-weight:600}
+.vs{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--cy);background:rgba(34,211,238,.06);border-radius:0 10px 10px 0;color:#cbd5e1;font-size:15px}
+.prod .num{display:inline-block;margin-top:16px;color:var(--cy);font:600 14px "IBM Plex Mono",ui-monospace,monospace}
+@media(max-width:900px){.prod{grid-template-columns:1fr}}
+.cta{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(59,130,246,.06)),var(--deep);color:#e6ebf5;border-top:1px solid rgba(255,255,255,.06)}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.cta h2{color:#fff}.cta p{color:#b9c5db;margin:10px 0 0}
+.more{display:grid;gap:10px}
+.more a{display:block;background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px;text-decoration:none}
+.more a:hover{border-color:#3b82f6}
+.more b{color:#fff}.more span{display:block;color:#9fb0cd;font-size:14px}
+.hero .slogan{font-size:clamp(20px,2.2vw,26px);color:#e2e8f0;font-weight:600;margin:12px 0 0;max-width:40ch;line-height:1.3}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:24px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.gal figure a{display:block;background:#0b1220;border-bottom:1px solid var(--line)}
+.gal figure img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top left}
+.gal figcaption{padding:14px 16px 16px}
+.gal figcaption b{display:block;color:#fff;font-size:18px;line-height:1.3}
+.gal figcaption span{display:block;margin-top:6px;color:#b9c5db;font-size:15px}
+.gal figcaption span i{font-style:normal;color:var(--cy);font-weight:600}
+.gal figure.wide{grid-column:span 2}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.thumbs a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;background:var(--card)}
+.thumbs a:hover{border-color:#3b82f6}
+.thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.thumbs span{display:block;padding:6px 8px;font-size:12px;color:#cbd5e1;line-height:1.3}
+@media(max-width:860px){.gal{grid-template-columns:1fr}.gal figure.wide{grid-column:auto}}
+@media(max-width:480px){.thumbs{grid-template-columns:1fr 1fr}.thumbs a:last-child{display:none}}
+.vid{border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.08)}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.foot{background:#060d18;color:#64748b;font-size:14px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.08)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+.foot a{color:#c9d3e6}
+@media(max-width:1000px){.cc{grid-template-columns:1fr}.card img{aspect-ratio:16/9}}
+@media(max-width:860px){.hero .top,.feat,.cta .wrap{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+@media(max-width:480px){.facts{grid-template-columns:1fr 1fr}.facts div:last-child{grid-column:span 2}.facts b{white-space:normal}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.home-hero{text-align:center;padding:clamp(16px,2.4vh,30px) max(5vw,16px) clamp(18px,2.8vh,30px);background:radial-gradient(ellipse at 50% 0%,rgba(34,211,238,.10),transparent 60%),var(--bg)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:6px;background:#0f1d33;border:1px solid #23314f;color:#cbd5e1;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.home-hero h1{font-size:clamp(28px,3vw,44px);color:#fff;margin:0 auto;max-width:none}
+.home-hero p{color:#b9c5db;font-size:clamp(16px,1.5vw,19px);max-width:62ch;margin:clamp(14px,2.2vh,24px) auto 0}
+.home-hero .btns{justify-content:center;margin-top:clamp(14px,2.2vh,22px)}
+.home-hero .btn{min-height:50px;padding:0 24px;font-size:16px}
+.arch{margin:clamp(14px,2.4vh,26px) auto 0;width:100%;max-width:min(1000px,calc(38vh * 2.128));border-radius:22px;overflow:hidden;border:1px solid #1c2a40;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(34,211,238,.06)}
+.arch svg{display:block;width:100%;height:auto}
+.arch .flow{stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
+.arch .flow.slow{animation-duration:2.4s}
+@keyframes dash{to{stroke-dashoffset:-28}}
+@media (max-height:820px) and (min-width:761px){.arch{max-width:min(1000px,calc(31vh * 2.128))}.home-hero p{margin-top:10px}}
+@media (prefers-reduced-motion:reduce){.arch .flow{animation:none}.arch animateMotion{display:none}}
+.home-hero .badge{margin-top:clamp(10px,1.6vh,16px)}
+.worked{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(12px,2vh,22px) max(5vw,16px);text-align:center;background:#060e1a}
+.worked .badge{background:transparent;border:0;padding:0;color:#7f8fb0}
+.worked ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 40px}
+.worked li{color:#e2e8f0;font-size:clamp(17px,1.6vw,21px);font-weight:600;letter-spacing:-.01em;opacity:.85}
+.center{text-align:center}
+.center h2{margin-top:14px}
+.center .lede{margin:12px auto 0}
+.svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:34px}
+.svc div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.svc b{display:block;color:#fff;font-size:18px}
+.svc p{margin:8px 0 0;color:#b9c5db;font-size:15px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:34px;text-align:left}
+.tri a{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit}
+.tri a:hover{border-color:#3b82f6}
+.tri img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top left;border-bottom:1px solid var(--line)}
+.tri .in{padding:16px 18px 18px}
+.tri .k{color:var(--cy);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.tri b{display:block;color:#fff;font-size:20px;margin-top:4px}
+.tri p{margin:6px 0 0;color:#b9c5db;font-size:15px}
+.tri .go{display:block;margin-top:10px;color:var(--cy);font-weight:600;font-size:14px}
+.repos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.repo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.repo .nm{font:600 17px "IBM Plex Mono",ui-monospace,monospace;color:var(--cy);text-decoration:none;word-break:break-word}
+.repo .nm:hover{text-decoration:underline}
+.repo h3{font-size:19px;color:#fff;margin:0}
+.repo p{margin:0;color:#b9c5db;font-size:15px}
+.repo .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:6px}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid #2c3b5e;color:#cbd5e1;font-size:12px}
+.chip.lic{border-color:#3b4a6b;color:#9fb0cd}
+.repo .links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:600}
+.repo .links a{text-decoration:none}
+.repo .links a:hover{text-decoration:underline}
+@media(max-width:1000px){.svc{grid-template-columns:1fr 1fr}.tri{grid-template-columns:1fr}}
+@media(max-width:760px){.repos{grid-template-columns:1fr}}
+@media(max-width:480px){.svc{grid-template-columns:1fr}}
+.cform{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);margin-top:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.panel h2{font-size:22px;color:#fff}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.fgrid .full{grid-column:span 2}
+.fld label{display:block;font-size:14px;font-weight:600;color:#cbd5e1;margin-bottom:6px}
+.fld label span{font-weight:400;color:#7f8fb0}
+.fld input,.fld select,.fld textarea{width:100%;background:#07111f;border:1px solid #2c3b5e;border-radius:10px;color:#e2e8f0;font:inherit;font-size:15px;padding:10px 12px;min-height:44px}
+.fld textarea{min-height:140px;resize:vertical}
+.fld input:focus,.fld textarea:focus{outline:2px solid #38bdf8;outline-offset:1px;border-color:transparent}
+.fld input::placeholder,.fld textarea::placeholder{color:#5b6b88}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.topics label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 12px;border:1px solid #2c3b5e;border-radius:999px;font-weight:500;cursor:pointer;color:#cbd5e1;font-size:14px}
+.topics input{width:auto;min-height:0;padding:0;accent-color:#22d3ee}
+.topics label:has(input:checked){border-color:#22d3ee;background:rgba(34,211,238,.10);color:#fff}
+.hero .formnote{font-size:13px;color:#7f8fb0;margin:10px 0 0}
+.sent{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.4);color:#bbf7d0;font-size:15px}
+.sent.on{display:block}
+.direct{display:grid;gap:12px;margin-top:14px}
+.direct a{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid #23314f;border-radius:12px;background:#0f1d33;text-decoration:none;color:#e2e8f0}
+.direct a:hover{border-color:#3b82f6}
+.direct i{font-style:normal;width:34px;height:34px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#020617;font-weight:700;font-size:14px}
+.direct b{display:block;color:#fff;font-size:15px}.direct span{display:block;color:#9fb0cd;font-size:14px}
+.steps{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.steps li{counter-increment:s;position:relative;padding-left:44px;color:#cbd5e1}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #22d3ee;color:#22d3ee;font-weight:700;font-size:14px}
+.steps b{color:#fff}
+@media(max-width:900px){.cform{grid-template-columns:1fr}}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}.fgrid .full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/" aria-label="SQL-IT-Tech Solutions LLC home">
+    <span class="tile">SQL</span>
+    <span>SQL-IT-Tech Solutions LLC<small>Atlanta, GA &middot; Senior SQL Server Consulting &middot; Cloud Modernization</small></span>
+  </a>
+  <nav aria-label="Products">
+    <a href="/">Home</a>
+    <a href="/command-centers/">Command Centers</a>
+    <a href="/index-command-center/">VLDB Index Maintenance</a>
+    <a href="/rca-command-center/">Performance RCA Toolkit</a>
+    <a href="/always-on-command-center/">Always On High Availability</a>
+    <a href="/projects/">GitHub Projects</a>
+    <a class="on" href="/contact/">Contact</a>
+  </nav>
+</div></header>
+
+<section class="band hero" id="top"><div class="wrap">
+  <div class="kicker">Contact &middot; SQL-IT-Tech Solutions LLC</div>
+  <h1>Book a consultation</h1>
+  <p class="lede">Tell me what is happening on your SQL Server, or about the role you are hiring for. I will reply by email to set up a call.</p>
+  <div class="cform">
+    <form class="panel" id="cf" novalidate>
+      <h2>Your message</h2>
+      <div class="fgrid">
+        <div class="fld"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+        <div class="fld"><label for="f-company">Company <span>(optional)</span></label><input id="f-company" name="company" autocomplete="organization"></div>
+        <div class="fld"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="fld"><label for="f-phone">Phone <span>(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="fld full"><label>What is it about? <span>(pick any)</span></label><div class="topics"><label><input type="checkbox" name="topic" value="“The app is slow” / performance">&ldquo;The app is slow&rdquo; / performance</label><label><input type="checkbox" name="topic" value="Always On, HA and DR">Always On, HA and DR</label><label><input type="checkbox" name="topic" value="VLDB index maintenance">VLDB index maintenance</label><label><input type="checkbox" name="topic" value="Cloud migration (Azure, AWS)">Cloud migration (Azure, AWS)</label><label><input type="checkbox" name="topic" value="SQL Server health check">SQL Server health check</label><label><input type="checkbox" name="topic" value="A demo of a command center">A demo of a command center</label><label><input type="checkbox" name="topic" value="Hiring: full-time or contract role">Hiring: full-time or contract role</label><label><input type="checkbox" name="topic" value="Something else">Something else</label></div></div>
+        <div class="fld full"><label for="f-env">Your SQL Server estate <span>(optional: versions, size, AGs, cloud)</span></label><input id="f-env" name="env" placeholder="e.g. SQL Server 2019, 4-node AG, 12 TB, moving to Azure MI"></div>
+        <div class="fld full"><label for="f-msg">What is happening?</label><textarea id="f-msg" name="msg" required placeholder="Symptoms, what you have tried, deadlines, or the role and how to apply."></textarea></div>
+        <div class="fld"><label for="f-when">Best time for a call <span>(optional)</span></label><input id="f-when" name="when" placeholder="e.g. weekdays after 2 pm ET"></div>
+      </div>
+      <div class="btns"><button class="btn pri" type="submit">Open it in my email</button><button class="btn sec" type="button" id="f-copy">Copy message</button></div>
+      <p class="formnote">Nothing is stored on this site: the button opens your own email app with the message filled in, addressed to achungolm@gmail.com. On webmail, use Copy message and paste it into a new email.</p>
+      <div class="sent" id="f-sent" role="status"></div>
+    </form>
+    <div>
+      <div class="panel">
+        <h2>Reach me directly</h2>
+        <div class="direct">
+          <a href="mailto:achungolm@gmail.com"><i>@</i><span><b>achungolm@gmail.com</b>Email</span></a>
+          <a href="tel:+16786294984"><i>&#9742;</i><span><b>+1 678-629-4984</b>Call or text</span></a>
+          <a href="https://www.linkedin.com/in/louis-achungo/"><i>in</i><span><b>linkedin.com/in/louis-achungo</b>LinkedIn</span></a>
+          <a href="https://github.com/lachungo/"><i>&lt;/&gt;</i><span><b>github.com/lachungo</b>GitHub</span></a>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <h2>How a consultation goes</h2>
+        <ol class="steps">
+          <li><b>A short call</b> about what you are seeing and what it costs the business.</li>
+          <li><b>A read-only look at the evidence</b> with your team: waits, blocking, plans, the AG, the log.</li>
+          <li><b>Written findings and a plan</b> you can act on, with each step&rsquo;s risk and rollback.</li>
+        </ol>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <h2>Working together</h2>
+        <ul class="hit" style="margin-top:10px">
+          <li><b>Consulting</b> through SQL-IT-Tech Solutions LLC, 1099 or Corp-to-Corp.</li>
+          <li><b>Roles:</b> open to full-time and contract, remote, hybrid or onsite; based in Atlanta, GA and open to relocation.</li>
+          <li><b>25 years</b> of SQL Server across banking, healthcare and technology.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div></section>
+<script>
+(function () {
+  const f = document.getElementById('cf'), out = document.getElementById('f-sent'), TO = 'achungolm@gmail.com';
+  const v = (n) => (f.elements[n] && f.elements[n].value || '').trim();
+  function compose() {
+    const t = [...f.querySelectorAll('input[name=topic]:checked')].map(x => x.value);
+    const subject = 'Consultation request' + (t.length ? ': ' + t.join(', ') : '') + (v('company') ? ' (' + v('company') + ')' : '');
+    const details = ['Name: ' + v('name'), v('company') && 'Company: ' + v('company'), 'Email: ' + v('email'), v('phone') && 'Phone: ' + v('phone'),
+      t.length && 'Topics: ' + t.join(', '), v('env') && 'SQL Server estate: ' + v('env'), v('when') && 'Best time for a call: ' + v('when')].filter(Boolean);
+    const lines = ['Hello Louis,', '', v('msg'), ''].concat(details, ['', 'Sent from sql-it-techsolutions.com/contact/']);
+    return { subject, body: lines.join('\n') };
+  }
+  function check() {
+    for (const n of ['name', 'email', 'msg']) { const el = f.elements[n]; if (!el.checkValidity() || !el.value.trim()) { el.reportValidity ? el.reportValidity() : null; el.focus(); return false; } }
+    return true;
+  }
+  f.addEventListener('submit', (e) => {
+    e.preventDefault(); if (!check()) return;
+    const m = compose();
+    location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.body);
+    out.textContent = 'Your email app should open with the message ready to send. If nothing opened, use Copy message and send it to ' + TO + '.';
+    out.classList.add('on');
+  });
+  document.getElementById('f-copy').addEventListener('click', async () => {
+    if (!check()) return;
+    const m = compose(), text = 'To: ' + TO + '\nSubject: ' + m.subject + '\n\n' + m.body;
+    try { await navigator.clipboard.writeText(text); out.textContent = 'Copied. Paste it into a new email to ' + TO + '.'; }
+    catch (x) { out.textContent = 'Copy was blocked by the browser. Please email ' + TO + ' directly.'; }
+    out.classList.add('on');
+  });
+})();
+</script>
+<footer class="foot"><div class="wrap"><span>&copy; 2026 SQL-IT-Tech Solutions LLC &middot; Atlanta, GA &middot; Database Administration &middot; Cloud Migration &middot; Performance Tuning</span><span><a href="/">sql-it-techsolutions.com</a></span></div></footer>
+</body>
+</html>

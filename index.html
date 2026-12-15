@@ -174,6 +174,35 @@ tr:last-child td{border-bottom:0}
 @media(max-width:1000px){.svc{grid-template-columns:1fr 1fr}.tri{grid-template-columns:1fr}}
 @media(max-width:760px){.repos{grid-template-columns:1fr}}
 @media(max-width:480px){.svc{grid-template-columns:1fr}}
+.cform{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);margin-top:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.panel h2{font-size:22px;color:#fff}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.fgrid .full{grid-column:span 2}
+.fld label{display:block;font-size:14px;font-weight:600;color:#cbd5e1;margin-bottom:6px}
+.fld label span{font-weight:400;color:#7f8fb0}
+.fld input,.fld select,.fld textarea{width:100%;background:#07111f;border:1px solid #2c3b5e;border-radius:10px;color:#e2e8f0;font:inherit;font-size:15px;padding:10px 12px;min-height:44px}
+.fld textarea{min-height:140px;resize:vertical}
+.fld input:focus,.fld textarea:focus{outline:2px solid #38bdf8;outline-offset:1px;border-color:transparent}
+.fld input::placeholder,.fld textarea::placeholder{color:#5b6b88}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.topics label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 12px;border:1px solid #2c3b5e;border-radius:999px;font-weight:500;cursor:pointer;color:#cbd5e1;font-size:14px}
+.topics input{width:auto;min-height:0;padding:0;accent-color:#22d3ee}
+.topics label:has(input:checked){border-color:#22d3ee;background:rgba(34,211,238,.10);color:#fff}
+.hero .formnote{font-size:13px;color:#7f8fb0;margin:10px 0 0}
+.sent{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.4);color:#bbf7d0;font-size:15px}
+.sent.on{display:block}
+.direct{display:grid;gap:12px;margin-top:14px}
+.direct a{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid #23314f;border-radius:12px;background:#0f1d33;text-decoration:none;color:#e2e8f0}
+.direct a:hover{border-color:#3b82f6}
+.direct i{font-style:normal;width:34px;height:34px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#020617;font-weight:700;font-size:14px}
+.direct b{display:block;color:#fff;font-size:15px}.direct span{display:block;color:#9fb0cd;font-size:14px}
+.steps{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.steps li{counter-increment:s;position:relative;padding-left:44px;color:#cbd5e1}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #22d3ee;color:#22d3ee;font-weight:700;font-size:14px}
+.steps b{color:#fff}
+@media(max-width:900px){.cform{grid-template-columns:1fr}}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}.fgrid .full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -189,7 +218,7 @@ tr:last-child td{border-bottom:0}
     <a href="/rca-command-center/">Performance RCA Toolkit</a>
     <a href="/always-on-command-center/">Always On High Availability</a>
     <a href="/projects/">GitHub Projects</a>
-    <a href="#contact">Contact</a>
+    <a href="/contact/">Contact</a>
   </nav>
 </div></header>
 
@@ -268,7 +297,7 @@ tr:last-child td{border-bottom:0}
 </svg>
 </figure>
   <p>From 3 AM incidents to multi-terabyte maintenance and cloud migrations, I keep SQL Server fast, available and recoverable, and I build the tools that prove it.</p>
-  <div class="btns"><a class="btn pri" href="/command-centers/">See the Command Centers</a><a class="btn sec" href="#contact">Book a consultation</a></div>
+  <div class="btns"><a class="btn pri" href="/command-centers/">See the Command Centers</a><a class="btn sec" href="/contact/">Book a consultation</a></div>
 </section>
 
 <section class="worked" aria-label="Experience includes">
