@@ -135,6 +135,7 @@ tr:last-child td{border-bottom:0}
 @media(max-width:480px){.facts{grid-template-columns:1fr 1fr}.facts div:last-child{grid-column:span 2}.facts b{white-space:normal}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="/chat.js" defer></script>
 <style>
 .home-hero{text-align:center;padding:clamp(16px,2.4vh,30px) max(5vw,16px) clamp(18px,2.8vh,30px);background:radial-gradient(ellipse at 50% 0%,rgba(34,211,238,.10),transparent 60%),var(--bg)}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:6px;background:#0f1d33;border:1px solid #23314f;color:#cbd5e1;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
@@ -318,6 +319,7 @@ tr:last-child td{border-bottom:0}
 (function () {
   const f = document.getElementById('cf'), out = document.getElementById('f-sent'), TO = 'achungolm@gmail.com';
   const v = (n) => (f.elements[n] && f.elements[n].value || '').trim();
+  try { const q = new URLSearchParams(location.search).get('msg'); if (q && !f.elements.msg.value) { f.elements.msg.value = 'Question from the site assistant: ' + q.slice(0, 600) + '\n\n'; } } catch (x) {}
   function compose() {
     const t = [...f.querySelectorAll('input[name=topic]:checked')].map(x => x.value);
     const subject = 'Consultation request' + (t.length ? ': ' + t.join(', ') : '') + (v('company') ? ' (' + v('company') + ')' : '');
