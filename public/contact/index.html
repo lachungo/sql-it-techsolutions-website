@@ -267,8 +267,8 @@ tr:last-child td{border-bottom:0}
 
 <section class="band hero" id="top"><div class="wrap">
   <div class="kicker">Contact &middot; SQL-IT-Tech Solutions LLC</div>
-  <h1>Book a consultation</h1>
-  <p class="lede">Tell me what is happening on your SQL Server, or about the role you are hiring for. I will reply by email to set up a call.</p>
+  <h1 id="c-h1">Book a consultation</h1>
+  <p class="lede" id="c-lede">Tell me what is happening on your SQL Server, or about the role you are hiring for. I will reply by email to set up a call.</p>
   <div class="cform">
     <form class="panel" id="cf" novalidate>
       <h2>Your message</h2>
@@ -319,10 +319,21 @@ tr:last-child td{border-bottom:0}
 (function () {
   const f = document.getElementById('cf'), out = document.getElementById('f-sent'), TO = 'achungolm@gmail.com';
   const v = (n) => (f.elements[n] && f.elements[n].value || '').trim();
-  try { const q = new URLSearchParams(location.search).get('msg'); if (q && !f.elements.msg.value) { f.elements.msg.value = 'Question from the site assistant: ' + q.slice(0, 600) + '\n\n'; } } catch (x) {}
+  let asked = false;
+  try {
+    const q = new URLSearchParams(location.search).get('msg');
+    if (q) {
+      asked = true;
+      if (!f.elements.msg.value) f.elements.msg.value = q.slice(0, 600) + '\n\n';
+      document.getElementById('c-h1').textContent = 'Send your question to Louis';
+      document.getElementById('c-lede').textContent = 'Your question from the site assistant is already in the message box. Add your name and email, then send it, and I will reply by email.';
+      document.title = 'Send your question to Louis | SQL-IT-Tech Solutions LLC';
+      const h = f.querySelector('h2'); if (h) h.textContent = 'Your question';
+    }
+  } catch (x) {}
   function compose() {
     const t = [...f.querySelectorAll('input[name=topic]:checked')].map(x => x.value);
-    const subject = 'Consultation request' + (t.length ? ': ' + t.join(', ') : '') + (v('company') ? ' (' + v('company') + ')' : '');
+    const subject = (asked ? 'Question from sql-it-techsolutions.com' : 'Consultation request') + (t.length ? ': ' + t.join(', ') : '') + (v('company') ? ' (' + v('company') + ')' : '');
     const details = ['Name: ' + v('name'), v('company') && 'Company: ' + v('company'), 'Email: ' + v('email'), v('phone') && 'Phone: ' + v('phone'),
       t.length && 'Topics: ' + t.join(', '), v('env') && 'SQL Server estate: ' + v('env'), v('when') && 'Best time for a call: ' + v('when')].filter(Boolean);
     const lines = ['Hello Louis,', '', v('msg'), ''].concat(details, ['', 'Sent from sql-it-techsolutions.com/contact/']);
