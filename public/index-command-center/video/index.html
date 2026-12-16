@@ -13,6 +13,8 @@
 <style>
 :root{color-scheme:dark;--bg:#050b14;--ink:#e2e8f0;--mut:#94a3b8;--line:#1c2a40;--card:#0b1626;--soft:#08121f;--deep:#07111f;--cy:#22d3ee;--ok:#16a34a}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+[id]{scroll-margin-top:calc(var(--navh,100px) + 18px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 a{color:var(--cy)}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
@@ -77,7 +79,7 @@ tr:last-child td{border-bottom:0}
 .prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
 .prod:first-of-type{border-top:0}
 .prod h2{color:#fff}
-.prod > div:first-child{position:sticky;top:96px}
+.prod > div:first-child{position:sticky;top:calc(var(--navh,100px) + 18px)}
 @media(max-width:900px){.prod > div:first-child{position:static}}
 .prod .tag{color:#b9c5db;font-size:17px;margin:10px 0 0}
 .hit{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
@@ -121,6 +123,7 @@ tr:last-child td{border-bottom:0}
 .foot a{color:#c9d3e6}
 @media(max-width:1000px){.cc{grid-template-columns:1fr}.card img{aspect-ratio:16/9}}
 @media(max-width:860px){.hero .top,.feat,.cta .wrap{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+@media(max-width:760px){.nav{position:static}}
 @media(max-width:480px){.facts{grid-template-columns:1fr 1fr}.facts div:last-child{grid-column:span 2}.facts b{white-space:normal}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -141,6 +144,7 @@ tr:last-child td{border-bottom:0}
     <a href="/contact/">Contact</a>
   </nav>
 </div></header>
+<script>(function(){var h=document.querySelector('header.nav');function m(){document.documentElement.style.setProperty('--navh',(getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px');}m();addEventListener('resize',m);addEventListener('load',m);})();</script>
 
 <section class="band hero" id="top"><div class="wrap">
   <div class="kicker">VLDB Index Maintenance &middot; Walkthrough video</div>
