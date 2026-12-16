@@ -24,11 +24,21 @@ h2{font-size:clamp(26px,3vw,36px)}
 .lede{color:#b9c5db;max-width:70ch;margin:10px 0 0}
 .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
 .nav{background:rgba(7,17,31,.92);color:#e6ebf5;padding:12px max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:40;backdrop-filter:blur(12px)}
-.nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;max-width:none}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.01em}
 .brand .tile{width:44px;height:44px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#020617;background:linear-gradient(135deg,#67e8f9,#38bdf8 50%,#3b82f6);box-shadow:0 8px 20px rgba(6,182,212,.2)}
 .brand small{display:block;font-weight:400;color:#93a4c3;font-size:12px;letter-spacing:0}
-.nav nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.nav nav a{display:inline-flex;align-items:center;gap:7px;flex:none}
+.nav .ico{width:17px;height:17px;flex:none}
+.nav .li-ico{width:20px;height:20px}
+@media(min-width:761px){.nav{padding-left:clamp(16px,2vw,40px);padding-right:clamp(16px,2vw,40px)}.nav nav a{white-space:nowrap;padding:8px clamp(8px,.7vw,14px)}}
+@media(min-width:1620px){.nav .wrap{flex-wrap:nowrap}.nav nav{flex:1;flex-wrap:nowrap;justify-content:space-between;margin-left:clamp(20px,3vw,64px)}}
+@media(min-width:1620px) and (max-width:1799px){.brand small{display:none}}
+@media(min-width:761px) and (max-width:1619px){.nav .wrap{row-gap:8px}.nav nav{flex-basis:100%;margin-left:0;justify-content:space-between}}
+@media(min-width:761px) and (max-width:1100px){.nav nav{justify-content:center}}
+.nav nav a.li{color:#7dd3fc;border:1px solid #2f4f7a}
+.nav nav a.li:hover{border-color:#22d3ee;color:#fff}
 .nav nav a{color:#c9d3e6;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
 .nav nav a.on{background:#1b2742;color:#fff}
 .nav nav a:hover{color:#fff}
@@ -135,13 +145,14 @@ tr:last-child td{border-bottom:0}
     <span>SQL-IT-Tech Solutions LLC<small>Atlanta, GA &middot; Senior SQL Server Consulting &middot; Cloud Modernization</small></span>
   </a>
   <nav aria-label="Products">
-    <a href="/">Home</a>
+    <a href="/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.6V20h5v-5.5h3V20h5V9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home</a>
     <a href="/command-centers/">Command Centers</a>
     <a class="on" href="/index-command-center/">VLDB Index Maintenance</a>
     <a href="/rca-command-center/">Performance RCA Toolkit</a>
     <a href="/always-on-command-center/">Always On High Availability</a>
     <a href="/projects/">GitHub Projects</a>
     <a href="/contact/">Contact</a>
+    <a class="li" href="https://www.linkedin.com/in/louis-achungo/" target="_blank" rel="noopener"><svg class="ico li-ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0A66C2"/><circle cx="7.1" cy="6.9" r="1.75" fill="#fff"/><rect x="5.5" y="9.4" width="3.2" height="9.4" fill="#fff"/><path d="M10.9 9.4h3.05v1.35c.45-.85 1.55-1.6 3.15-1.6 3.1 0 3.6 2.05 3.6 4.7v4.95h-3.2v-4.4c0-1.05 0-2.4-1.5-2.4s-1.75 1.15-1.75 2.35v4.45h-3.35z" fill="#fff"/></svg>LinkedIn Profile</a>
   </nav>
 </div></header>
 <script>(function(){var h=document.querySelector('header.nav');function m(){document.documentElement.style.setProperty('--navh',(getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px');}m();addEventListener('resize',m);addEventListener('load',m);})();</script>
