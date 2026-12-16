@@ -219,5 +219,10 @@
   form.addEventListener('submit', function (e) { e.preventDefault(); var q = input.value; input.value = ''; ask(q); });
 
   // Reopen on the next page if it was open when the visitor followed a link (desktop only; on a phone it would cover the page).
-  try { if (sessionStorage.getItem(KEY + '.open') && matchMedia('(min-width:561px)').matches) open(); } catch (e) {}
+  // Arriving on the contact page from "Send this question to Louis": leave the form clear.
+  var handoff = /^\/contact\/?$/.test(location.pathname) && /[?&]msg=/.test(location.search);
+  try {
+    if (handoff) sessionStorage.removeItem(KEY + '.open');
+    else if (sessionStorage.getItem(KEY + '.open') && matchMedia('(min-width:561px)').matches) open();
+  } catch (e) {}
 })();
