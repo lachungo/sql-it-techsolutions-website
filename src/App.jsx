@@ -160,6 +160,15 @@ const githubProjects = [
     image: "/always-on-command-center/img/suspended.jpg",
   },
   {
+    title: "Upgrade Readiness Command Center for SQL Server",
+    outcome:
+      "From one server name, discovers the Windows cluster, nodes, FCIs, availability groups and listeners, replication, jobs and ETL, linked servers, SSIS, SSRS and SSAS, checks backups, CHECKDB, Query Store, configuration, logs and encryption, and gives a patch or upgrade verdict. Computes a rolling plan with rollback and restore times, and writes the runbook, validation checklist, regression testing plan and lost-quorum procedure for that environment. Read-only, with AD sign-in and fingerprinted reports.",
+    href: "https://github.com/lachungo/sql-server-upgrade-readiness-command-center",
+    demo: "/upgrade-readiness-command-center/",
+    demoLabel: "Live demo: Upgrade Readiness Command Center",
+    image: "/upgrade-readiness-command-center/img/02-architecture.jpg",
+  },
+  {
     title: "Diagnosing CPU Saturation in SQL Server Always On (Azure)",
     outcome:
       "Production-proven SQL Server Always On root cause analysis framework for diagnosing CPU saturation in Azure. Uses wait statistics, SOS_SCHEDULER_YIELD analysis, runnable task pressure, workload correlation, Query Store, and capacity modeling to identify CPU-bound workloads and drive evidence-based scaling decisions.",

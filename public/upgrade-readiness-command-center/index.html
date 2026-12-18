@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade Readiness Command Center | SQL-IT-Tech Solutions LLC</title>
+<meta name="description" content="Upgrade Readiness Command Center: from one server name, discover the Windows cluster, FCIs, availability groups, replication, SSIS, SSRS, SSAS and linked servers, get a patch or upgrade verdict, a rolling plan with rollback, and a runbook. Live demo of a SQL Server 2017 lab.">
+<meta property="og:title" content="Upgrade Readiness Command Center | SQL-IT-Tech Solutions LLC">
+<meta property="og:description" content="Upgrade Readiness Command Center: from one server name, discover the Windows cluster, FCIs, availability groups, replication, SSIS, SSRS, SSAS and linked servers, get a patch or upgrade verdict, a rolling plan with rollback, and a runbook. Live demo of a SQL Server 2017 lab.">
+<meta property="og:image" content="https://sql-it-techsolutions.com/upgrade-readiness-command-center/img/02-architecture.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050b14;--ink:#e2e8f0;--mut:#94a3b8;--line:#1c2a40;--card:#0b1626;--soft:#08121f;--deep:#07111f;--cy:#22d3ee;--ok:#16a34a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+[id]{scroll-margin-top:calc(var(--navh,100px) + 18px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--cy)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,36px)}
+.lede{color:#b9c5db;max-width:70ch;margin:10px 0 0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.nav{background:rgba(7,17,31,.92);color:#e6ebf5;padding:12px max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:40;backdrop-filter:blur(12px)}
+.nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.01em}
+.brand .tile{width:44px;height:44px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#020617;background:linear-gradient(135deg,#67e8f9,#38bdf8 50%,#3b82f6);box-shadow:0 8px 20px rgba(6,182,212,.2)}
+.brand small{display:block;font-weight:400;color:#93a4c3;font-size:12px;letter-spacing:0}
+.nav nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.nav nav a{display:inline-flex;align-items:center;gap:7px;flex:none}
+.nav .ico{width:17px;height:17px;flex:none}
+.nav .li-ico{width:20px;height:20px}
+@media(min-width:761px){.nav nav a{white-space:nowrap;padding:8px clamp(8px,.7vw,14px)}}
+@media(min-width:761px){.nav .wrap{row-gap:8px}.nav nav{flex-basis:100%;margin-left:0;justify-content:space-between}}
+@media(min-width:761px) and (max-width:1340px){.nav nav{justify-content:space-between;gap:0}.nav nav a{padding:8px 7px;font-size:13px;gap:5px}}
+.nav nav a.li{color:#7dd3fc;border:1px solid #2f4f7a}
+.nav nav a.li:hover{border-color:#22d3ee;color:#fff}
+.nav nav a{color:#c9d3e6;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+.nav nav a.on{background:#1b2742;color:#fff}
+.nav nav a:hover{color:#fff}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.hero h1{font-size:clamp(34px,4.6vw,52px);color:#fff}
+.hero p{color:#b9c5db;font-size:17px;max-width:62ch;margin:12px 0 0}
+.kicker{color:var(--cy);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{background:linear-gradient(135deg,rgba(34,211,238,.10),rgba(16,185,129,.08));border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px 12px}
+.facts b{display:block;color:#fff;font-size:20px;white-space:nowrap}
+.facts span{font-size:13px;color:#9fb0cd}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;text-decoration:none;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#020617}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sec{border-color:#34446a;color:#e5ebf7;background:transparent}
+.btn.sec:hover{border-color:#5b6f9c}
+.shot{display:block;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:#0b1220;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.08);text-decoration:none;color:inherit}
+.shot .chrome{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#111b2c;border-bottom:1px solid #1e293b}
+.shot .chrome i{width:11px;height:11px;border-radius:50%;display:inline-block;background:#f87171}.shot .chrome i+i{background:#fbbf24}.shot .chrome i+i+i{background:#34d399}
+.shot .chrome .url{margin-left:10px;flex:1;background:#0b1626;border-radius:7px;padding:3px 10px;font-size:13px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot .chrome .go{font-size:13px;color:var(--cy);font-weight:600;white-space:nowrap}
+.shot img{display:block;width:100%;height:auto}
+.shot:hover{box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 2px rgba(34,211,238,.45)}
+.cap{font-size:14px;color:var(--mut);margin:10px 2px 0}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:24px}
+.feat h3{font-size:20px;color:#fff;margin:16px 0 6px}
+.feat p{margin:0;color:#b9c5db}
+.tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td b{color:#fff}
+tr:last-child td{border-bottom:0}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:20px 0 0;padding:0;list-style:none}
+.rules li{padding-left:28px;position:relative;font-size:16px}
+.rules li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--ok)}
+.rules li::after{content:"";position:absolute;left:5px;top:8px;width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-bottom:1px solid var(--line)}
+.card .in{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:22px;color:#fff}
+.card p{margin:0;color:#b9c5db;font-size:15px}
+.card ul{margin:0;padding-left:18px;color:#cbd5e1;font-size:14px}
+.card .btns{margin-top:auto;padding-top:8px}
+.card .btn{min-height:40px;padding:0 14px;font-size:14px}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
+.prod:first-of-type{border-top:0}
+.prod h2{color:#fff}
+.prod > div:first-child{position:sticky;top:calc(var(--navh,100px) + 18px)}
+@media(max-width:900px){.prod > div:first-child{position:static}}
+.prod .tag{color:#b9c5db;font-size:17px;margin:10px 0 0}
+.hit{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.hit li{position:relative;padding-left:30px;color:#cbd5e1;font-size:16px}
+.hit li b{color:#fff}
+.hit li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#3b82f6)}
+.hit li::after{content:"";position:absolute;left:6px;top:7px;width:5px;height:9px;border:solid #020617;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.hit li .why{display:block;margin-top:4px;color:#94a3b8;font-size:15px}
+.hit li .why i{font-style:normal;color:var(--cy);font-weight:600}
+.vs{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--cy);background:rgba(34,211,238,.06);border-radius:0 10px 10px 0;color:#cbd5e1;font-size:15px}
+.prod .num{display:inline-block;margin-top:16px;color:var(--cy);font:600 14px "IBM Plex Mono",ui-monospace,monospace}
+@media(max-width:900px){.prod{grid-template-columns:1fr}}
+.cta{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(59,130,246,.06)),var(--deep);color:#e6ebf5;border-top:1px solid rgba(255,255,255,.06)}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.cta h2{color:#fff}.cta p{color:#b9c5db;margin:10px 0 0}
+.more{display:grid;gap:10px}
+.more a{display:block;background:#15213a;border:1px solid #23314f;border-radius:10px;padding:12px 14px;text-decoration:none}
+.more a:hover{border-color:#3b82f6}
+.more b{color:#fff}.more span{display:block;color:#9fb0cd;font-size:14px}
+.hero .slogan{font-size:clamp(20px,2.2vw,26px);color:#e2e8f0;font-weight:600;margin:12px 0 0;max-width:40ch;line-height:1.3}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:24px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.gal figure a{display:block;background:#0b1220;border-bottom:1px solid var(--line)}
+.gal figure img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top left}
+.gal figcaption{padding:14px 16px 16px}
+.gal figcaption b{display:block;color:#fff;font-size:18px;line-height:1.3}
+.gal figcaption span{display:block;margin-top:6px;color:#b9c5db;font-size:15px}
+.gal figcaption span i{font-style:normal;color:var(--cy);font-weight:600}
+.gal figure.wide{grid-column:span 2}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.thumbs a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;background:var(--card)}
+.thumbs a:hover{border-color:#3b82f6}
+.thumbs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.thumbs span{display:block;padding:6px 8px;font-size:12px;color:#cbd5e1;line-height:1.3}
+@media(max-width:860px){.gal{grid-template-columns:1fr}.gal figure.wide{grid-column:auto}}
+@media(max-width:480px){.thumbs{grid-template-columns:1fr 1fr}.thumbs a:last-child{display:none}}
+.vid{border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.08)}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.foot{background:#060d18;color:#64748b;font-size:14px;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.08)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+.foot a{color:#c9d3e6}
+@media(max-width:1000px){.cc{grid-template-columns:1fr}.card img{aspect-ratio:16/9}}
+@media(max-width:860px){.hero .top,.feat,.cta .wrap{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+@media(max-width:760px){.nav{position:static}}
+@media(max-width:480px){.facts{grid-template-columns:1fr 1fr}.facts div:last-child{grid-column:span 2}.facts b{white-space:normal}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="/chat.js" defer></script>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/" aria-label="SQL-IT-Tech Solutions LLC home">
+    <span class="tile">SQL</span>
+    <span>SQL-IT-Tech Solutions LLC<small>Atlanta, GA &middot; Senior SQL Server Consulting &middot; Cloud Modernization</small></span>
+  </a>
+  <nav aria-label="Products">
+    <a href="/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.6V20h5v-5.5h3V20h5V9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home</a>
+    <a href="/command-centers/">Command Centers</a>
+    <a href="/index-command-center/">VLDB Index Maintenance</a>
+    <a href="/rca-command-center/">Performance RCA Toolkit</a>
+    <a href="/always-on-command-center/">Always On High Availability</a>
+    <a class="on" href="/upgrade-readiness-command-center/">Upgrade Readiness</a>
+    <a href="/projects/">GitHub Projects</a>
+    <a href="/contact/">Contact</a>
+    <a class="li" href="https://www.linkedin.com/in/louis-achungo/" target="_blank" rel="noopener"><svg class="ico li-ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0A66C2"/><circle cx="7.1" cy="6.9" r="1.75" fill="#fff"/><rect x="5.5" y="9.4" width="3.2" height="9.4" fill="#fff"/><path d="M10.9 9.4h3.05v1.35c.45-.85 1.55-1.6 3.15-1.6 3.1 0 3.6 2.05 3.6 4.7v4.95h-3.2v-4.4c0-1.05 0-2.4-1.5-2.4s-1.75 1.15-1.75 2.35v4.45h-3.35z" fill="#fff"/></svg>LinkedIn Profile</a>
+  </nav>
+</div></header>
+<script>(function(){var h=document.querySelector('header.nav');function m(){document.documentElement.style.setProperty('--navh',(getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px');}m();addEventListener('resize',m);addEventListener('load',m);})();</script>
+
+<section class="band hero" id="top"><div class="wrap">
+  <div class="top">
+    <div>
+      <div class="kicker">Upgrade &amp; Patch Readiness &middot; SQL Server</div>
+      <h1>Upgrade Readiness Command Center</h1>
+      <p class="slogan">Know what you are changing before you change it.</p>
+      <p>Give it one server name. It discovers the Windows cluster, every node, every SQL Server instance, failover cluster instances, availability groups and listeners, replication, SSIS, SSRS, SSAS, linked servers and drivers, checks backups, CHECKDB, Query Store, configuration, logs and encryption, and answers one question: <b>is it safe to patch or upgrade, and how do we roll back?</b> Read-only, with a rolling plan, a runbook and a validation checklist filled in for that environment.</p>
+      <div class="btns">
+        <a class="btn pri" href="demo/">Open the full demo</a>
+        <a class="btn sec" href="https://github.com/lachungo/sql-server-upgrade-readiness-command-center">Source on GitHub</a>
+      </div>
+    </div>
+    <div class="facts" aria-label="Measured in the lab"><div><b>1 name</b><span>SQL01 was enough to find 2 servers, 3 instances, an FCI, an AG, replication and SSIS/SSRS/SSAS</span></div><div><b>15 must-fix</b><span>real issues found in the lab: missing backups, no CHECKDB, memory overcommit after failover</span></div><div><b>1 h 40 min</b><span>rolling CU window computed, about 3 min of client outage; about 3 h for a 2017 to 2022 upgrade</span></div></div>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <a class="shot" href="demo/"><div class="chrome"><i></i><i></i><i></i><span class="url">sql-it-techsolutions.com/upgrade-readiness-command-center/demo/</span><span class="go">Open the demo &rarr;</span></div>
+    <img src="/upgrade-readiness-command-center/img/02-architecture.jpg" alt="Upgrade Readiness Command Center: architecture and verdict" loading="lazy"></a><p class="cap">The lab, as the Command Center drew it: Windows cluster WSFC01 with a file share witness, clustered instance SQLFCI\FCI running on SQL01 with SQL02 on standby, availability group AG2017 with its listener, and transactional and snapshot replication through the FCI as distributor.</p>
+</div></section>
+<section class="band" id="why"><div class="wrap">
+  <h2>Why it exists</h2>
+  <p class="vs">Microsoft&rsquo;s Data Migration Assistant and SQL Assessment API check one instance for compatibility and best practices. They do not tell you that the server you are about to patch also hosts the standby for a clustered instance, that its secondary is the replication subscriber, or that the linked server still uses SQL Server Native Client. Upgrades fail on what nobody knew was there.</p>
+  <ul class="hit">
+    <li><b>Discovers the whole estate from one name.</b> Cluster, quorum, witness, roles, disks, networks, nodes (including an N+1 spare with no SQL installed), FCIs, AGs, listeners, endpoints, replication, jobs, ETL, linked servers, Oracle client, SSIS, SSRS and SSAS.<span class="why"><i>Why it matters:</i> the change plan is only as good as the inventory behind it.</span></li>
+    <li><b>A verdict with reasons, and an audit trail for exceptions.</b> Must fix, warning, low and info, per instance and overall. Findings you choose not to fix are waived with a reason, a name and a time, in a SHA-256-fingerprinted report.<span class="why"><i>Why it matters:</i> a change board can approve a known risk; it cannot approve one nobody wrote down.</span></li>
+    <li><b>A plan and rollback computed from the topology.</b> The rolling order, the failovers, the point of no return for a version upgrade, the restore times per instance, and the rebuild-and-restore runbook if everything fails.<span class="why"><i>Why it matters:</i> &ldquo;what is the rollback and how long does it take?&rdquo; gets a number, not a guess.</span></li>
+    <li><b>Read-only, and signed in.</b> Active Directory sign-in limited to one group, every action logged, nothing changed on the servers, no passwords collected.<span class="why"><i>Why it matters:</i> it can run against production before the change window without a change of its own.</span></li>
+  </ul>
+</div></section>
+<section class="band" id="proof"><div class="wrap">
+  <h2>No time for the demo? The proof in screenshots</h2>
+  <p class="lede">Every screenshot is from the demo, which replays a real assessment of a SQL Server 2017 Hyper-V lab: two nodes, a failover cluster instance, an availability group, replication, SSIS, SSRS and SSAS. Click one to open it full size.</p>
+  <div class="gal">
+    <figure><a href="/upgrade-readiness-command-center/img/01-summary.jpg"><img src="/upgrade-readiness-command-center/img/01-summary.jpg" alt="One server name in, the whole estate behind it out." loading="lazy"></a>
+      <figcaption><b>One server name in, the whole estate behind it out.</b><span><i>Why it matters:</i> the cluster, quorum and witness, cluster roles, shared disks, networks, every instance with its build, the AG and listener, linked servers, replication, SSIS, SSRS and SSAS are found from SQL01 alone, so nothing is missed because nobody knew it was there.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/02-architecture.jpg"><img src="/upgrade-readiness-command-center/img/02-architecture.jpg" alt="A live architecture diagram, drawn from what was found." loading="lazy"></a>
+      <figcaption><b>A live architecture diagram, drawn from what was found.</b><span><i>Why it matters:</i> who is active and who is standby, which way AG data and replication flow, and where applications connect: the picture a change board needs, generated, not drawn by hand.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/03-verdict-and-findings.jpg"><img src="/upgrade-readiness-command-center/img/03-verdict-and-findings.jpg" alt="A verdict first, then every reason behind it." loading="lazy"></a>
+      <figcaption><b>A verdict first, then every reason behind it.</b><span><i>Why it matters:</i> "Not ready: 15 must-fix" with each finding, its target and why. Fix it and it disappears on the next assessment; or click Won't fix, give a reason, and it is recorded in a fingerprinted report.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/04-patch-plan.jpg"><img src="/upgrade-readiness-command-center/img/04-patch-plan.jpg" alt="A rolling patch or upgrade plan, computed from what runs where." loading="lazy"></a>
+      <figcaption><b>A rolling patch or upgrade plan, computed from what runs where.</b><span><i>Why it matters:</i> servers with nothing active go first, workloads move to an already-patched server before its old one is touched, and every step carries its rollback and timing, including the point of no return for a version upgrade.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/05-runbook.jpg"><img src="/upgrade-readiness-command-center/img/05-runbook.jpg" alt="A step-by-step runbook a junior DBA can follow." loading="lazy"></a>
+      <figcaption><b>A step-by-step runbook a junior DBA can follow.</b><span><i>Why it matters:</i> every command is filled in with your instance, AG and database names: Query Store baseline, full, differential and log backups, pausing backup jobs, manual failover mode, the failover itself, and the checks after each server.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/06-last-resort.jpg"><img src="/upgrade-readiness-command-center/img/06-last-resort.jpg" alt="The last resort: rebuild and restore, written out in full." loading="lazy"></a>
+      <figcaption><b>The last resort: rebuild and restore, written out in full.</b><span><i>Why it matters:</i> install the exact old build, restore master in single-user mode, then msdb, model and the user databases, and bring the AG back with the same listener name, IP and port so applications need no change.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/07-lost-quorum.jpg"><img src="/upgrade-readiness-command-center/img/07-lost-quorum.jpg" alt="Emergency: the cluster lost quorum." loading="lazy"></a>
+      <figcaption><b>Emergency: the cluster lost quorum.</b><span><i>Why it matters:</i> recognise it from the event IDs, decide whether to wait or force, force quorum on the right server, bring the AG and FCI back, rejoin the others and fix the witness, filled in for this cluster.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/08-encryption-plan.jpg"><img src="/upgrade-readiness-command-center/img/08-encryption-plan.jpg" alt="Encryption for SQL Server 2022: when, how and rollback." loading="lazy"></a>
+      <figcaption><b>Encryption for SQL Server 2022: when, how and rollback.</b><span><i>Why it matters:</i> new drivers encrypt and validate certificates by default. The plan puts a CA certificate in place first, moves clients, then forces encryption as its own change, with a one-flag rollback.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/09-what-touches.jpg"><img src="/upgrade-readiness-command-center/img/09-what-touches.jpg" alt="Everything that touches the servers, and SQL Server Native Client." loading="lazy"></a>
+      <figcaption><b>Everything that touches the servers, and SQL Server Native Client.</b><span><i>Why it matters:</i> replication roles, jobs and ETL, connected applications, linked servers and their login mappings, SSIS, SSRS and SSAS, and every place SQL Server Native Client is still used, with what to change it to.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/10-regression-testing.jpg"><img src="/upgrade-readiness-command-center/img/10-regression-testing.jpg" alt="A regression testing plan with a pass/fail rule." loading="lazy"></a>
+      <figcaption><b>A regression testing plan with a pass/fail rule.</b><span><i>Why it matters:</i> a Query Store baseline, a test run at the old and new compatibility level, daily checks after the change and the move to 160 one database at a time: proof nothing got slower.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/11-logs-cluster-validation.jpg"><img src="/upgrade-readiness-command-center/img/11-logs-cluster-validation.jpg" alt="Logs and the cluster validation report, last 12 hours." loading="lazy"></a>
+      <figcaption><b>Logs and the cluster validation report, last 12 hours.</b><span><i>Why it matters:</i> SQL Server, Agent, Windows and cluster logs grouped so patterns stand out, AG state changes in plain words, and the newest cluster validation report with a non-disruptive re-run.</span></figcaption></figure>
+    <figure><a href="/upgrade-readiness-command-center/img/13-section-menu.jpg"><img src="/upgrade-readiness-command-center/img/13-section-menu.jpg" alt="Built to be driven in a meeting." loading="lazy"></a>
+      <figcaption><b>Built to be driven in a meeting.</b><span><i>Why it matters:</i> hover the server for a menu to any section, click a tile to jump to its detail, fold what you do not need: a 30-page assessment you can walk through in five minutes.</span></figcaption></figure>
+  </div>
+</div></section>
+<section class="band" id="rules"><div class="wrap">
+  <h2>Rules it keeps</h2>
+  <ul class="rules"><li>Read-only: it reads metadata, DMVs, the registry and logs, and changes nothing.</li><li>Sign-in through Active Directory, limited to one group; every sign-in and report is logged.</li><li>No passwords or business data are collected.</li><li>Findings are guidance: the change process, vendor support matrix and a test environment decide.</li><li>Waivers need a reason and are recorded with who and when.</li><li>Reports carry a SHA-256 fingerprint, with a copy kept on the server.</li></ul>
+</div></section>
+<section class="band" id="results"><div class="wrap">
+  <h2>Built and proven in a lab</h2>
+  <div class="tbl"><table><thead><tr><th>What</th><th>Result</th></tr></thead><tbody>
+  <tr><td><b>Discovery from one name (SQL01)</b></td><td>Cluster WSFC01 (3 votes, file share witness), 2 nodes, 3 instances: SQLFCI\FCI, SQL01\AG and SQL02\AG; AG2017 with listener AG2017L; replication distributor, publisher and subscriber; SSISDB, ReportServer and SSAS Tabular; 6 linked and remote servers.</td></tr>
+  <tr><td><b>Verdict</b></td><td>Not ready: 15 must-fix (backups and CHECKDB missing on new databases, memory overcommit after an FCI failover, replication upgrade order), 16 warnings, 28 low.</td></tr>
+  <tr><td><b>Plan</b></td><td>Rolling CU: about 1 h 40 min, about 3 min of client outage. 2017 to 2022 upgrade: about 3 h, with the point of no return marked at the AG failover.</td></tr>
+  <tr><td><b>Recovery drills done in the same lab</b></td><td>msdb and master restored from backup; the AG reconnected healthy after the master restore.</td></tr>
+  </tbody></table></div>
+  <p class="cap">Lab results. Times in the plan are planning estimates to be replaced with timings measured in your environment.</p>
+</div></section>
+<section class="band cta" id="contact"><div class="wrap">
+  <div>
+    <h2>Planning a SQL Server patch or upgrade?</h2>
+    <p>Louis Achungo, senior SQL Server DBA and architect, 25 years. Email achungolm@gmail.com, call 678-629-4984, or connect on LinkedIn. Walkthroughs and commercial licensing on request.</p>
+    <div class="btns"><a class="btn pri" href="mailto:achungolm@gmail.com">Email achungolm@gmail.com</a><a class="btn sec" href="https://www.linkedin.com/in/louis-achungo/">LinkedIn</a><a class="btn sec" href="https://github.com/lachungo/sql-server-upgrade-readiness-command-center">GitHub</a></div>
+  </div>
+  <div class="more">
+    <a href="/always-on-command-center/"><b>Always On Monitor Command Center</b><span>Availability group health you can act on at 3 AM: evidence, the script to run, and proof it worked.</span></a>
+    <a href="/rca-command-center/"><b>RCA Toolkit Command Center</b><span>From &quot;the app is slow&quot; to a root cause you can defend.</span></a>
+    <a href="/index-command-center/"><b>VLDB Index Command Center</b><span>Index maintenance for very large databases that measures first and asks for the change ticket.</span></a>
+  </div>
+</div></section>
+<footer class="foot"><div class="wrap"><span>&copy; 2026 SQL-IT-Tech Solutions LLC &middot; Atlanta, GA &middot; Database Administration &middot; Cloud Migration &middot; Performance Tuning</span><span><a href="/">sql-it-techsolutions.com</a></span></div></footer>
+</body>
+</html>

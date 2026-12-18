@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Findings - SQL01</title>
+<style>body{font:14px/1.5 'Segoe UI',Arial,sans-serif;color:#111;margin:32px}h1{font-size:22px;margin:0 0 6px}h2{font-size:16px;margin:22px 0 6px}
+h2.High{color:#b91c1c}h2.Medium{color:#b45309}h2.Low{color:#1d4ed8}h2.Info{color:#475569}.meta{color:#555;margin:2px 0}
+.verdict{font-weight:700;font-size:16px;margin:10px 0}.verdict.n{color:#b91c1c}.verdict.r{color:#15803d}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f4f9}
+.foot{margin-top:18px;font-size:12px;color:#555;border-top:1px solid #ddd;padding-top:8px}@media print{body{margin:12mm}h2{break-after:avoid}}</style></head><body>
+<h1>Findings report: SQL01</h1>
+<p class='meta'>Cluster: WSFC01 &middot; Last assessed: 12/17/2026 21:19:41 &middot; Generated 2026-12-17 21:20:24 by LAB\assess.demo on DC01</p>
+<p class='verdict n'>Not ready to patch or upgrade: 15 must-fix issue(s) open &middot; 16 warning(s) &middot; 0 waived</p>
+<h2>Readiness per SQL Server instance</h2><table><thead><tr><th>Instance</th><th>Role</th><th>Build</th><th>Verdict</th><th>Must fix</th><th>Warnings</th></tr></thead><tbody><tr><td>SQLFCI\FCI</td><td>Clustered instance (FCI), running on SQL01</td><td>14.0.1000.169 RTM none</td><td class='v'>Not ready</td><td>2</td><td>4</td></tr>
+<tr><td>SQL01\AG</td><td>Availability group AG2017: primary</td><td>14.0.1000.169 RTM none</td><td class='v'>Not ready</td><td>9</td><td>11</td></tr>
+<tr><td>SQL02\AG</td><td>Availability group AG2017: secondary</td><td>14.0.1000.169 RTM none</td><td class='v'>Not ready</td><td>5</td><td>3</td></tr></tbody></table>
+<h2 class='High'>Must fix (15)</h2><table><thead><tr><th>Area</th><th>Target</th><th>Finding</th></tr></thead><tbody><tr><td>Backup</td><td>SQL01\AG/ReportServer</td><td>FULL recovery model but no log backup recorded: no point-in-time recovery and the log will keep growing.</td></tr>
+<tr><td>Backup</td><td>SQL01\AG/ReportServer</td><td>No full backup recorded on any replica.</td></tr>
+<tr><td>Backup</td><td>SQL01\AG/ReportServerTempDB</td><td>No full backup recorded on any replica.</td></tr>
+<tr><td>Backup</td><td>SQL01\AG/SSISDB</td><td>FULL recovery model but no log backup recorded: no point-in-time recovery and the log will keep growing.</td></tr>
+<tr><td>Backup</td><td>SQL01\AG/SSISDB</td><td>No full backup recorded on any replica.</td></tr>
+<tr><td>Backup</td><td>SQL02\AG/SalesDB_Sub</td><td>FULL recovery model but no log backup recorded: no point-in-time recovery and the log will keep growing.</td></tr>
+<tr><td>Backup</td><td>SQL02\AG/SalesDB_Sub</td><td>No full backup recorded on any replica.</td></tr>
+<tr><td>Integrity</td><td>SQL01\AG/ReportServer</td><td>DBCC CHECKDB has never completed successfully (no last known good).</td></tr>
+<tr><td>Integrity</td><td>SQL01\AG/ReportServerTempDB</td><td>DBCC CHECKDB has never completed successfully (no last known good).</td></tr>
+<tr><td>Integrity</td><td>SQL01\AG/SSISDB</td><td>DBCC CHECKDB has never completed successfully (no last known good).</td></tr>
+<tr><td>Integrity</td><td>SQL02\AG/master</td><td>DBCC CHECKDB has never completed successfully (no last known good).</td></tr>
+<tr><td>Integrity</td><td>SQL02\AG/msdb</td><td>DBCC CHECKDB has never completed successfully (no last known good).</td></tr>
+<tr><td>Memory</td><td>SQL01</td><td>Instances that can run together on this node have max server memory unlimited: SQL01\AG, SQLFCI\FCI. After a failover they compete for the same 12 GB. Set max server memory so the total fits the node.</td></tr>
+<tr><td>Memory</td><td>SQL02</td><td>Instances that can run together on this node have max server memory unlimited: SQL02\AG, SQLFCI\FCI. After a failover they compete for the same 12 GB. Set max server memory so the total fits the node.</td></tr>
+<tr><td>Replication</td><td>topology</td><td>Replication in use (Snapshot, Transactional). Upgrade order: Distributor first, then Publisher, then Subscribers. The Distributor must be the same or a higher version than the Publisher; check subscriber version support for the publication type. Script out the replication configuration and check agents are in sync (no undistributed commands) before starting.</td></tr></tbody></table>
+<h2 class='Medium'>Warning (16)</h2><table><thead><tr><th>Area</th><th>Target</th><th>Finding</th></tr></thead><tbody><tr><td>CLR</td><td>SQL01\AG</td><td>1 user CLR assembl(ies). Since SQL Server 2017, &#39;clr strict security&#39; treats all assemblies as UNSAFE: they must be signed or trusted (sys.sp_add_trusted_assembly) or they stop loading.</td></tr>
+<tr><td>Configuration</td><td>SQL01\AG/max server memory (MB)</td><td>Current 2147483647; recommended &lt;= 8192 (single instance). Not set (unlimited). SQL Server can starve the OS and other instances on the node.</td></tr>
+<tr><td>Configuration</td><td>SQL02\AG/max server memory (MB)</td><td>Current 2147483647; recommended &lt;= 8192 (single instance). Not set (unlimited). SQL Server can starve the OS and other instances on the node.</td></tr>
+<tr><td>Configuration</td><td>SQLFCI\FCI/max server memory (MB)</td><td>Current 2147483647; recommended &lt;= 8192 (single instance). Not set (unlimited). SQL Server can starve the OS and other instances on the node.</td></tr>
+<tr><td>Instance</td><td>SQL01\AG</td><td>Instant file initialization is OFF. Restores (and data file growth) must zero every data file first, which adds time to any restore-based rollback. Grant the service account &quot;Perform volume maintenance tasks&quot;.</td></tr>
+<tr><td>Instance</td><td>SQL02\AG</td><td>Instant file initialization is OFF. Restores (and data file growth) must zero every data file first, which adds time to any restore-based rollback. Grant the service account &quot;Perform volume maintenance tasks&quot;.</td></tr>
+<tr><td>Instance</td><td>SQLFCI\FCI</td><td>Instant file initialization is OFF. Restores (and data file growth) must zero every data file first, which adds time to any restore-based rollback. Grant the service account &quot;Perform volume maintenance tasks&quot;.</td></tr>
+<tr><td>Log</td><td>SQL01\AG/msdb</td><td>Log is 99.5% used (wait: DATABASE_SNAPSHOT_CREATION).</td></tr>
+<tr><td>Native Client</td><td>SQL01\AG/LS_SQL02</td><td>Linked server uses SQL Server Native Client (SQLNCLI11), which is out of support and not included with SQL Server 2022. Change to the Microsoft OLE DB Driver for SQL Server (MSOLEDBSQL, version 19) or ODBC Driver 18. Version 19/18 encrypt by default: use a trusted certificate or set TrustServerCertificate for the test.</td></tr>
+<tr><td>Query Store</td><td>SQL01\AG/ReportServer</td><td>Query Store is OFF. Turn it on before the change to capture a performance baseline; after the upgrade keep the old compatibility level first and use Query Store to catch regressions before raising it.</td></tr>
+<tr><td>Query Store</td><td>SQL01\AG/ReportServerTempDB</td><td>Query Store is OFF. Turn it on before the change to capture a performance baseline; after the upgrade keep the old compatibility level first and use Query Store to catch regressions before raising it.</td></tr>
+<tr><td>Query Store</td><td>SQL02\AG/AGTestDB</td><td>Query Store is READ_ONLY (1/1024 MB). It is not capturing new data.</td></tr>
+<tr><td>SSAS</td><td>SQL01</td><td>Analysis Services service &#39;MSOLAP$SSAS&#39; found. Back up SSAS databases and plan its upgrade with the engine.</td></tr>
+<tr><td>SSIS</td><td>SQL01\AG</td><td>SSISDB catalog present. After the engine upgrade, upgrade the catalog (SSISDB Upgrade Wizard / ISDBUpgradeWizard.exe). Re-deploy or retarget packages to the new version if needed.</td></tr>
+<tr><td>SSRS</td><td>SQL01</td><td>Reporting Services service &#39;SQLServerReportingServices&#39; found. SSRS 2017+ is a separate install: upgrade it separately and back up the encryption key first.</td></tr>
+<tr><td>SSRS</td><td>SQL01\AG</td><td>Report Server catalog &#39;ReportServer&#39; found. Back up the catalog databases and the encryption key; data source connection strings are encrypted and must be re-checked after an upgrade or move.</td></tr></tbody></table>
+<h2 class='Low'>Low (28)</h2><table><thead><tr><th>Area</th><th>Target</th><th>Finding</th></tr></thead><tbody><tr><td>Configuration</td><td>SQL01\AG/backup checksum default</td><td>Current 0; recommended 1. Backups are not verified with checksums by default.</td></tr>
+<tr><td>Configuration</td><td>SQL01\AG/backup compression default</td><td>Current 0; recommended 1. Faster, smaller backups and restores.</td></tr>
+<tr><td>Configuration</td><td>SQL01\AG/cost threshold for parallelism</td><td>Current 5; recommended 50 (starting point; tune with Query Store). Default 5: cheap queries go parallel.</td></tr>
+<tr><td>Configuration</td><td>SQL01\AG/optimize for ad hoc workloads</td><td>Current 0; recommended 1. Single-use plans fill the plan cache.</td></tr>
+<tr><td>Configuration</td><td>SQL02\AG/backup checksum default</td><td>Current 0; recommended 1. Backups are not verified with checksums by default.</td></tr>
+<tr><td>Configuration</td><td>SQL02\AG/backup compression default</td><td>Current 0; recommended 1. Faster, smaller backups and restores.</td></tr>
+<tr><td>Configuration</td><td>SQL02\AG/cost threshold for parallelism</td><td>Current 5; recommended 50 (starting point; tune with Query Store). Default 5: cheap queries go parallel.</td></tr>
+<tr><td>Configuration</td><td>SQL02\AG/optimize for ad hoc workloads</td><td>Current 0; recommended 1. Single-use plans fill the plan cache.</td></tr>
+<tr><td>Configuration</td><td>SQLFCI\FCI/backup checksum default</td><td>Current 0; recommended 1. Backups are not verified with checksums by default.</td></tr>
+<tr><td>Configuration</td><td>SQLFCI\FCI/backup compression default</td><td>Current 0; recommended 1. Faster, smaller backups and restores.</td></tr>
+<tr><td>Configuration</td><td>SQLFCI\FCI/cost threshold for parallelism</td><td>Current 5; recommended 50 (starting point; tune with Query Store). Default 5: cheap queries go parallel.</td></tr>
+<tr><td>Configuration</td><td>SQLFCI\FCI/optimize for ad hoc workloads</td><td>Current 0; recommended 1. Single-use plans fill the plan cache.</td></tr>
+<tr><td>Configuration</td><td>SQLFCI\FCI/remote admin connections</td><td>Current 0; recommended 1. On a cluster the DAC must be reachable remotely to troubleshoot a hung instance.</td></tr>
+<tr><td>Encryption</td><td>SQL01\AG</td><td>No TLS certificate is configured: SQL Server uses a self-signed one that clients cannot validate. Plan a CA-issued certificate before enabling Force Encryption.</td></tr>
+<tr><td>Encryption</td><td>SQL02\AG</td><td>No TLS certificate is configured: SQL Server uses a self-signed one that clients cannot validate. Plan a CA-issued certificate before enabling Force Encryption.</td></tr>
+<tr><td>Encryption</td><td>SQLFCI\FCI</td><td>No TLS certificate is configured: SQL Server uses a self-signed one that clients cannot validate. Plan a CA-issued certificate before enabling Force Encryption.</td></tr>
+<tr><td>Endpoint</td><td>SQL01\AG/Hadr_endpoint</td><td>Owned by &#39;LAB\Administrator&#39;. If that login is disabled or removed, AG data movement can break. Change ownership to sa: ALTER AUTHORIZATION ON ENDPOINT::Hadr_endpoint TO sa;</td></tr>
+<tr><td>Endpoint</td><td>SQL02\AG/Hadr_endpoint</td><td>Owned by &#39;LAB\Administrator&#39;. If that login is disabled or removed, AG data movement can break. Change ownership to sa: ALTER AUTHORIZATION ON ENDPOINT::Hadr_endpoint TO sa;</td></tr>
+<tr><td>FCI</td><td>SQLFCI\FCI</td><td>No preferred owners set. The cluster chooses the failover target; set them explicitly (for N+1, list the spare).</td></tr>
+<tr><td>Memory</td><td>SQL01\AG</td><td>Locked pages in memory is not used (memory model CONVENTIONAL). Consider LPIM for the service account on dedicated hosts, with max server memory set.</td></tr>
+<tr><td>Memory</td><td>SQL02\AG</td><td>Locked pages in memory is not used (memory model CONVENTIONAL). Consider LPIM for the service account on dedicated hosts, with max server memory set.</td></tr>
+<tr><td>Memory</td><td>SQLFCI\FCI</td><td>Locked pages in memory is not used (memory model CONVENTIONAL). Consider LPIM for the service account on dedicated hosts, with max server memory set.</td></tr>
+<tr><td>Power plan</td><td>SQL01</td><td>Power plan is &#39;Balanced&#39;. Use High performance on SQL Server hosts.</td></tr>
+<tr><td>Power plan</td><td>SQL02</td><td>Power plan is &#39;Balanced&#39;. Use High performance on SQL Server hosts.</td></tr>
+<tr><td>Settings</td><td>SQL01\AG/ReportServer</td><td>Owner is &#39;LAB\Administrator&#39;. If that login is removed, some operations fail; consider sa.</td></tr>
+<tr><td>Settings</td><td>SQL01\AG/ReportServerTempDB</td><td>Owner is &#39;LAB\Administrator&#39;. If that login is removed, some operations fail; consider sa.</td></tr>
+<tr><td>Settings</td><td>SQL01\AG/SSISDB</td><td>Owner is &#39;LAB\Administrator&#39;. If that login is removed, some operations fail; consider sa.</td></tr>
+<tr><td>Settings</td><td>SQL02\AG/SalesDB_Sub</td><td>Owner is &#39;LAB\Administrator&#39;. If that login is removed, some operations fail; consider sa.</td></tr></tbody></table>
+<h2 class='Info'>Info (6)</h2><table><thead><tr><th>Area</th><th>Target</th><th>Finding</th></tr></thead><tbody><tr><td>Cluster log</td><td>SQL01.lab.local</td><td>1937 ERR line(s) in the last 12 h. Review the top messages; full log: C:\Assessment\ClusterLogs\20261217_211916\SQL01.lab.local_cluster.log</td></tr>
+<tr><td>Cluster log</td><td>SQL02.lab.local</td><td>507 ERR line(s) in the last 12 h. Review the top messages; full log: C:\Assessment\ClusterLogs\20261217_211916\SQL02.lab.local_cluster.log</td></tr>
+<tr><td>Connections</td><td>clients</td><td>Client hosts connected now (snapshot, not a full history): SQLFCI, CHIEF_LUI. Sample several times during business hours for a complete list.</td></tr>
+<tr><td>Encryption</td><td>SQL01\AG</td><td>11 current connection(s) are not encrypted. Newer drivers (OLE DB 19, ODBC 18, Microsoft.Data.SqlClient 4+) encrypt by default and validate the server certificate: install a trusted certificate before those clients connect, or they fail.</td></tr>
+<tr><td>Encryption</td><td>SQL02\AG</td><td>13 current connection(s) are not encrypted. Newer drivers (OLE DB 19, ODBC 18, Microsoft.Data.SqlClient 4+) encrypt by default and validate the server certificate: install a trusted certificate before those clients connect, or they fail.</td></tr>
+<tr><td>Encryption</td><td>SQLFCI\FCI</td><td>14 current connection(s) are not encrypted. Newer drivers (OLE DB 19, ODBC 18, Microsoft.Data.SqlClient 4+) encrypt by default and validate the server certificate: install a trusted certificate before those clients connect, or they fail.</td></tr></tbody></table>
+
+<div class='foot'>Upgrade Readiness Command Center &middot; SQL IT Tech Solutions &middot; read-only report.<br>
+Integrity fingerprint (SHA-256 of the report content): <code>5f162cbc087ff4a00cac302d1cbeefc78b54627264b50cd3533aa43dab1ae756</code><br>
+A copy of this report and its fingerprint is kept on DC01 and in the Command Center log.</div></body></html>

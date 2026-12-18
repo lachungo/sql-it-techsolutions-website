@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo | Upgrade Readiness Command Center | SQL-IT-Tech Solutions LLC</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0a1020;--panel:#111a2e;--panel2:#0d1527;--line:#22304d;--text:#e8edf7;--muted:#9aa8c3;--accent:#2dd4bf;
+--high:#f05252;--med:#f5a524;--low:#4f8ff7;--info:#7b8aa8;--ok:#31c48d;--fci:#a78bfa;--ag:#38bdf8;--repl:#f5a524}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 "Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--ag);cursor:pointer;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.top{height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:#0c1426;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#22d3ee,#3b82f6);display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}
+.brand b{font-size:16px;display:block}.brand span{color:var(--muted);font-size:12px}
+.live{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px;animation:pulse 2s infinite}
+.dot.paused{background:var(--med);animation:none}
+@keyframes pulse{50%{opacity:.35}}
+.btn{background:#16223b;border:1px solid var(--line);color:var(--text);padding:7px 14px;border-radius:8px}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:linear-gradient(135deg,#14b8a6,#2563eb);border:none;font-weight:600}
+.btn.small{padding:4px 10px;font-size:12px}.btn.danger:hover{border-color:var(--high);color:var(--high)}
+.wrap{display:flex;min-height:calc(100vh - 66px)}
+.side{width:280px;flex:none;border-right:1px solid var(--line);padding:16px;background:#0c1426;display:flex;flex-direction:column;position:sticky;top:66px;height:calc(100vh - 66px);overflow:auto}
+.side .grow{flex:1}
+.note{font-size:12px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.me{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#2563eb);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.me .who{flex:1;min-width:0;font-size:12.5px;line-height:1.35}.me .who b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.login{max-width:420px;margin:9vh auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px 30px}
+.login h1{font-size:22px;margin:0 0 6px}.login p{color:var(--muted);margin:0 0 18px;font-size:13.5px}
+.login label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+.login input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:9px;font-size:14px}
+.login input:focus{outline:none;border-color:var(--accent)}
+.side h4{margin:4px 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tgt{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;background:var(--panel2)}
+.tgt.on{border-color:var(--accent)}.tgt b{display:block}.tgt small{color:var(--muted)}
+.inst{display:flex;align-items:center;gap:8px;padding:3px 0 3px 6px;font-size:13px}
+.vd{width:9px;height:9px;border-radius:50%;flex:none}.vd.r{background:var(--ok)}.vd.w{background:var(--med)}.vd.n{background:var(--high)}.vd.x{background:var(--info)}
+main{flex:1;padding:22px 28px;min-width:0}
+main.home{padding:14px 28px}
+.hero{max-width:900px;margin:30px auto 28px;text-align:center}
+.hero h1{font-size:28px;margin:0 0 8px}.hero p{color:var(--muted);margin:0 0 22px}
+.add{display:flex;gap:10px;max-width:640px;margin:0 auto}
+.add input{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:10px;font-size:15px}
+.add input:focus{outline:none;border-color:var(--accent)}
+.hint{color:var(--muted);font-size:12px;margin-top:10px}
+.err{color:var(--high);margin-top:10px;min-height:20px}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;max-width:1500px;margin:0 auto}
+.cards .card{width:min(1400px,100%);padding:22px 28px}
+.secgrid{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:36px}
+.secgrid .full{grid-column:1/-1;text-align:center}
+.secgrid .full .counts{justify-content:center;gap:40px}
+@media(max-width:1250px){.secgrid{grid-template-columns:1fr 1fr}}@media(max-width:800px){.secgrid{grid-template-columns:1fr}}
+.sec{border-top:1px solid transparent;border-image:linear-gradient(90deg,rgba(45,212,191,.0),rgba(45,212,191,.55),rgba(59,130,246,.55),rgba(59,130,246,0)) 1;padding:12px 0 10px}
+.secgrid{margin-top:12px}
+.sec h5{margin:0 0 8px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#7dd3fc;font-weight:700}
+.line{font-size:13.5px;line-height:1.55}.line .k{color:var(--muted);display:inline-block;min-width:130px}
+.ib{margin:0 0 10px}.ib:last-child{margin-bottom:0}
+.ib .l2{font-size:12.5px;color:var(--muted);line-height:1.5;margin-left:2px}
+.ib .l2 b{color:var(--text);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 2px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.verdict{font-weight:700}.verdict.r{color:var(--ok)}.verdict.w{color:var(--med)}.verdict.n{color:var(--high)}.verdict.x{color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
+.pill.collect{border-color:var(--ag);color:var(--ag)}.pill.fail{border-color:var(--high);color:var(--high)}
+.meta{color:var(--muted);font-size:13px;margin:8px 0 12px}
+.counts{display:flex;gap:16px;margin:10px 0 14px}.counts div{font-size:13px;color:var(--muted)}.counts b{font-size:22px;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.banner{border-radius:14px;padding:18px 22px;margin-bottom:18px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--info)}
+.banner.n{border-left-color:var(--high)}.banner.w{border-left-color:var(--med)}.banner.r{border-left-color:var(--ok)}
+.banner h2{margin:0 0 6px;font-size:22px}.banner ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}.banner li{margin:3px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:18px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.tile .v{font-size:19px;font-weight:700;line-height:1.2}.tile .l{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.panel{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--ag);border-radius:14px;padding:18px 22px;margin-bottom:18px}
+.panel h2{margin:0 0 6px;font-size:21px;font-weight:700;color:#38bdf8;letter-spacing:.01em}.panel .why{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.panel .sub{color:#7dd3fc;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin:18px 0 8px}
+details.banner>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.banner>summary::-webkit-details-marker{display:none}
+details.banner>summary h2{margin:0}
+details.banner>summary:after{content:'Show less \25B4';font-size:12px;color:var(--text);border:1px solid var(--line);background:#16223b;border-radius:8px;padding:5px 12px;white-space:nowrap;font-weight:400}
+details.banner:not([open])>summary:after{content:'Show more \25BE'}
+details.banner[open]>summary{margin-bottom:6px}
+details.panel>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary h2{display:inline;margin:0}
+details.panel>summary:after{content:'Show more \25BE';font-size:12px;color:var(--text);border:1px solid var(--line);background:#16223b;border-radius:8px;padding:5px 12px;white-space:nowrap}
+details.panel>summary:hover:after{border-color:var(--accent)}
+details.panel[open]>summary:after{content:'Show less \25B4'}
+details.panel[open]>summary{margin-bottom:10px}
+.tw{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:#14203a;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap;z-index:1}
+tr:last-child td{border-bottom:none}tbody tr:hover td{background:var(--panel2)}
+.sev{display:inline-block;min-width:66px;text-align:center;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700}
+.sev.High{background:rgba(240,82,82,.18);color:#ff8a8a}.sev.Medium{background:rgba(245,165,36,.18);color:#ffc15a}
+.sev.Low{background:rgba(79,143,247,.18);color:#8db6ff}.sev.Info{background:rgba(123,138,168,.18);color:#b7c2d8}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:4px 12px;border-radius:16px;font-size:12px;cursor:pointer}
+.chip.on{color:var(--text);border-color:var(--accent)}
+.search{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:8px;min-width:260px}
+.archwrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0b1325}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:10px}
+.legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--high)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:1200px){.grid2{grid-template-columns:1fr}}
+.sub{font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:40px}
+.addbox{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.addbox input{background:#0a1020;border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:8px;font-size:14px}
+.addbox input:focus{outline:none;border-color:var(--accent)}
+.tgt .acts{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px}
+.prog{height:4px;background:#1c2a47;border-radius:4px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#3b82f6)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:13px;margin:10px 0 4px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0;font-size:12px;background:#0d1527}
+.tag.up{border-color:rgba(49,196,141,.5)}.tag.down{border-color:var(--high);color:#ff8a8a}
+.tag.fci{border-color:rgba(167,139,250,.6)}.tag.pri{border-color:rgba(45,212,191,.6)}.tag.scd{border-color:rgba(56,189,248,.6)}
+/* landing */
+.land{max-width:1240px;margin:0 auto;padding:0 0 6px}
+.land .hero{margin:4px auto 16px}
+.land .hero h1{font-size:25px;margin:0 0 6px}
+.land .hero p{max-width:900px;margin:0 auto;font-size:13.5px}
+.lgrid{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:16px}
+@media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
+.lcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.lcard h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7dd3fc}
+.lcard p{margin:0 0 7px;color:var(--muted);font-size:13px;line-height:1.5}.lcard p b{color:var(--text)}
+.steps{counter-reset:st;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:st;position:relative;padding:0 0 9px 36px;font-size:13px;line-height:1.5;color:var(--muted)}
+.steps li b{color:var(--text)}
+.steps li:before{content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#2563eb);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.checks{display:flex;flex-wrap:wrap;gap:5px}.checks span{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:2px 9px;font-size:11.5px}
+.disc{margin-top:14px;border:1px solid var(--line);border-left:4px solid var(--med);border-radius:12px;padding:14px 18px;background:var(--panel2);font-size:13px;color:var(--muted)}
+.disc b{color:var(--text)}.disc ul{margin:6px 0 0;padding-left:18px;display:grid;grid-template-columns:1fr 1fr;column-gap:30px}.disc li{margin:2px 0}@media(max-width:1100px){.disc ul{grid-template-columns:1fr}}
+.lstart{text-align:center;margin-top:12px;color:var(--muted);font-size:13.5px}
+main.fit{height:calc(100vh - 66px);overflow:auto;display:flex;flex-direction:column;padding:14px 24px}
+.onewrap{width:min(1560px,100%);margin:auto}
+.onetitle{margin:0 0 10px}.onetitle h1{font-size:22px;margin:0}.onetitle p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.one{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 26px 16px}
+.onehead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:10px}
+.onehead .nm{font-size:22px;font-weight:700;color:var(--ag)}
+.onehead .vt{font-size:15px;margin-top:2px}
+.onehead .cnt{display:flex;gap:28px;text-align:center}.onehead .cnt div{font-size:12px;color:var(--muted)}.onehead .cnt b{display:block;font-size:24px;line-height:1.1}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:30px}
+@media(max-width:1300px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.g4{grid-template-columns:1fr}}
+.g4 .sec{padding:10px 0 8px}
+.g4 .line{font-size:13px;line-height:1.5}.g4 .line .k{min-width:112px}
+.g4 .ib{margin:0 0 7px}.g4 .l2{font-size:12.3px;line-height:1.45}
+.mini{width:100%;font-size:12.3px;border-collapse:collapse}.mini td{padding:2px 6px 2px 0;border:none;vertical-align:top}
+.mini td.s{white-space:nowrap}.mini tr:hover td{background:none}
+.st{font-size:11px;border-radius:10px;padding:0 7px;border:1px solid}.st.okb{color:var(--ok);border-color:rgba(49,196,141,.45)}.st.badb{color:#ff8a8a;border-color:var(--high)}
+.onefoot{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.btn.primary.red{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.onefoot .btn{min-width:170px;padding:9px 18px}
+.modal{position:fixed;inset:0;background:rgba(3,7,18,.7);display:grid;place-items:center;z-index:50}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;width:380px}
+.modal h3{margin:0 0 6px}.modal p{color:var(--muted);margin:0 0 16px;font-size:13.5px}
+.ckl{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;font-size:13px;margin-bottom:6px}@media(max-width:1100px){.ckl{grid-template-columns:1fr}}
+.ckl span{display:inline-block;width:16px;font-weight:700}.warnc{color:var(--med)}
+.stepn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;background:#1c2a47}
+.stepn.move{background:rgba(56,189,248,.18);color:var(--ag)}.stepn.patch{background:rgba(167,139,250,.2);color:var(--fci)}.stepn.check{background:rgba(49,196,141,.18);color:var(--ok)}.stepn.final{background:rgba(245,165,36,.18);color:var(--med)}.stepn.backup{background:rgba(45,212,191,.18);color:var(--accent)}
+#plan .tw{max-height:none}
+.panel.green{border-left-color:var(--ok)}.panel.green h2{color:#4ade80}.panel.green .sub{color:#86efac}
+.panel.violet{border-left-color:var(--fci)}.panel.violet h2{color:#c4b5fd}
+.panel.amber{border-left-color:var(--med)}.panel.amber h2{color:#fbbf24}.panel.amber .rnum{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.panel.red{border-left-color:var(--high)}.panel.red h2{color:#fb7185}
+.rintro{font-size:13px;color:var(--muted);margin:0 0 12px}
+.rstep{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.rnum{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,#14b8a6,#2563eb);font-size:13px}
+.panel.red .rnum{background:linear-gradient(135deg,#ef4444,#b91c1c)}.panel.violet .rnum{background:linear-gradient(135deg,#8b5cf6,#2563eb)}
+.rbody{flex:1;min-width:0}.rtitle{font-weight:700;font-size:14.5px}.ron{font-size:12px;color:var(--ag);margin:2px 0 4px}
+.rwhy{font-size:13px;color:var(--muted);line-height:1.55}.rwhy b{color:var(--text)}.rwhy code{background:#0b1325;padding:1px 5px;border-radius:4px}
+.rexp{font-size:12.5px;margin-top:6px;color:var(--muted)}.rexp b{color:#4ade80}
+.code{margin-top:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0b1325}
+.codeh{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#111d35;font-size:11.5px;color:var(--muted)}
+.code pre{margin:0;padding:10px 12px;overflow:auto;font:12.5px/1.5 Consolas,"Cascadia Mono",monospace;color:#e2e8f0;white-space:pre}
+.vlist{display:grid;gap:8px}.vitem{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:13px}.vitem input{cursor:pointer}
+.vitem input{margin-top:3px;width:16px;height:16px;accent-color:#31c48d}.vitem>span{flex:1;min-width:0}
+.vitem:has(input:checked){border-color:rgba(49,196,141,.5)}.vitem:has(input:checked) b{text-decoration:line-through;color:var(--muted)}
+.dtitle{font-size:24px;font-weight:700;color:#fff;margin-top:6px}
+.dstatus{font-size:17px;font-weight:800;margin-top:4px;letter-spacing:.01em}.dstatus.n{color:var(--high)}.dstatus.r{color:var(--ok)}.dstatus small{font-weight:500;font-size:12.5px;color:var(--muted);margin-left:8px}
+.dsub{font-size:13px;color:var(--muted);max-width:1000px;margin-top:2px}
+.rbx{font-size:13px;color:var(--muted)}.rbx p{margin:0 0 8px}.rbx b{color:var(--text)}
+.panel,details.banner,.tiles{scroll-margin-top:82px}
+#navmenu{position:fixed;z-index:60;width:300px;max-height:calc(100vh - 90px);overflow:auto;background:#0f1a30;border:1px solid var(--accent);border-radius:12px;padding:10px 8px;box-shadow:0 12px 40px rgba(0,0,0,.55);display:none}
+#navmenu.show{display:block}
+#navmenu h6{margin:8px 8px 4px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#7dd3fc}
+#navmenu a{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;color:var(--text);font-size:13px}
+#navmenu a:hover{background:#16223b}
+#navmenu a i{font-style:normal;width:8px;height:8px;border-radius:50%;flex:none}
+.jump{font-size:11.5px;color:var(--accent);cursor:pointer;margin-top:6px;display:inline-block}
+.tile.click{cursor:pointer;transition:border-color .15s,transform .15s}.tile.click:hover{border-color:var(--accent);transform:translateY(-1px)}
+@keyframes flash{0%{box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}.panel.flash{animation:flash 1.6s ease-out}
+#findings td .btn{white-space:nowrap}
+.bigprog{max-width:520px;margin:30px auto;text-align:center;color:var(--muted)}.bigprog .prog{height:8px;margin:12px 0}
+.spinning{animation:sp 1s linear infinite;display:inline-block}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--ag);border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand" onclick="go(null)"><div class="logo">SQL</div><div><b>Upgrade Readiness Command Center</b><span>SQL IT Tech Solutions &middot; read-only assessment</span></div></div>
+  <div class="live">
+    <span><span class="dot" id="dot"></span><span id="liveTxt">Live</span> &middot; <span id="clock"></span></span>
+    <span id="updated"></span>
+    <button class="btn small" id="pauseBtn" onclick="togglePause()">Pause</button>
+    <button class="btn small" id="refreshBtn" onclick="manualRefresh()" title="Pull the latest results now">&#x21bb; Refresh</button>
+  </div>
+</div>
+<div class="wrap">
+  <aside class="side" id="side"></aside>
+  <main id="main"></main>
+</div>
+<script src="demo-api.js"></script>
+<script>
+// =============================================================================== helpers
+const arr = x => {
+  if (x == null || x === '') return [];
+  const a = Array.isArray(x) ? x : (typeof x === 'object' && Array.isArray(x.value) && 'Count' in x) ? x.value : [x];
+  return a.filter(v => v != null && v !== '' && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length));   // drop {} placeholders
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toDate(v){
+  if (v == null || v === '') return null;
+  if (typeof v === 'object' && v.value !== undefined) v = v.value;
+  if (typeof v === 'string'){ const m = v.match(/^\/Date\((-?\d+)\)\/$/); if (m) return new Date(+m[1]); if (/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v)) return new Date(v); }
+  return v instanceof Date ? v : null;
+}
+const p2 = n => String(n).padStart(2, '0');
+function fdate(v){ const d = toDate(v); if (!d || d.getFullYear() < 1950) return ''; return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+function ago(v){ const d = toDate(v); if (!d) return 'never'; const s = (Date.now() - d) / 1000;
+  if (s < 90) return 'just now'; if (s < 3600) return Math.round(s/60) + ' min ago'; if (s < 86400) return Math.round(s/3600) + ' h ago'; return Math.round(s/86400) + ' days ago'; }
+function fmt(v){
+  if (v == null || v === '') return '';
+  const d = toDate(v); if (d) return fdate(d);
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  if (Array.isArray(v)) return v.map(fmt).join(', ');
+  if (typeof v === 'object') return v.DateTime ? esc(v.DateTime) : esc(JSON.stringify(v));
+  return esc(v);
+}
+const vClass = v => v === 'Ready' ? 'r' : v === 'Ready with warnings' ? 'w' : v === 'Not ready' ? 'n' : 'x';
+const sevRank = {High:0, Medium:1, Low:2, Info:3};
+const HEAD = { DatabaseName:'Database', CheckDbLKG:'Last clean CHECKDB', RestoreEstimate:'Restore time', RestoreBasis:'Restore estimate based on',
+  LastFull:'Last full backup', LastDiff:'Last differential', LastLog:'Last log backup', StaleStats:'Stale stats', QueryStore:'Query Store',
+  LogUsedPct:'Log used %', DataMB:'Data MB', LogMB:'Log MB', InUse:'Current', IsHadrEnabled:'Always On', UserDatabases:'User DBs',
+  UserDataGB:'Data GB', ActiveNode:'Running on', NodeWeight:'Quorum vote', DynamicWeight:'Vote counted now', RebootPending:'Reboot pending',
+  LastHotfix:'Last Windows update', OSBuild:'OS build', PossibleOwners:'Can run on', PreferredOwners:'Preferred nodes', InstalledOn:'Installed on',
+  OwnerNode:'Running on', FCI:'Clustered instance', Failover:'Failover', Mode:'Commit mode', ReadableSecondary:'Readable secondary',
+  HostName:'Client machine', Program:'Application', LoginName:'Login', SubscriptionType:'Type', SumMaxMemoryGB:'Max server memory, added up',
+  InstancesThatCanRunHere:'SQL Servers that can run here', PhysicalGB:'Physical GB', Unlimited:'Instances with no limit set', ETL:'ETL tool',
+  LastSeen:'Last seen', HostNodes:'Can run on', SerialRestoreEstimate:'Restore all, one by one', UtcTime:'Time (UTC)', PreviousState:'From', CurrentState:'To', EventId:'Event ID', AvgSeconds:'Avg seconds', LastOutcome:'Last result', LastRun:'Last run', Subsystems:'Step types', LocalTime:'Time (your clock)', Event:'What happened', Meaning:'In plain words', StillFound:'Status now', At:'When', By:'Waived by', Undo:'', Action:'' };
+
+function table(el, rows, cols, opts = {}){
+  if (typeof el === 'string') el = document.getElementById(el);
+  rows = arr(rows); if (!el) return;
+  if (!rows.length){ el.innerHTML = `<div class="muted">${opts.empty || 'Nothing found.'}</div>`; return; }
+  cols = cols || Object.keys(rows[0]);
+  let sortCol = opts.sort || null, asc = opts.asc !== false;
+  const draw = () => {
+    let r = rows.slice();
+    if (sortCol) r.sort((a, b) => { let x = a[sortCol], y = b[sortCol]; if (sortCol === 'Severity'){ x = sevRank[x]; y = sevRank[y]; }
+      return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1); });
+    let h = '<div class="tw"><table><thead><tr>' + cols.map(c => `<th data-c="${c}">${(opts.head && opts.head[c]) || HEAD[c] || c}</th>`).join('') + '</tr></thead><tbody>';
+    for (const row of r) h += '<tr>' + cols.map(c => {
+      const v = row[c];
+      if (c === 'Severity') return `<td><span class="sev ${esc(v)}">${esc(v)}</span></td>`;
+      if (c === 'Verdict') return `<td class="verdict ${vClass(v)}">${esc(v)}</td>`;
+      if (opts.cell && opts.cell[c]) return `<td>${opts.cell[c](v, row)}</td>`;
+      return `<td>${fmt(v)}</td>`; }).join('') + '</tr>';
+    el.innerHTML = h + '</tbody></table></div>';
+    el.querySelectorAll('th').forEach(th => th.onclick = () => { const c = th.dataset.c; asc = sortCol === c ? !asc : true; sortCol = c; draw(); });
+  };
+  draw();
+}
+async function api(method, url, body){
+  const r = await fetch(url, { method, headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined, cache:'no-store' });
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch(e){ j = { error: t }; }
+  if (r.status === 401 && !url.endsWith('/api/login')) { const was = S.authed; S.me = null; S.authed = false; if (was !== false) render(); throw new Error('Sign in required'); }
+  if (!r.ok) throw new Error((j && j.error) || r.statusText);
+  return j;
+}
+
+// =============================================================================== state
+let S = { targets: [], selected: null, view: 'home', data: null, paused: false, lastUpdate: null, serverInfo: {}, me: null, authed: null };
+try { S.selected = sessionStorage.getItem('sel'); S.view = sessionStorage.getItem('view') || (S.selected ? 'card' : 'home'); } catch(e){}
+
+setInterval(() => {
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toLocaleTimeString();
+  document.getElementById('updated').textContent = S.lastUpdate ? 'Updated ' + S.lastUpdate.toLocaleTimeString() : '';
+}, 1000);
+function togglePause(){
+  S.paused = !S.paused;
+  document.getElementById('pauseBtn').textContent = S.paused ? 'Resume' : 'Pause';
+  document.getElementById('dot').classList.toggle('paused', S.paused);
+  document.getElementById('liveTxt').textContent = S.paused ? 'Paused' : 'Live';
+  if (!S.paused) refresh(true);
+}
+function go(name, view){
+  S.selected = name; S.view = name ? (view || 'card') : 'home'; S.data = null;
+  try { name ? sessionStorage.setItem('sel', name) : sessionStorage.removeItem('sel'); sessionStorage.setItem('view', S.view); } catch(e){}
+  render(); refresh(true);
+}
+async function manualRefresh(){
+  const b = document.getElementById('refreshBtn'); b.disabled = true; b.innerHTML = '<span class="spinning">&#x21bb;</span> Refreshing';
+  try { await refresh(true); } finally { b.disabled = false; b.innerHTML = '&#x21bb; Refresh'; }
+}
+// Assess: show this server's summary; collect only if it has never been assessed (Re-assess now runs a fresh one)
+async function openAssess(name){
+  const t = S.targets.find(x => x.Name === name);
+  go(name, 'card');
+  if (t && !t.LastCollected && t.State !== 'Collecting' && t.State !== 'Queued') await assess(name, false);
+}
+
+async function refresh(force){
+  if (S.paused && !force) return;
+  if (S.authed === false && !force) return;            // signed out: no polling, so the sign-in form is never redrawn
+  try {
+    if (!S.me){ S.me = await api('GET', '/api/me'); S.authed = true; }
+    const t = await api('GET', '/api/targets');
+    S.targets = arr(t.Targets); S.serverInfo = t;
+    if (S.selected && !S.targets.find(x => x.Name === S.selected)) { S.selected = null; S.view = 'home'; }
+    if (S.selected && S.view === 'detail') S.data = await api('GET', '/api/target?name=' + encodeURIComponent(S.selected));
+    S.lastUpdate = new Date();
+    render();
+  } catch(e){ console.error(e); }
+}
+setInterval(() => refresh(false), 20000);
+
+async function signIn(){
+  const u = document.getElementById('lu').value.trim(), p = document.getElementById('lp').value, e = document.getElementById('lerr');
+  e.textContent = '';
+  if (!u){ e.textContent = 'Type your user name, for example LAB\\assess.demo.'; document.getElementById('lu').focus(); return; }
+  if (!p){ e.textContent = 'The Password box is empty. Click into it and type your password.'; document.getElementById('lp').focus(); return; }
+  e.innerHTML = '<span class="muted">Checking with Active Directory...</span>';
+  try { S.me = await api('POST', '/api/login', { username: u, password: p }); S.authed = true; S.cancelled = false; try { localStorage.setItem('lastUser', u); } catch(e){} document.getElementById('lp').value = ''; await refresh(true); }
+  catch(x){ e.textContent = x.message; }
+}
+function cancelSignIn(){ const p = document.getElementById('lp'); if (p) p.value = ''; S.cancelled = true; render(); }
+function askSignOut(){
+  const d = document.createElement('div'); d.className = 'modal'; d.id = 'modal';
+  d.innerHTML = `<div class="box"><h3>Sign out?</h3><p>You will need your domain password to sign back in. Assessments keep running on the server.</p>
+    <div class="row" style="flex-wrap:nowrap"><button class="btn primary" style="flex:1" onclick="closeModal();signOut()">Sign out</button><button class="btn" style="flex:1" onclick="closeModal()">Cancel</button></div></div>`;
+  d.onclick = e => { if (e.target === d) closeModal(); };
+  document.body.appendChild(d);
+}
+function closeModal(){ const m = document.getElementById('modal'); if (m) m.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+async function signOut(){ try { await api('POST', '/api/logout'); } catch(e){} S.me = null; S.authed = false; S.targets = []; S.data = null; render(); }
+const initials = n => String(n || '?').replace(/^.*\\/, '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('') || '?';
+let showAdd = false;
+function toggleAdd(){ showAdd = !showAdd; renderSide(); if (showAdd) setTimeout(() => { const i = document.getElementById('seed'); if (i) i.focus(); }, 0); }
+async function addTarget(){
+  const inp = document.getElementById('seed'), err = document.getElementById('addErr');
+  const seed = inp.value.trim(); if (!seed) return;
+  err.textContent = '';
+  const m = seed.match(/^([A-Za-z0-9][A-Za-z0-9.\-_]{0,253})(\\[A-Za-z0-9_$#]{1,16})?(,\d{1,5})?$/);
+  if (!m || /^[\d.]+$/.test(m[1])){ err.textContent = `'${seed}' is not a valid server name. Use SERVER, SERVER\\INSTANCE or SERVER,port, for example SQL01 or SQL01\\AG.`; inp.select(); return; }
+  err.textContent = `Checking ${seed}...`;
+  if (S.targets.find(t => t.Name.toLowerCase() === seed.toLowerCase())){ err.textContent = `${seed} is already in the list. Use its Assess button.`; return; }
+  try { await api('POST', '/api/targets', { seed, assess: false }); inp.value = ''; showAdd = false; await refresh(true); }
+  catch(e){ err.textContent = e.message; inp.select(); }
+}
+let WV = [], WVR = [];
+function askWaive(name, i){
+  const f = WV[i]; if (!f) return;
+  const d = document.createElement('div'); d.className = 'modal'; d.id = 'modal';
+  d.innerHTML = `<div class="box" style="width:520px"><h3>Won't fix this finding</h3>
+    <p><span class="sev ${esc(f.Severity)}">${esc(f.Severity)}</span> <b>${esc(f.Target)}</b>: ${esc(f.Message)}</p>
+    <label class="muted" style="font-size:12px">Why? This goes into the waiver report with your name and the time.</label>
+    <textarea id="wvReason" rows="4" style="width:100%;margin:6px 0 4px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px;font:inherit" placeholder="e.g. Lab server: memory overcommit accepted; only one instance runs at a time. Approved by the change board."></textarea>
+    <div class="err" id="wvErr" style="margin:0 0 8px;font-size:12px"></div>
+    <div class="row" style="flex-wrap:nowrap"><button class="btn primary" style="flex:1" onclick="doWaive('${jsq(name)}', ${i})">Record and remove from the verdict</button><button class="btn" style="flex:1" onclick="closeModal()">Cancel</button></div></div>`;
+  d.onclick = e => { if (e.target === d) closeModal(); };
+  document.body.appendChild(d); setTimeout(() => document.getElementById('wvReason').focus(), 0);
+}
+async function doWaive(name, i){
+  const f = WV[i], r = document.getElementById('wvReason').value.trim(), e = document.getElementById('wvErr');
+  if (r.length < 5){ e.textContent = 'Give a reason; it goes into the report.'; return; }
+  try { await api('POST', '/api/waive?name=' + encodeURIComponent(name), { key: f.Key, reason: r }); closeModal(); await refresh(true); }
+  catch(x){ e.textContent = x.message; }
+}
+async function undoWaive(name, i){
+  const w = WV[i]; if (!w || !confirm('Put this finding back into the verdict?')) return;
+  try { await api('DELETE', '/api/waive?name=' + encodeURIComponent(name) + '&key=' + encodeURIComponent(w.Key)); await refresh(true); } catch(x){ alert(x.message); }
+}
+function downloadWaivers(){
+  const cols = ['Severity','Area','Target','Message','Reason','By','At','StillFound'];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const csv = [cols.join(',')].concat(WVR.map(w => cols.map(c => q(w[c])).join(','))).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `waivers_${(S.selected || 'server').replace(/[^A-Za-z0-9_-]/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+}
+async function assess(name, full){ try { await api('POST', `/api/collect?name=${encodeURIComponent(name)}${full ? '&full=1' : ''}`); await refresh(true); } catch(e){ alert(e.message); } }
+async function removeTarget(name){ if (!confirm(`Stop observing ${name}? Collected data stays on disk.`)) return; await api('DELETE', '/api/targets?name=' + encodeURIComponent(name)); if (S.selected === name) go(null); else refresh(true); }
+const jsq = n => esc(n).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+setInterval(() => { if (S.targets.some(t => t.State === 'Collecting' || t.State === 'Queued')) refresh(false); }, 5000);
+
+// =============================================================================== render
+const STEPS = 4;
+function stateHtml(t){
+  if (t.State === 'Collecting') return `<span class="pill collect"><span class="spin"></span>Assessing · step ${Math.min(STEPS, (t.Progress || 0) + 1)} of ${STEPS}: ${esc(t.Step || 'discovery')}</span>`;
+  if (t.State === 'Queued') return `<span class="pill collect">Queued</span>`;
+  if (t.State === 'Failed') return `<span class="pill fail" title="${esc(t.Error)}">Last assessment failed</span>`;
+  if (!t.LastCollected) return `<span class="pill">Not assessed yet</span>`;
+  return `<span class="pill">Assessed ${ago(t.LastCollected)}</span>`;
+}
+function verdictText(t){
+  if (t.State === 'Collecting' && !t.Complete) return '<span class="verdict x">Assessment in progress...</span>';
+  if (!t.Complete) return '<span class="verdict x">Not assessed yet. Click Assess.</span>';
+  return `<span class="verdict ${vClass(t.Verdict)}">${t.Verdict === 'Not ready' ? 'Not ready to patch or upgrade' : t.Verdict === 'Ready' ? 'Ready to patch or upgrade' : esc(t.Verdict)}</span>`;
+}
+function render(){
+  const side = document.getElementById('side');
+  if (S.authed === false){
+    side.style.display = 'none'; document.getElementById('main').classList.remove('fit');
+    document.getElementById('main').innerHTML = `<div class="login"><div class="logo" style="margin-bottom:14px">SQL</div>
+      <h1>Sign in</h1><p>Use your domain account. Access is limited to the assessment group. Your password is checked against Active Directory and never stored.</p>
+      <label>User name</label><input id="lu" placeholder="e.g. LAB\\assess.demo" autocomplete="username" value="${esc((() => { try { return localStorage.getItem('lastUser') || ''; } catch(e){ return ''; } })())}">
+      <label>Password</label><div style="position:relative"><input id="lp" type="password" autocomplete="current-password" style="padding-right:62px" onkeydown="if(event.key==='Enter')signIn()">
+      <a id="lpShow" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px" onclick="const i=document.getElementById('lp');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Show':'Hide';i.focus()">Show</a></div>
+      <div class="err" id="lerr"></div>
+      <div class="row" style="flex-wrap:nowrap;margin-top:6px"><button class="btn primary" style="flex:1" onclick="signIn()">Sign in</button><button class="btn" style="flex:1" onclick="cancelSignIn()">Cancel</button></div></div>`;
+    if (S.cancelled) document.getElementById('main').innerHTML = `<div class="login" style="text-align:center"><div class="logo" style="margin:0 auto 14px">SQL</div>
+      <h1>You are not signed in</h1><p>Nothing was sent. You can close this tab, or sign in when you are ready.</p>
+      <button class="btn primary" style="width:100%" onclick="S.cancelled=false;render()">Sign in</button></div>`;
+    else setTimeout(() => { const u = document.getElementById('lu'), p = document.getElementById('lp'); if (u && u.value) p.focus(); else if (u) u.focus(); }, 0);
+    return;
+  }
+  side.style.display = '';
+  renderSide();
+  const m = document.getElementById('main');
+  m.classList.toggle('fit', !!S.selected && S.view === 'card');
+  m.classList.toggle('home', !S.selected);
+  if (!S.selected) { m.innerHTML = landingHtml(); return; }
+  if (S.view === 'card') { const t = S.targets.find(x => x.Name === S.selected); m.innerHTML = t ? cardHtml(t) : '<div class="empty"><span class="spin"></span>Loading...</div>'; return; }
+  if (!S.data) { m.innerHTML = '<div class="empty"><span class="spin"></span>Loading...</div>'; return; }
+  m.innerHTML = detailHtml(S.data); afterDetail(S.data);
+}
+const NAV = [
+  ['See what you have', [['Architecture', 'arch', 'var(--ag)'], ['Verdict', 'verdictBanner', 'var(--high)'], ['Summary tiles', 'tiles', 'var(--muted)'], ['Readiness per instance', 'ready', 'var(--ok)'],
+    ['What to fix or review', 'findings', 'var(--ag)'], ['Servers and instances', 'instances', 'var(--ag)'], ['High availability', 'fcis', 'var(--ag)'], ['Databases, backups, restore times', 'dbs', 'var(--ag)'],
+    ['What touches these servers', 'replroles', 'var(--ag)'], ['Logs and cluster validation', 'errlog', 'var(--ag)'], ['Configuration, services, encryption', 'config', 'var(--ag)']]],
+  ['Plan the change', [['Patch plan and rollback', 'plan', 'var(--ag)'], ['Step-by-step runbook', 'runbook', 'var(--fci)'], ['Validation checklist', 'validation', 'var(--ok)'],
+    ['Regression testing plan', 'regression', 'var(--ok)'], ['Encryption plan', 'encplan', 'var(--fci)']]],
+  ['When things go wrong', [['Last resort: rebuild and restore', 'lastresort', 'var(--high)'], ['Emergency: lost quorum', 'quorum', 'var(--med)']]]
+];
+let navTimer = null;
+function navShow(anchor){
+  if (S.view !== 'detail') return;
+  clearTimeout(navTimer);
+  let m = document.getElementById('navmenu');
+  if (!m){ m = document.createElement('div'); m.id = 'navmenu'; m.onmouseenter = () => clearTimeout(navTimer); m.onmouseleave = navHideSoon; document.body.appendChild(m); }
+  m.innerHTML = NAV.map(([g, items]) => `<h6>${g}</h6>` + items.filter(([, id]) => document.getElementById(id))
+      .map(([label, id, col]) => `<a onclick="navGo('${id}')"><span>${label}</span><i style="background:${col}"></i></a>`).join('')).join('');
+  const r = anchor.getBoundingClientRect();
+  m.style.left = (r.right + 10) + 'px';
+  m.style.top = Math.max(76, Math.min(r.top, window.innerHeight - Math.min(m.scrollHeight, window.innerHeight - 90) - 12)) + 'px';
+  m.classList.add('show');
+}
+function navHideSoon(){ clearTimeout(navTimer); navTimer = setTimeout(() => { const m = document.getElementById('navmenu'); if (m) m.classList.remove('show'); }, 350); }
+let showFindings = () => navGo('findings');
+function navGo(id){
+  const el = document.getElementById(id); if (!el) return;
+  const sec = el.id === 'verdictBanner' || el.id === 'tiles' ? el : (el.closest('details.panel') || el.closest('.panel') || el);
+  if (sec.tagName === 'DETAILS' && !sec.open) sec.open = true;
+  sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const m = document.getElementById('navmenu'); if (m) m.classList.remove('show');
+}
+function renderSide(){
+  const s = document.getElementById('side');
+  let h = `<h4>Servers</h4>`;
+  h += showAdd ? `<div class="addbox"><input id="seed" name="urcc-seed-${Date.now()}" placeholder="Server name, e.g. SQL01" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')addTarget()">
+      <div class="row"><button class="btn small primary" onclick="addTarget()">Add</button><button class="btn small" onclick="toggleAdd()">Cancel</button></div>
+      <div class="err" id="addErr" style="margin:0;font-size:12px"></div></div>`
+    : `<button class="btn small primary" style="width:100%;margin-bottom:14px" onclick="toggleAdd()">+ Add a server</button>`;
+  if (!S.targets.length) h += `<div class="muted" style="font-size:13px">No servers yet.</div>`;
+  for (const t of S.targets){
+    const busy = t.State === 'Collecting' || t.State === 'Queued';
+    const nav = S.selected === t.Name && S.view === 'detail';
+    h += `<div class="tgt ${S.selected === t.Name ? 'on' : ''}" ${nav ? 'onmouseenter="navShow(this)" onmouseleave="navHideSoon()"' : ''}>
+      <b style="cursor:pointer" title="Show the summary" onclick="go('${jsq(t.Name)}', 'card')"><span class="vd ${t.Complete ? vClass(t.Verdict) : 'x'}" style="display:inline-block;margin-right:6px"></span>${esc(t.Name)}</b>
+      <small>${t.ClusterName ? 'Cluster ' + esc(t.ClusterName) : t.Complete ? 'Standalone' : 'Not assessed yet'}</small>
+      ${busy ? `<div class="prog"><i style="width:${Math.max(8, (t.Progress || 0) / STEPS * 100)}%"></i></div><small>Step ${Math.min(STEPS, (t.Progress || 0) + 1)} of ${STEPS}: ${esc(t.Step || 'discovery')}</small>` : ''}
+      <div class="acts"><small>${t.LastCollected ? 'Assessed ' + ago(t.LastCollected) : ''}</small>
+        <button class="btn small ${t.LastCollected ? '' : 'primary'}" ${busy ? 'disabled' : ''} onclick="openAssess('${jsq(t.Name)}')">${busy ? 'Assessing...' : 'Assess'}</button></div>
+      ${nav ? `<span class="jump" onclick="navShow(this.closest('.tgt'))">Jump to a section &#x25B8;</span>` : ''}</div>`;
+    if (S.selected === t.Name && S.view === 'detail' && S.data) for (const r of arr(S.data.Readiness)) h += `<div class="inst" style="cursor:pointer" onmouseenter="navShow(this)" onmouseleave="navHideSoon()"><span class="vd ${vClass(r.Verdict)}"></span>${esc(r.Instance)}</div>`;
+  }
+  h += `<div class="grow"></div>
+    <div class="note"><b style="color:var(--text)">Read-only.</b> Nothing is changed on the servers and no passwords are collected.
+      Assessed servers refresh by themselves${S.serverInfo.IntervalMinutes ? ' every ' + S.serverInfo.IntervalMinutes + ' min' : ''}.
+      <a onclick="go(null)">About this page</a>${S.serverInfo.Collector ? '<br>Collector: ' + esc(S.serverInfo.Collector) : ''}</div>`;
+  if (S.me) h += `<div class="me"><div class="avatar">${esc(initials(S.me.Display || S.me.User))}</div>
+      <div class="who"><b>${esc(S.me.Display || S.me.User)}</b><span class="muted">${esc(S.me.User)} · read-only</span></div>
+      <button class="btn small" onclick="askSignOut()">Sign out</button></div>`;
+  s.innerHTML = h;
+}
+function landingHtml(){
+  const n = S.targets.length, mins = S.serverInfo.IntervalMinutes || 15;
+  return `<div class="land">
+  <div class="hero"><h1>Which SQL Server do you want to assess?</h1>
+    <p>The Upgrade Readiness Command Center tells you, from one server name, whether a SQL Server environment is ready to be
+    <b>patched</b> (cumulative update or security update) or <b>upgraded</b> (for example SQL Server 2017 to 2022), what could break, and how you would roll back.</p></div>
+  <div class="lgrid">
+    <div class="lcard"><h3>What this page is</h3>
+      <p>A <b>live, read-only assessment</b> of everything behind a SQL Server: the Windows cluster, every server in it, every SQL Server instance, and what depends on them.</p>
+      <p>It finishes with a <b>verdict</b>: ready, ready with warnings, or not ready. Every finding comes with the reason and what to do about it.</p>
+      <p>Results keep refreshing every ${mins} minutes, so the picture stays current up to the change window.</p></div>
+    <div class="lcard"><h3>How to use it</h3><ol class="steps">
+      <li><b>Add a server.</b> Click <b>+ Add a server</b> on the left and type a name. A server name is enough; a cluster, listener or instance name also works.</li>
+      <li><b>Click Assess.</b> The first run takes 1 to 3 minutes. You then get a one-page summary for that server: cluster, quorum, roles, disks, networks, instances, availability groups, listeners, replication and the verdict.</li>
+      <li><b>Open full assessment</b> for the details: architecture diagram, readiness per instance, every finding, backups, CHECKDB, restore times, jobs and ETL, logs and configuration.</li>
+      <li style="padding-bottom:0"><b>Pause</b> stops the automatic refresh while you present. <b>Refresh</b> pulls the latest results now.</li></ol></div>
+    <div class="lcard"><h3>What it checks</h3><div class="checks">
+      ${['Cluster and quorum','Witness','Cluster roles','Shared disks','Networks','Windows and SQL patch levels','Clustered instances (FCI)','Availability groups','Listeners and endpoints',
+         'Replication','SQL Agent jobs and ETL','Connected applications','Linked servers','Oracle client and drivers','SSIS and SSRS','Backups and log chain',
+         'CHECKDB','Statistics','Query Store baseline','Restore-time estimates','SQL, Agent, Windows and cluster logs','Configuration vs recommended','Memory per server']
+        .map(x => `<span>${x}</span>`).join('')}</div></div>
+  </div>
+  <div class="disc"><b>Disclaimer.</b>
+    <ul><li><b>Read-only:</b> it reads metadata, system views, the registry and logs. It changes nothing on the servers, stores no passwords and reads no business data.</li>
+    <li>Findings are guidance for planning. Confirm them through your change process, the vendor support matrix and a test environment before acting in production.</li>
+    <li>The verdict reflects the time of the last assessment shown on each server.</li>
+    <li>Access is limited to members of the assessment group, and sign-ins are logged.</li></ul></div>
+  <div class="lstart">${n ? `You are observing <b>${n}</b> server${n > 1 ? 's' : ''}. Pick one on the left and click <b>Assess</b>.` : 'Start by clicking <b>+ Add a server</b> on the left.'}</div>
+  </div>`;
+}
+
+function oneTitle(t){
+  return `<div class="onetitle"><h1>Upgrade readiness summary: ${esc(t.Name)}</h1>
+    <p>Everything discovered behind ${esc(t.Name)} on one page: the Windows cluster and its quorum, servers, cluster roles, shared disks and networks,
+    SQL Server instances, availability groups, listeners and replication, with the overall verdict. Open the full assessment for the reasons and details.</p></div>`;
+}
+function stBadge(state){ const ok = /^(online|up|running)$/i.test(String(state)); return `<span class="st ${ok ? 'okb' : 'badb'}">${esc(String(state || '?').toLowerCase())}</span>`; }
+
+function cardHtml(t){
+  const n = jsq(t.Name), busy = t.State === 'Collecting' || t.State === 'Queued';
+  const head = `<div class="onehead">
+      <div><div class="nm">${esc(t.Name)}</div><div class="vt">${verdictText(t)}</div></div>
+      ${t.Complete ? `<div class="cnt"><div><b style="color:var(--high)">${t.High}</b>must fix</div><div><b style="color:var(--med)">${t.Medium}</b>warnings</div>
+        <div><b>${arr(t.Nodes).length}</b>servers</div><div><b>${arr(t.Instances).length}</b>instances</div></div>` : ''}
+      <div>${stateHtml(t)}</div></div>`;
+  const foot = `<div class="onefoot">
+      <button class="btn primary" ${t.Complete ? '' : 'disabled style="opacity:.5"'} onclick="go('${n}', 'detail')">Open full assessment</button>
+      <button class="btn primary" ${busy ? 'disabled style="opacity:.5"' : ''} onclick="assess('${n}', false)">${busy ? 'Assessing...' : 'Re-assess now'}</button>
+      <button class="btn primary red" onclick="removeTarget('${n}')">Remove</button></div>`;
+
+  if (!arr(t.Nodes).length){
+    const pct = Math.max(6, (t.Progress || 0) / STEPS * 100);
+    const body = busy ? `<div class="bigprog"><span class="spin"></span>Assessing ${esc(t.Name)}: step ${Math.min(STEPS, (t.Progress || 0) + 1)} of ${STEPS}, ${esc(t.Step || 'discovery')}
+        <div class="prog"><i style="width:${pct}%"></i></div>This summary fills in by itself.</div>`
+      : t.State === 'Failed' ? `<div class="bigprog bad">${esc(t.Error)}</div>`
+      : `<div class="bigprog">Not assessed yet. Click <b>Re-assess now</b> to start.</div>`;
+    return `<div class="onewrap">${oneTitle(t)}<div class="one">${head}${body}${foot}</div></div>`;
+  }
+
+  const L = (k, v) => `<div class="line"><span class="k">${k}</span>${v}</div>`;
+  const none = '<div class="line muted">None</div>';
+  // column 1: cluster + networks
+  const c1 = t.ClusterName ? `<div class="sec"><h5>Cluster</h5>
+      ${L('Name', `<b>${esc(t.ClusterName)}</b>`)}
+      ${t.ClusterIP ? L('IP address', esc(t.ClusterIP)) : ''}
+      ${L('Votes', esc(t.Votes))}
+      ${L('Witness', esc(t.Witness))}
+      ${t.WitnessPath ? L('Witness location', esc(t.WitnessPath)) : ''}
+      ${L('Witness state', `<span class="${t.WitnessState === 'Online' ? 'ok' : 'bad'}">${esc(String(t.WitnessState || '').toLowerCase())}</span>`)}
+      ${L('Can survive', `${esc(t.Survives)} server failure${t.Survives == 1 ? '' : 's'}`)}</div>
+    <div class="sec"><h5>Networks</h5>${arr(t.Networks).length ? `<table class="mini">${arr(t.Networks).map(x =>
+      `<tr><td><b>${esc(x.Network)}</b></td><td class="s">${stBadge(x.State)}</td><td class="muted">${esc(x.Use)}</td></tr>`).join('')}</table>` : '<div class="line muted">Re-assess to show networks</div>'}</div>`
+    : `<div class="sec"><h5>Cluster</h5><div class="line muted">Not clustered (standalone server)</div></div>`;
+  const remoteN = arr(t.LinkedServers).filter(l => l.Kind && l.Kind !== 'Linked server').length;
+  const linkedH = arr(t.LinkedServers).filter(l => !l.Kind || l.Kind === 'Linked server').map(l => `<div class="ib"><b>${esc(l.LinkedServer)}</b>${l.Kind && l.Kind !== 'Linked server' ? ' <span class="muted" style="font-size:12px">· remote server (replication)</span>' : ''}<div class="l2">on ${esc(l.Instance)} · ${esc(l.Provider || '')}${l.DataSource ? ' → ' + esc(l.DataSource) : ''}</div>${(!l.Kind || l.Kind === 'Linked server') && /^SQLNCLI/i.test(l.Provider || '') ? '<div class="l2 bad">Uses SQL Server Native Client: move to MSOLEDBSQL</div>' : ''}</div>`).join('') + (remoteN ? `<div class="l2">+ ${remoteN} remote server${remoteN > 1 ? 's' : ''} registered by replication</div>` : '');
+  const biH = [
+    ...arr(t.SsisCatalogs).map(c => `<div class="ib"><b>SSISDB</b> <span class="muted" style="font-size:12px">· SSIS catalog</span><div class="l2">on ${esc(c.Instance)} · ${esc(c.Projects)} project${c.Projects == 1 ? '' : 's'}${c.InAG ? ' · in an AG' : ''}</div></div>`),
+    ...arr(t.SsrsCatalogs).map(c => `<div class="ib"><b>${esc(c.CatalogDb)}</b> <span class="muted" style="font-size:12px">· SSRS catalog</span><div class="l2">on ${esc(c.Instance)} · ${esc(c.Reports)} report${c.Reports == 1 ? '' : 's'}</div></div>`),
+    ...arr(t.Bi).map(b => `<div class="ib"><b>${esc(b.Kind)}</b> <span class="muted" style="font-size:12px">· ${esc(b.Service)}</span><div class="l2">on <b>${esc(b.Node)}</b> · ${esc(b.Version || '')} · ${esc(String(b.State || '').toLowerCase())}${b.Mode ? ' · ' + esc(b.Mode) : ''}</div>${b.Databases ? `<div class="l2">Databases: ${esc(b.Databases)}</div>` : ''}</div>`)
+  ].join('');
+  // column 2: servers, roles, disks
+  const nodes = arr(t.Nodes).map(x => `<span class="tag ${x.State === 'Up' || x.State === 'standalone' ? 'up' : 'down'}">${esc(x.Node)} · ${x.State === 'standalone' ? 'up' : esc(String(x.State).toLowerCase())}</span>`).join('');
+  const roles = arr(t.Roles).map(r => `<tr><td><b>${esc(r.Role)}</b>${r.Kind && r.Kind !== r.Role ? `<div class="muted">${esc(r.Kind)}</div>` : ''}</td><td class="s">${stBadge(r.State)}</td><td class="s">on <b>${esc(r.OwnerNode)}</b></td></tr>`).join('');
+  const disks = arr(t.Disks).map(d => `<tr><td><b>${esc(d.Label || d.Disk)}</b>${d.Drive ? ` <span class="muted">${esc(d.Drive)}</span>` : ''}<div class="muted">${esc(d.AssignedTo)}</div></td>
+      <td class="s">${stBadge(d.State)}</td><td class="s">${d.SizeGB != null ? `${esc(d.SizeGB)} GB${d.FreeGB != null ? `<div class="muted">${esc(d.FreeGB)} free</div>` : ''}` : ''}</td><td class="s">on <b>${esc(d.OwnerNode)}</b></td></tr>`).join('');
+  const c2 = `<div class="sec"><h5>Servers</h5>${nodes}</div>
+    ${t.ClusterName ? `<div class="sec"><h5>Cluster roles</h5>${roles ? `<table class="mini">${roles}</table>` : '<div class="line muted">Re-assess to show roles</div>'}</div>
+    <div class="sec"><h5>Shared disks</h5>${disks ? `<table class="mini">${disks}</table>` : (arr(t.Roles).length ? none : '<div class="line muted">Re-assess to show disks</div>')}</div>` : ''}`;
+  // column 3: instances
+  const inst = arr(t.Instances).map(i => {
+    const cls = i.Kind === 'FCI' ? 'fci' : i.AGRole === 'primary' ? 'pri' : i.AGRole ? 'scd' : '';
+    const what = i.Kind === 'FCI' ? 'Clustered instance (FCI)' : i.Kind === 'AG' ? `Availability group ${esc(i.AG)}, <b>${esc(i.AGRole)}</b>` : 'Standalone instance';
+    const sb = arr(i.Standby).filter(x => typeof x === 'string' && x.trim()).join(', ');
+    return `<div class="ib"><span class="tag ${cls}">${esc(i.Instance)}</span><div class="l2">${what}</div>
+      <div class="l2">Running on <b>${esc(i.RunsOn)}</b> · ${esc(i.Build)}</div>${sb ? `<div class="l2">Standby on <b>${esc(sb)}</b></div>` : ''}</div>`; }).join('');
+  const c3 = `<div class="sec"><h5>SQL Server instances</h5>${inst || none}</div><div class="sec"><h5>Linked servers</h5>${linkedH || none}</div><div class="sec"><h5>SSIS · SSRS · SSAS</h5>${biH || none}</div>`;
+  // column 4: AGs, listeners, replication
+  const ags = arr(t.AGs).map(a => `<div class="ib"><b>${esc(a.AG)}</b> <span class="${a.Healthy ? 'ok' : 'bad'}" style="font-size:12px">· ${a.Healthy ? 'healthy' : 'unhealthy'}</span>
+      <div class="l2">Primary: <b>${esc(a.Primary)}</b></div>
+      ${arr(a.Secondaries).map(r => `<div class="l2">Secondary: <b>${esc(r.Replica)}</b> · ${esc(r.Mode)} · ${esc(r.Failover)} failover</div>`).join('')}</div>`).join('');
+  const lis = arr(t.Listeners).map(l => `<div class="ib"><b>${esc(l.Listener)}</b><div class="l2">${esc(l.Address)} · for ${esc(l.AG)} · ${esc(String(l.State || '').toLowerCase())}</div></div>`).join('');
+  const repl = arr(t.Replication).map(r => `<div class="ib"><b>${esc(r.Instance)}</b><div class="l2">${esc(r.Roles)}</div></div>`).join('');
+  const c4 = `<div class="sec"><h5>Availability groups</h5>${ags || none}</div><div class="sec"><h5>Listeners</h5>${lis || none}</div><div class="sec"><h5>Replication</h5>${repl || none}</div>`;
+
+  return `<div class="onewrap">${oneTitle(t)}<div class="one">${head}
+    ${t.State === 'Failed' ? `<div class="bad" style="font-size:12px;margin-bottom:6px">Last assessment failed: ${esc(t.Error)}</div>` : ''}
+    <div class="g4"><div>${c1}</div><div>${c2}</div><div>${c3}</div><div>${c4}</div></div>${foot}</div></div>`;
+}
+
+// =============================================================================== patch plan and rollback
+let planMode = 'cu';
+try { planMode = sessionStorage.getItem('planMode') || 'cu'; } catch(e){}
+function setPlanMode(m){ planMode = m; try { sessionStorage.setItem('planMode', m); } catch(e){} if (S.data) renderPlan(S.data); }
+const fmin = m => m == null || isNaN(m) ? '' : m < 1 ? 'under 1 min' : m < 60 ? Math.round(m) + ' min' : (Math.floor(m / 60) + ' h ' + (Math.round(m % 60) ? Math.round(m % 60) + ' min' : '')).trim();
+const nodeOf = s => String(s || '').split(/[\\,]/)[0].toUpperCase();
+
+function buildPlan(D, mode){
+  const disc = D.Discovery || {}, dbh = D.DbHealth || {};
+  const nodes = arr(disc.Nodes), fcis = arr(disc.FCIs), reps = arr(disc.AGReplicas), insts = arr(disc.Instances), dbs = arr(dbh.Databases);
+  const up = mode === 'upgrade';
+  const hostOf = name => { const f = fcis.find(x => x.FCI === name); if (f) return String(f.OwnerNode).toUpperCase();
+    const i = insts.find(x => x.Instance === name); return i && i.ActiveNode ? String(i.ActiveNode).toUpperCase() : nodeOf(name); };
+  const isFci = name => fcis.some(x => x.FCI === name);
+  const restoreMin = inst => dbs.filter(d => d.Instance === inst).reduce((a, d) => a + (+d.RestoreMinutes || 0), 0);
+
+  // what each node runs now
+  const info = nodes.map(n => {
+    const N = String(n.Node).toUpperCase();
+    const installed = arr(n.InstanceDetail).length || insts.filter(i => hostOf(i.Instance) === N).length;
+    const ownFci = fcis.filter(f => String(f.OwnerNode).toUpperCase() === N);
+    const prim = reps.filter(r => r.Role === 'PRIMARY' && hostOf(r.Replica) === N);
+    const sec = reps.filter(r => r.Role !== 'PRIMARY' && hostOf(r.Replica) === N);
+    const alone = insts.filter(i => !isFci(i.Instance) && !reps.some(r => r.Replica === i.Instance) && hostOf(i.Instance) === N);
+    const score = (ownFci.length + prim.length) * 10 + alone.length * 5 + (sec.length ? 1 : 0);
+    return { node: n.Node, N, installed, ownFci, prim, sec, alone, score, reboot: n.RebootPending, state: n.State };
+  }).sort((a, b) => a.score - b.score || a.node.localeCompare(b.node));
+
+  const steps = []; const done = new Set(); let total = 0, downtime = 0, pnr = false;
+  const patchMin = n => up ? 45 + 15 * Math.max(0, n - 1) + 10 : 20 + 5 * Math.max(0, n - 1) + 5;
+  const rbPatchMin = n => up ? 90 + 20 * Math.max(0, n - 1) : 20 + 5 * Math.max(0, n - 1) + 5;
+
+  steps.push({ kind: 'backup', node: 'All', what: 'Pause the scheduled backup jobs. Full backup of every user database the day before; at the start: a <b>differential</b> of every user database and full backups of <b>master, model and msdb</b> on every instance; right before the first server: a <b>log backup</b> of every FULL-recovery database. Save logins, jobs and settings as scripts.',
+    impact: 'None', time: 20, rb: 'These backups are the rollback.', rbTime: '' });
+  total += 20;
+  for (const x of info){
+    // 1. move what is active here to a node that is already done
+    const moves = []; let moveMin = 0, moveDown = 0;
+    for (const f of x.ownFci){
+      const target = String(f.InstalledOn || '').split(',').map(s => s.trim()).find(s => s && done.has(s.toUpperCase()));
+      if (target){ moves.push(`Move clustered instance <b>${esc(f.FCI)}</b> to <b>${esc(target)}</b> (Failover Cluster Manager: Move > Select node)${up ? '. During an FCI upgrade, setup moves it by itself once half of the possible owners are upgraded.' : ''}`); moveMin += 3; moveDown += 2; }
+      else moves.push(`<span class="bad">No patched node can take <b>${esc(f.FCI)}</b> yet: it is down while ${esc(x.node)} is patched.</span>`);
+    }
+    for (const p of x.prim){
+      const partner = reps.find(r => r.AG === p.AG && r.Role !== 'PRIMARY' && done.has(hostOf(r.Replica)));
+      if (partner){
+        const sync = partner.Mode === 'SYNCHRONOUS_COMMIT';
+        moves.push(sync ? `Fail over availability group <b>${esc(p.AG)}</b> to <b>${esc(partner.Replica)}</b> (planned manual failover, no data loss)`
+                        : `<span class="bad">Set <b>${esc(partner.Replica)}</b> to synchronous commit, wait for SYNCHRONIZED, then fail over <b>${esc(p.AG)}</b></span>`);
+        moveMin += sync ? 2 : 6; moveDown += 1;
+        if (up) pnr = true;
+      } else moves.push(`<span class="bad">No patched replica can take <b>${esc(p.AG)}</b> yet: it is down while ${esc(x.node)} is patched.</span>`);
+    }
+    if (moves.length){
+      moves.unshift('<b>Log backup</b> of every FULL-recovery database first: it is your restore point' + (up ? ' before the point of no return.' : '.'));
+      const rb = up ? `Before the databases are opened on SQL Server 2022 you can fail straight back. <b>After</b> they run on 2022 they cannot go back to 2017 (see the point of no return below).`
+                    : `Fail back the same way to ${esc(x.node)} (it still runs the old build). Databases are not changed by a CU, so nothing to restore.`;
+      steps.push({ kind: 'move', node: x.node, what: moves.join('<br>'), impact: `Short outage per role while it moves: about ${fmin(moveDown)} in total. Applications reconnect through the listener or FCI name.`,
+        time: moveMin, rb, rbTime: up ? 'a few minutes before cut-over; restore after' : `about ${fmin(moveMin)}`, pnr: up && x.prim.length > 0 });
+      total += moveMin; downtime += moveDown;
+    }
+    // 2. patch the node
+    const pm = patchMin(x.installed);
+    const alone = x.alone.map(i => esc(i.Instance));
+    const what = `${up ? 'Run SQL Server 2022 setup (Upgrade)' : 'Install the CU'} on <b>${esc(x.node)}</b>: updates ${x.installed} instance${x.installed === 1 ? '' : 's'} and the shared components, then reboot.`
+      + (x.sec.length ? `<br>Before: set ${x.sec.map(r => `<b>${esc(r.Replica)}</b>`).join(', ')} to <b>manual failover</b> so the cluster does not fail over to it mid-patch.` : '')
+      + (x.reboot ? `<br><span class="bad">Reboot pending on this server: reboot first.</span>` : '');
+    const impact = alone.length ? `<span class="bad">Downtime for standalone ${alone.join(', ')} for the whole step.</span>` : x.ownFci.length || x.prim.length ? 'Nothing active is left here after the move.' : 'None: only standby or secondary copies run here.';
+    const rbCU = `Uninstall the CU: Control Panel > Programs > View installed updates (or setup /ACTION=Uninstall), reboot. ${x.installed > 1 ? 'Every instance on the node goes back together.' : ''}`;
+    const rbUp = `An in-place upgrade cannot be uninstalled. Rebuild this node on SQL Server 2017: uninstall 2022, install 2017 at the same CU, re-add it to the ${x.ownFci.length || fcis.length ? 'FCI and ' : ''}availability group, and reseed. Data is safe while the primaries still run on 2017.`;
+    const rbUpAfter = `The primaries already run on SQL Server 2022, so this server cannot rejoin as 2017. Fix forward (repair or re-run setup), or roll back everything: restore the full backups taken before the cut-over onto 2017 (restore times below).`;
+    steps.push({ kind: 'patch', node: x.node, what, impact, time: pm, rb: up ? (pnr ? rbUpAfter : rbUp) : rbCU, rbTime: up && pnr ? 'restore time below' : fmin(rbPatchMin(x.installed)) });
+    total += pm; if (alone.length) downtime += pm;
+    // 3. check
+    steps.push({ kind: 'check', node: x.node, what: `Check <b>${esc(x.node)}</b>: new build shows in @@VERSION, SQL Server and Agent running, AG replicas SYNCHRONIZED, replication agents running, error log clean.`,
+      impact: 'None', time: 10, rb: 'If a check fails, stop here and use the rollback in the row above.', rbTime: '' });
+    total += 10; done.add(x.N);
+  }
+  steps.push({ kind: 'backup', node: 'All', what: 'Turn the backup jobs back on and take a <b>new full backup</b> of every user database' + (up ? ' (the first one in the 2022 format)' : '') + '; check that the next log backup succeeds.',
+    impact: 'None', time: 20, rb: '', rbTime: '' });
+  total += 20;
+  // final
+  steps.push({ kind: 'final', node: 'All', what: 'Put the AG back to <b>automatic failover</b>, fail back to the preferred nodes if you want the original layout, then press <b>Re-assess now</b> and compare with the baseline (Query Store top queries, job outcomes, error log).',
+    impact: 'Same short moves as above if you fail back.', time: 15, rb: '', rbTime: '' });
+  total += 15;
+
+  // restore rollback (worst case)
+  const perInst = insts.map(i => ({ inst: i.Instance, min: restoreMin(i.Instance) })).filter(x => x.min > 0);
+  const restoreTotal = perInst.reduce((a, x) => a + x.min, 0);
+  return { steps, total, downtime, pnr, perInst, restoreTotal, info };
+}
+
+function updLinks(D, up){
+  const ver = String((arr((D.Discovery || {}).Instances)[0] || {}).Build || '').split('.')[0];
+  const pages = { '16': ['SQL Server 2022 builds', 'https://support.microsoft.com/en-us/servicing/sql/sql-server-2022/kb5023451-build-versions'],
+                  '14': ['SQL Server 2017 builds', 'https://support.microsoft.com/en-us/servicing/sql/sql-server-2017/kb4047329-build-versions'] };
+  const l = [['Latest updates for every SQL Server version (KB321185)', 'https://support.microsoft.com/en-us/servicing/sql/kb321185-download-and-install-latest-updates']];
+  if (pages[ver]) l.push(pages[ver]);
+  if (up && ver !== '16') l.push(pages['16']);
+  return l.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ');
+}
+function qsInfo(D){
+  const dbs = arr((D.DbHealth || {}).Databases).filter(d => !['master', 'model', 'msdb', 'tempdb', 'distribution'].includes(d.DatabaseName) && (!d.AG || arr((D.Discovery || {}).AGReplicas).some(r => r.AG === d.AG && r.Role === 'PRIMARY' && r.Replica === d.Instance)));
+  const off = dbs.filter(d => !/READ_WRITE/i.test(d.QueryStore || ''));
+  const shortRet = dbs.filter(d => /READ_WRITE/i.test(d.QueryStore || '') && d.QSRetentionDays != null && +d.QSRetentionDays < 30);
+  const shortHist = dbs.filter(d => /READ_WRITE/i.test(d.QueryStore || '') && d.QSHistoryDays != null && +d.QSHistoryDays < 7);
+  return { dbs, off, shortRet, shortHist };
+}
+function planChecklist(D){
+  const disc = D.Discovery || {}, dbh = D.DbHealth || {}, F = arr(D.Findings).filter(f => !f.Waived);
+  const dbs = arr(dbh.Databases), now = Date.now(), age = v => { const d = toDate(v); return d ? (now - d) / 3600000 : Infinity; };
+  const user = dbs.filter(d => !['master', 'model', 'msdb', 'tempdb'].includes(d.DatabaseName));
+  const sys = dbs.filter(d => ['master', 'model', 'msdb'].includes(d.DatabaseName));
+  const high = F.filter(f => f.Severity === 'High').length;
+  const noFull = user.filter(d => age(d.LastFull) > 24), noSys = sys.filter(d => age(d.LastFull) > 24), noDbcc = dbs.filter(d => d.DatabaseName !== 'tempdb' && age(d.CheckDbLKG) > 24 * 7);
+  const reps = arr(disc.AGReplicas), badRep = reps.filter(r => r.Health && r.Health !== 'HEALTHY');
+  const nodes = arr(disc.Nodes), down = nodes.filter(n => n.State && !/^(Up|standalone)$/i.test(n.State)), rb = nodes.filter(n => n.RebootPending);
+  const w = disc.Cluster;
+  const items = [
+    [high === 0, high ? `${high} must-fix issue${high > 1 ? 's' : ''} open (see the list below)` : 'No must-fix issues'],
+    [!noFull.length, noFull.length ? `No full backup in 24 h: ${noFull.map(d => esc(d.Instance + ' / ' + d.DatabaseName)).slice(0, 4).join(', ')}${noFull.length > 4 ? ' ...' : ''}` : 'Full backup of every user database in the last 24 h'],
+    [!noSys.length, noSys.length ? `System databases without a backup in 24 h: ${noSys.map(d => esc(d.Instance + ' / ' + d.DatabaseName)).slice(0, 4).join(', ')}` : 'master, model and msdb backed up in the last 24 h'],
+    [!noDbcc.length, noDbcc.length ? `CHECKDB older than 7 days on ${noDbcc.length} database${noDbcc.length > 1 ? 's' : ''}` : 'Clean CHECKDB in the last 7 days'],
+    [!badRep.length, badRep.length ? `Replicas not healthy: ${badRep.map(r => esc(r.Replica)).join(', ')}` : 'Every availability group replica healthy'],
+    [!down.length && !rb.length, down.length ? `Servers not up: ${down.map(n => esc(n.Node)).join(', ')}` : rb.length ? `Reboot pending: ${rb.map(n => esc(n.Node)).join(', ')}` : 'All servers up, no reboot pending'],
+    [!w || w.WitnessState === 'Online', w ? `Witness ${esc(w.Witness)} is ${esc(String(w.WitnessState || '').toLowerCase())}` : 'Not clustered'],
+  ];
+  const SNC = arr((D.Dependencies || {}).NativeClient).filter(x => x.Where !== 'Installed on the server');
+  items.push([SNC.length ? 'warn' : true, SNC.length ? `SQL Server Native Client still used in ${SNC.length} place${SNC.length > 1 ? 's' : ''} (${[...new Set(SNC.map(x => x.Where))].join(', ')}): move to MSOLEDBSQL / ODBC Driver 18` : 'No SQL Server Native Client use found (ask application owners to check their connection strings too)']);
+  const Q = qsInfo(D);
+  items.push([Q.off.length || Q.shortRet.length || Q.shortHist.length ? 'warn' : true,
+    Q.off.length ? `Query Store not capturing on ${Q.off.length} database${Q.off.length > 1 ? 's' : ''} (${Q.off.slice(0, 4).map(d => esc(d.DatabaseName)).join(', ')}${Q.off.length > 4 ? ' ...' : ''}): turn it on now for a baseline (advisory, does not block the change)`
+    : Q.shortRet.length || Q.shortHist.length ? `Query Store on, but retention under 30 days or under 7 days of history on ${new Set([...Q.shortRet, ...Q.shortHist]).size} database(s) (advisory)` : 'Query Store capturing with enough history on every user database']);
+  return items;
+}
+
+function renderPlan(D){
+  const el = document.getElementById('plan'); if (!el) return;
+  const up = planMode === 'upgrade', P = buildPlan(D, planMode), deps = D.Dependencies || {};
+  const repl = arr(deps.ReplicationRoles).filter(r => r.Roles && r.Roles !== 'none');
+  const dist = repl.filter(r => /Distributor/i.test(r.Roles)).map(r => r.Instance), pub = repl.filter(r => /Publisher/i.test(r.Roles)).map(r => r.Instance), sub = repl.filter(r => /Subscriber/i.test(r.Roles)).map(r => r.Instance);
+  const ck = planChecklist(D);
+  const icon = { move: '&#x21C4;', patch: '&#x2699;', check: '&#x2714;', final: '&#x2691;', backup: '&#x2193;' };
+  let h = `<div class="chips"><span class="muted" style="font-size:12px">Change:</span>
+      <span class="chip ${!up ? 'on' : ''}" onclick="setPlanMode('cu')">Cumulative or security update (same version)</span>
+      <span class="chip ${up ? 'on' : ''}" onclick="setPlanMode('upgrade')">Version upgrade (for example 2017 to 2022)</span></div>
+    <div class="tiles" style="margin-bottom:12px">
+      <div class="tile"><div class="v">${fmin(P.total)}</div><div class="l">Estimated change window, rolling, one server at a time</div></div>
+      <div class="tile"><div class="v">${fmin(P.downtime) || 'none'}</div><div class="l">Expected client outage (role moves only)</div></div>
+      <div class="tile"><div class="v">${up ? 'Rebuild + restore' : 'Uninstall CU'}</div><div class="l">Rollback method</div></div>
+      <div class="tile"><div class="v">${fmin(P.restoreTotal) || 'n/a'}</div><div class="l">Worst case: restore every database, one after another</div></div></div>
+    <div class="sub">Before you start</div>
+    <div class="ckl">${ck.map(([ok, t]) => `<div><span class="${ok === 'warn' ? 'warnc' : ok ? 'ok' : 'bad'}">${ok === 'warn' ? '!' : ok ? '&#x2714;' : '&#x2716;'}</span> ${t}</div>`).join('')}
+      <div><span class="muted">&#x25CB;</span> Record the current builds and take a fresh full backup of every database, including master, model and msdb, just before the window</div>
+      <div><span class="muted">&#x25CB;</span> ${up ? 'Get the SQL Server 2022 installation media (ISO) from your organization\'s licensed software library, and download its latest CU' : 'Download the latest CU (or CU + GDR security package)'} to every server, and read its known issues: ${updLinks(D, up)}</div>
+      <div><span class="muted">&#x25CB;</span> Pause scheduled differential and log backup jobs (or the backup product's schedule) for the window, and plan to turn them back on</div>
+      <div><span class="muted">&#x25CB;</span> Separate installs: SSMS, SSDT (Visual Studio + SSIS Projects extension) for SSIS packages, SSRS / Power BI Report Server, Report Builder, client drivers</div>
+      ${up ? `<div><span class="muted">&#x25CB;</span> Keep the database compatibility level as it is at first; after user acceptance testing and sign-off, raise it to the next level (160 for SQL Server 2022) in a timely manner, ideally within 2 to 4 weeks, one database at a time with Query Store watching</div>
+      <div><span class="muted">&#x25CB;</span> SSIS: upgrade SSISDB and redeploy or test packages; SSRS 2022 is a separate install and migration of ReportServer databases</div>` : ''}
+      ${repl.length ? `<div><span class="muted">&#x25CB;</span> Replication: ${up ? `upgrade in this order: <b>distributor</b> ${esc(dist.join(', ') || '-')} first, then <b>publisher</b> ${esc(pub.join(', ') || '-')}, then <b>subscriber</b> ${esc(sub.join(', ') || '-')}` : 'check every agent is running and latency is low before and after each server'}</div>` : ''}
+    </div>
+    <div class="sub">Rolling order (computed from what runs where today)</div>
+    <div class="tw"><table><thead><tr><th style="width:44px">#</th><th>Server</th><th>What to do</th><th>Client impact</th><th>Time</th><th>If it goes wrong: rollback</th><th>Rollback time</th></tr></thead><tbody>`;
+  P.steps.forEach((s, i) => {
+    h += `<tr${s.pnr ? ' style="background:rgba(240,82,82,.08)"' : ''}><td><span class="stepn ${s.kind}">${icon[s.kind]}</span> ${i + 1}</td><td><b>${esc(s.node)}</b></td><td>${s.what}${s.pnr ? '<div class="bad" style="font-weight:600;margin-top:4px">Point of no return: once the databases open on SQL Server 2022, they cannot go back to 2017.</div>' : ''}</td>
+      <td>${s.impact}</td><td style="white-space:nowrap">${fmin(s.time)}</td><td>${s.rb || '<span class="muted">-</span>'}</td><td style="white-space:nowrap">${esc(s.rbTime) || '<span class="muted">-</span>'}</td></tr>`;
+  });
+  h += `</tbody></table></div>
+    <div class="sub">Rollback summary</div>
+    <div class="rbx">${up
+      ? `<p><b>Before the point of no return</b> the old servers still run SQL Server 2017 with the live databases: roll back by failing back (minutes) and rebuilding any upgraded server on 2017 (about 1.5 to 2 hours per server, no data loss).</p>
+         <p><b>After the point of no return</b> the databases have been upgraded to the SQL Server 2022 format. They cannot be restored or attached to 2017, and log backups taken after the upgrade cannot be applied to 2017. Rollback means restoring the last full backups taken <b>before</b> the cut-over onto a 2017 instance and accepting the loss of later changes, or re-loading them from the applications. Estimated restore time below.</p>`
+      : `<p>A CU or security update is removed per server by uninstalling it and rebooting (about 25 minutes per server). The database files are not changed by a CU, so no restore is needed. Backups are the safety net if setup fails half-way, a system database is damaged, or SSISDB or msdb upgrade scripts fail.</p>`}
+      ${P.perInst.length ? `<table class="mini" style="max-width:640px;margin-top:6px">${P.perInst.map(x => `<tr><td>${esc(x.inst)}</td><td class="s">restore all databases: <b>${fmin(x.min)}</b></td></tr>`).join('')}</table>` : ''}</div>`;
+  el.innerHTML = h;
+  try { renderRunbook(D); } catch(e){ console.error(e); const r = document.getElementById('runbook'); if (r) r.innerHTML = '<div class="bad">Could not build the runbook: ' + esc(e.message) + '</div>'; }
+}
+
+// =============================================================================== runbook, validation and last-resort recovery
+const RB = { codes: [] };
+function cpy(i){ const t = RB.codes[i] || ''; const done = b => { if (b){ const o = b.textContent; b.textContent = 'Copied'; setTimeout(() => b.textContent = o, 1200); } };
+  const b = document.querySelector(`[data-cpy="${i}"]`);
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => done(b), () => { fallbackCopy(t); done(b); }); else { fallbackCopy(t); done(b); } }
+function fallbackCopy(t){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch(e){} a.remove(); }
+function code(lang, text){ const i = RB.codes.push(text) - 1;
+  return `<div class="code"><div class="codeh"><span>${esc(lang)}</span><button class="btn small" data-cpy="${i}" onclick="cpy(${i})">Copy</button></div><pre>${esc(text)}</pre></div>`; }
+const iName = full => String(full).includes('\\') ? String(full).split('\\')[1] : 'MSSQLSERVER';
+const svcName = full => iName(full) === 'MSSQLSERVER' ? 'MSSQLSERVER' : 'MSSQL$' + iName(full);
+const agtName = full => iName(full) === 'MSSQLSERVER' ? 'SQLSERVERAGENT' : 'SQLAgent$' + iName(full);
+
+function rbData(D){
+  const disc = D.Discovery || {}, dbh = D.DbHealth || {}, deps = D.Dependencies || {}, lc = D.LogsConfig || {};
+  const P = buildPlan(D, planMode);
+  const fcis = arr(disc.FCIs), reps = arr(disc.AGReplicas), insts = arr(disc.Instances), nodes = arr(disc.Nodes);
+  const hostOf = name => { const f = fcis.find(x => x.FCI === name); if (f) return String(f.OwnerNode);
+    const i = insts.find(x => x.Instance === name); return i && i.ActiveNode ? String(i.ActiveNode) : nodeOf(name); };
+  const agNames = [...new Set(reps.map(r => r.AG))];
+  const ags = agNames.map(a => { const g = reps.filter(r => r.AG === a); const p = g.find(r => r.Role === 'PRIMARY') || g[0];
+    return { AG: a, primary: p.Replica, primaryHost: hostOf(p.Replica), all: g.map(r => ({ Replica: r.Replica, host: hostOf(r.Replica), Mode: r.Mode, Failover: r.Failover, Role: r.Role })) }; });
+  const lis = arr(disc.Listeners);
+  const sysDb = ['master', 'model', 'msdb', 'tempdb'];
+  const dbs = arr(dbh.Databases);
+  const userDbs = inst => dbs.filter(d => d.Instance === inst && !sysDb.includes(d.DatabaseName)).map(d => d.DatabaseName);
+  const build = inst => { const i = insts.find(x => x.Instance === inst) || {}; return `${i.Build || '?'} ${i.Level || ''}${i.CU && i.CU !== 'none' ? ' ' + i.CU : ''}`.trim(); };
+  const acct = (inst, kind) => { const s = arr(lc.Services).find(x => x.Instance === inst && new RegExp(kind, 'i').test(x.Service)); return s ? s.Account : '<service account>'; };
+  const repl = arr(deps.ReplicationRoles).filter(r => r.Roles && r.Roles !== 'none');
+  const spare = nodes.filter(n => !arr(n.InstanceDetail).length).map(n => n.Node);
+  const secHost = (ags[0] && (ags[0].all.find(r => r.Role !== 'PRIMARY') || {}).host) || null;
+  return { P, fcis, reps, insts, nodes, ags, lis, userDbs, build, acct, repl, spare, secHost, hostOf, dbs, compat: dbs.filter(d => !sysDb.includes(d.DatabaseName)) };
+}
+
+function stepCard(n, s){
+  return `<div class="rstep"><div class="rnum">${n}</div><div class="rbody"><div class="rtitle">${s.title}</div>
+    ${s.on ? `<div class="ron">Run on: <b>${esc(s.on)}</b></div>` : ''}
+    <div class="rwhy">${s.why}</div>${(s.cmds || []).map(c => code(c[0], c[1])).join('')}
+    ${s.expect ? `<div class="rexp"><b>You should see:</b> ${s.expect}</div>` : ''}</div></div>`;
+}
+
+
+function bkSql(kind, db, dir){
+  const ext = kind === 'LOG' ? 'trn' : 'bak';
+  return `SET @f = N'${dir}\\${db}_${kind}_' + FORMAT(GETDATE(), 'yyyyMMdd_HHmmss') + '.${ext}';\n`
+       + `BACKUP ${kind === 'LOG' ? 'LOG' : 'DATABASE'} [${db}] TO DISK = @f WITH ${kind === 'DIFF' ? 'DIFFERENTIAL, ' : ''}COMPRESSION, CHECKSUM, STATS = 25;`;
+}
+function backupSet(D, R){
+  const deps = D.Dependencies || {}, share = '\\\\<backup-share>\\SQLBackups';
+  const dir = inst => share + '\\' + String(inst).replace('\\', '_');
+  const jobs = arr(deps.Jobs).filter(j => /backup|\bdiff|\blog\b|tlog|DatabaseBackup/i.test(j.Job || '') && !/cleanup|history|purge|delete/i.test(j.Job || ''));
+  const prim = new Set(R.ags.map(g => g.primary));
+  const list = R.insts.map(i => ({ inst: i.Instance, dbs: R.dbs.filter(d => d.Instance === i.Instance && !['master', 'model', 'msdb', 'tempdb'].includes(d.DatabaseName) && (!d.AGName || prim.has(i.Instance)))
+      .map(d => ({ name: d.DatabaseName, full: /FULL|BULK/i.test(d.Recovery || 'FULL') })) })).filter(x => x.dbs.length);
+  return { share, dir, jobs, list };
+}
+
+function renderQuorum(D, R){
+  const el = document.getElementById('quorum'); if (!el) return;
+  const c = (D.Discovery || {}).Cluster || {};
+  const cl = c.Cluster || '<cluster>', nodes = R.nodes.map(n => n.Node);
+  const keep = (R.ags[0] && R.ags[0].primaryHost) || nodes[0] || '<node>';
+  const others = nodes.filter(n => String(n).toUpperCase() !== String(keep).toUpperCase());
+  const wpath = c.WitnessPath || '\\\\<server>\\<share>';
+  const steps = [
+    { title: 'Recognise it', on: 'any server you can reach',
+      why: `The cluster has lost quorum when fewer than half of the votes are online (today ${esc(c.ActiveVotes || '?')} votes: ${esc(nodes.join(', '))}${c.Witness && c.Witness !== 'None' ? ' + the ' + esc(c.Witness) : ''}). Signs: Failover Cluster Manager cannot connect to <b>${esc(cl)}</b>, the cluster service is stopped on the survivors, AG databases show <b>NOT SYNCHRONIZING / RESOLVING</b>, the listener and FCI name stop answering, and the System log shows event IDs <b>1177</b> (quorum lost), <b>1135</b> (node removed), <b>1069</b> (resource failed) and <b>1564</b> or <b>1573</b> (witness unreachable).`,
+      cmds: [['PowerShell (on each server)', `Get-Service ClusSvc
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 1177, 1135, 1069, 1564, 1573; StartTime = (Get-Date).AddHours(-12) } -ErrorAction SilentlyContinue |
+    Select-Object TimeCreated, Id, Message | Format-Table -Wrap
+Test-Path '${wpath}'          # can this server still reach the file share witness?
+${nodes.map(n => `Test-Connection ${n} -Count 2 -Quiet`).join('; ')}`]],
+      expect: 'which servers are up, whether the witness share answers, and when quorum was lost.' },
+    { title: 'Decide: wait, or force', on: 'change bridge / on-call lead',
+      why: 'If the missing servers or the witness will be back in minutes, bring them back: the cluster restarts by itself once a majority of votes is online. Force quorum <b>only</b> when the outage will be long and the business needs the databases now. Force it on the server that holds the most recent data: the AG primary, or a synchronous secondary that was SYNCHRONIZED. Here that is <b>' + esc(keep) + '</b>.', cmds: [] },
+    { title: `Force the cluster to start on ${esc(keep)}`, on: keep,
+      why: `This starts the cluster with only this server's vote. Do it on <b>one</b> server only. ${others.length ? `Then take the votes away from the missing server${others.length > 1 ? 's' : ''} (${others.map(esc).join(', ')}) so they cannot form a second cluster when they come back.` : ''}`,
+      cmds: [['PowerShell (as administrator on ' + keep + ')', `Stop-Service ClusSvc -Force -ErrorAction SilentlyContinue
+Start-ClusterNode -Name ${keep} -FixQuorum        # same as: net start clussvc /forcequorum
+Start-Sleep 20
+${others.map(n => `(Get-ClusterNode -Cluster ${keep} -Name ${n}).NodeWeight = 0`).join('\n')}
+Get-ClusterNode -Cluster ${keep} | Format-Table Name, State, NodeWeight, DynamicWeight
+Get-ClusterGroup -Cluster ${keep} | Format-Table Name, OwnerNode, State`]],
+      expect: `${esc(keep)} Up, the cluster core resources online.` },
+    ...R.ags.map(g => ({ title: `Bring availability group ${esc(g.AG)} online`, on: `${g.all.find(r => String(r.host).toUpperCase() === String(keep).toUpperCase()) ? g.all.find(r => String(r.host).toUpperCase() === String(keep).toUpperCase()).Replica : g.primary}`,
+      why: `If this replica was the primary, the AG usually comes back online by itself; check it. If it was a secondary, fail over to it. Use a normal failover when it was <b>synchronous and SYNCHRONIZED</b> (no data loss). Only if it was not synchronized, use FORCE_FAILOVER_ALLOW_DATA_LOSS: transactions that never reached it are lost.`,
+      cmds: [['T-SQL', `SELECT ag.name, ars.role_desc, ars.operational_state_desc, ars.synchronization_health_desc
+FROM sys.dm_hadr_availability_replica_states ars JOIN sys.availability_groups ag ON ag.group_id = ars.group_id WHERE ars.is_local = 1;
+SELECT DB_NAME(database_id) AS db, synchronization_state_desc, is_failover_ready FROM sys.dm_hadr_database_replica_cluster_states drcs
+JOIN sys.availability_replicas ar ON ar.replica_id = drcs.replica_id;
+
+-- if it is SECONDARY and every database was failover ready (no data loss):
+ALTER AVAILABILITY GROUP [${g.AG}] FAILOVER;
+-- only if it was not synchronized (accepts data loss):
+-- ALTER AVAILABILITY GROUP [${g.AG}] FORCE_FAILOVER_ALLOW_DATA_LOSS;`]],
+      expect: `role PRIMARY and ${R.lis.filter(l => l.AG === g.AG).map(l => `the listener ${esc(l.Listener)} (${esc(l.IP)}:${esc(l.Port)}) answering`).join(', ') || 'databases ONLINE'}.` })),
+    ...R.fcis.map(f => ({ title: `Bring clustered instance ${esc(f.FCI)} online`, on: keep,
+      why: `The FCI starts on ${esc(keep)} if its shared disks are reachable from there.`,
+      cmds: [['PowerShell', `Start-ClusterGroup -Cluster ${keep} -Name '${f.Role || 'SQL Server (' + iName(f.FCI) + ')'}'
+Move-ClusterGroup  -Cluster ${keep} -Name '${f.Role || 'SQL Server (' + iName(f.FCI) + ')'}' -Node ${keep}   # if it is owned by a missing server`]],
+      expect: 'the FCI role Online.' })),
+    { title: 'When the missing servers come back', on: others.join(', ') || 'the other servers',
+      why: 'Start their cluster service normally so they <b>join</b> the running cluster (never force quorum a second time). Give them their votes back. On every secondary, data movement is suspended after a forced start or forced failover: resume it. If you forced a failover with data loss, the old primary\'s extra transactions are discarded when it rejoins as a secondary; if they matter, take a database snapshot of it first.',
+      cmds: [['PowerShell (on each returning server)', `Start-Service ClusSvc
+${others.map(n => `(Get-ClusterNode -Cluster ${keep} -Name ${n}).NodeWeight = 1`).join('\n')}
+Get-ClusterNode -Cluster ${keep} | Format-Table Name, State, NodeWeight, DynamicWeight`],
+             ['T-SQL (on each secondary replica)', R.ags.map(g => R.userDbs(g.primary).map(d => `ALTER DATABASE [${d}] SET HADR RESUME;`).join('\n')).join('\n') || '-- ALTER DATABASE [<db>] SET HADR RESUME;']],
+      expect: 'every server Up with NodeWeight 1, and every AG database SYNCHRONIZED again.' },
+    { title: 'Fix the witness and check the votes', on: keep,
+      why: `A lost witness is the most common cause in a two-server cluster. Check the share <b>${esc(wpath)}</b> exists, the cluster computer account <b>${esc(cl)}$</b> has Full Control on it, and DNS and the network path to it work. Then set it again.`,
+      cmds: [['PowerShell', `Test-Path '${wpath}'
+Set-ClusterQuorum -Cluster ${cl} -FileShareWitness '${wpath}'
+Get-ClusterQuorum -Cluster ${cl} | Format-List *
+Get-ClusterResource -Cluster ${cl} | Where-Object ResourceType -like '*Witness*' | Format-Table Name, State`]],
+      expect: `the witness Online and ${esc(c.ActiveVotes || 'all')} votes again; Can survive goes back to ${esc(c.NodeFailuresTolerated == null ? '?' : c.NodeFailuresTolerated)} server failure(s) on this page after Re-assess.` },
+    { title: 'Find out why, before you close the incident', on: 'DC01',
+      why: 'Collect the cluster log from every server for the time of the outage and look for lost heartbeats, network or DNS errors, and witness access errors. Then run the validation checklist above.',
+      cmds: [['PowerShell', `New-Item -ItemType Directory -Force C:\\Assessment\\ClusterLogs | Out-Null
+Get-ClusterLog -Cluster ${cl} -TimeSpan 720 -UseLocalTime -Destination C:\\Assessment\\ClusterLogs   # last 12 hours
+Select-String -Path C:\\Assessment\\ClusterLogs\\*.log -Pattern ' ERR ', 'quorum', 'lost', 'witness' | Select-Object -Last 60`]],
+      expect: 'the first error before quorum was lost: that is the root cause to fix.' },
+  ];
+  el.innerHTML = `<div class="rintro">Filled in for cluster <b>${esc(cl)}</b>, servers ${nodes.map(esc).join(', ')}, witness ${esc(wpath)}. Forcing quorum is a last resort: read step 2 before step 3.</div>` + steps.map((s, i) => stepCard(i + 1, s)).join('');
+}
+
+function renderEncryption(D, R){
+  const lc = D.LogsConfig || {}, el = document.getElementById('encplan'); if (!el) return;
+  const E = arr(lc.Encryption), C = arr(lc.EncryptionConnections), T = arr(lc.Tde).filter(x => x.State && x.State !== 'Unencrypted'), K = arr(lc.Certificates);
+  const disc = D.Discovery || {}, cl = (disc.Cluster || {}).Cluster;
+  const names = new Set();
+  R.nodes.forEach(n => names.add(String(n.Node).toUpperCase() + '.<domain>'));
+  R.fcis.forEach(f => names.add(nodeOf(f.FCI) + '.<domain>'));
+  R.lis.forEach(l => names.add(String(l.Listener).toUpperCase() + '.<domain>'));
+  const plainHosts = [...new Set(C.filter(c => String(c.Encrypted) === 'FALSE').map(c => `${c.HostName || '?'} (${c.Program || '?'})`))];
+  const ver = up => up;
+  const regPath = inst => `HKLM:\\SOFTWARE\\Microsoft\\Microsoft SQL Server\\<MSSQL16.${iName(inst)}>\\MSSQLServer\\SuperSocketNetLib`;
+  const steps = [
+    { title: 'Know where you stand today', on: 'read first',
+      why: `${E.length ? E.map(e => `<b>${esc(e.Instance)}</b>: Force Encryption <b>${e.ForceEncryption ? 'ON' : 'off'}</b>${e.ForceStrict ? ', <b>Strict ON</b>' : ''}, certificate ${esc(e.Certificate)}, ${esc(e.EncryptedConnections)} encrypted / <b>${esc(e.PlainConnections)}</b> unencrypted connections right now`).join('; ') + '.' : 'Re-assess to collect the encryption settings.'} ${plainHosts.length ? `Clients connecting without encryption: ${plainHosts.slice(0, 8).map(esc).join(', ')}${plainHosts.length > 8 ? ' ...' : ''}.` : ''} ${T.length ? `TDE is in use on: ${T.map(t => esc(t.Instance + ' / ' + t.DatabaseName)).join(', ')}.` : 'No database uses TDE.'}`, cmds: [] },
+    { title: 'Why this matters for SQL Server 2022', on: 'read first',
+      why: 'Encryption is not switched on by the upgrade itself: an in-place upgrade keeps today\'s settings. What changes is the clients: <b>OLE DB Driver 19, ODBC Driver 18 and Microsoft.Data.SqlClient 4+ encrypt by default and check the server certificate</b>. Against a server with only its self-signed certificate they fail with "certificate chain not trusted" unless TrustServerCertificate=yes is set. SQL Server 2022 also adds <b>strict encryption</b> (TDS 8.0, TLS 1.3 support), where the TLS handshake happens before any login data is sent; only the newest drivers support it.', cmds: [] },
+    { title: '<b>When:</b> not in the upgrade window', on: 'change planning',
+      why: 'Do encryption as <b>its own change, after the upgrade has been stable for one to two weeks</b>. If both change on the same night and something breaks, you cannot tell which one caused it. Order: (1) certificate installed and bound, nothing forced; (2) clients move to the new drivers and are confirmed encrypted; (3) Force Encryption on; (4) optional: Force Strict Encryption, much later and only if every client supports it.', cmds: [] },
+    { title: 'Get one certificate that covers every name clients use', on: 'your certificate team (internal CA)',
+      why: `Server Authentication certificate from your internal CA, RSA 2048 or larger, with every name below in the Subject Alternative Name. For a clustered instance and an AG, clients connect to the <b>FCI name</b> and the <b>listener name</b>, so those must be in it too, and the same certificate must be installed on <b>every server</b> that can host the instance. Names for this environment: ${[...names].map(esc).join(', ')}${cl ? ` (cluster ${esc(cl)})` : ''}. Replace &lt;domain&gt; with your DNS suffix.`, cmds: [] },
+    { title: 'Install it on every server and let SQL Server read the private key', on: R.nodes.map(n => n.Node).join(', '),
+      why: 'Import the .pfx into the Local Computer > Personal store on each server, then give each SQL Server service account Read permission on the private key (certlm.msc > the certificate > All Tasks > Manage Private Keys).',
+      cmds: [['PowerShell (on each server, as administrator)', `$pw = Read-Host 'PFX password' -AsSecureString
+$cert = Import-PfxCertificate -FilePath 'C:\\Install\\sql-tls.pfx' -CertStoreLocation Cert:\\LocalMachine\\My -Password $pw
+$cert.Thumbprint     # write this down: it is what SQL Server is bound to
+# private key read permission for each SQL Server service account:
+${[...new Set(arr(lc.Services).filter(s => /SQL Server \(/i.test(s.Service)).map(s => s.Account))].map(a => `#   ${a}`).join('\n') || '#   (the SQL Server service accounts)'}`]],
+      expect: 'the same thumbprint on every server.' },
+    { title: 'Bind the certificate, but do not force anything yet', on: 'each instance, one server at a time',
+      why: 'SQL Server Configuration Manager > SQL Server Network Configuration > Protocols for &lt;instance&gt; > Properties > <b>Certificate</b> tab: choose it; leave <b>Force Encryption = No</b>. Restart the instance to load it: for an AG secondary first, then fail over and do the other; for the FCI, it restarts with a short outage, so do it in a quiet moment. Clients that already ask for encryption now get a trusted certificate; nobody is forced.',
+      cmds: [['T-SQL (after the restart, on each instance)', `SELECT value_name, value_data FROM sys.dm_server_registry
+WHERE registry_key LIKE N'%SuperSocketNetLib' AND value_name IN (N'Certificate', N'ForceEncryption', N'ForceStrictEncryption');
+-- and in the error log: "The certificate [Cert Hash(sha1) ...] was successfully loaded for encryption."
+EXEC xp_readerrorlog 0, 1, N'certificate';`]],
+      expect: 'Certificate = the thumbprint, ForceEncryption = 0, and the "successfully loaded" line in the error log.' },
+    { title: 'Move the clients and watch who is still unencrypted', on: 'application servers, then each instance',
+      why: 'Install the new drivers on the application servers, change connection strings to <b>Encrypt=True</b> (or Mandatory) with <b>TrustServerCertificate=False</b>, and check the server side daily until every application shows encrypted.',
+      cmds: [['T-SQL', `SELECT s.host_name, s.program_name, c.encrypt_option, COUNT(*) AS connections
+FROM sys.dm_exec_connections c JOIN sys.dm_exec_sessions s ON s.session_id = c.session_id
+WHERE s.is_user_process = 1
+GROUP BY s.host_name, s.program_name, c.encrypt_option
+ORDER BY c.encrypt_option, s.host_name;`]],
+      expect: 'encrypt_option = TRUE for every application.' },
+    { title: 'Turn on Force Encryption', on: 'each instance, rolling',
+      why: 'Configuration Manager > Protocols for &lt;instance&gt; > Properties > Flags > <b>Force Encryption = Yes</b>, then restart the instance (secondary first, fail over, then the other; FCI in a quiet moment). Every connection is now encrypted, including SSMS, Agent, replication agents and linked servers. Test replication, linked servers (LS_SQL02 included), SSIS and SSRS right after.',
+      cmds: [['PowerShell (registry equivalent, on each server; the instance key name differs per instance)', R.insts.map(i => `# ${i.Instance}\nSet-ItemProperty '${regPath(i.Instance)}' -Name ForceEncryption -Value 1`).join('\n') + '\n# then restart the instance (rolling)']],
+      expect: 'every row TRUE in the query above; replication, linked servers, SSIS and SSRS still work.' },
+    { title: 'Optional, later: Force Strict Encryption (SQL Server 2022 only)', on: 'each instance, only after testing every client',
+      why: 'Configuration Manager > Protocols > Properties > <b>Force Strict Encryption = Yes</b>, restart. Clients must connect with <b>Encrypt=Strict</b> on the newest drivers. Older drivers, many tools, and some built-in features that connect internally may not support it yet: test replication, linked servers, SSIS, SSRS and the AG in a test environment first. Most organisations stop at Force Encryption.', cmds: [] },
+    { title: 'Rollback: how to undo each stage', on: 'each instance',
+      why: '<b>Strict or Force Encryption causing failures:</b> set it back to <b>No</b> in Configuration Manager (or the registry value to 0) and restart the instance: clients reconnect as before. <b>A single application cannot validate the certificate:</b> as a short-term unblock, add <b>TrustServerCertificate=yes</b> to its connection string (still encrypted, but the certificate is not checked) while its server gets the CA root. <b>The new certificate itself is the problem</b> (wrong names, expired, no key permission, so SQL Server will not start or falls back): clear the Certificate binding and restart; SQL Server uses its self-signed certificate again. Keep the previous settings noted in step 6.',
+      cmds: [['PowerShell (on each server, then restart the instance)', R.insts.map(i => `# ${i.Instance}\nSet-ItemProperty '${regPath(i.Instance)}' -Name ForceStrictEncryption -Value 0 -ErrorAction SilentlyContinue\nSet-ItemProperty '${regPath(i.Instance)}' -Name ForceEncryption -Value 0\n# only if the certificate itself is the problem:\n# Set-ItemProperty '${regPath(i.Instance)}' -Name Certificate -Value ''`).join('\n\n')]],
+      expect: 'the instance starts, and clients connect as they did before the change.' },
+    { title: 'Encryption keys that a rebuild or restore depends on', on: R.insts.map(i => i.Instance).join(', '),
+      why: `Before the upgrade, back up every certificate in master <b>with its private key</b>, the service master key and database master keys, and (for SSRS) the encryption key. Without them, TDE databases, encrypted backups and SSRS data sources cannot be used on a rebuilt server. ${K.length ? `Certificates found: ${K.map(k => `${esc(k.Instance)} / ${esc(k.Certificate)}${k.PrivateKeyBackedUp ? '' : ' <span class="bad">(private key never backed up)</span>'}`).join(', ')}.` : 'No user certificates in master.'} ${T.length ? 'TDE: restore the certificate on the target <b>before</b> restoring the database.' : ''}`,
+      cmds: [['T-SQL (on each instance)', `BACKUP SERVICE MASTER KEY TO FILE = N'\\\\<backup-share>\\Keys\\<instance>_SMK.key' ENCRYPTION BY PASSWORD = N'<strong password>';
+${K.length ? K.map(k => `-- ${k.Instance}\nBACKUP CERTIFICATE [${k.Certificate}] TO FILE = N'\\\\<backup-share>\\Keys\\${String(k.Certificate)}.cer'\n    WITH PRIVATE KEY (FILE = N'\\\\<backup-share>\\Keys\\${String(k.Certificate)}.pvk', ENCRYPTION BY PASSWORD = N'<strong password>');`).join('\n') : '-- BACKUP CERTIFICATE [<cert>] TO FILE = ... WITH PRIVATE KEY (FILE = ..., ENCRYPTION BY PASSWORD = ...);'}
+-- on a rebuilt server, before restoring a TDE database:
+-- CREATE CERTIFICATE [<cert>] FROM FILE = N'...cer' WITH PRIVATE KEY (FILE = N'...pvk', DECRYPTION BY PASSWORD = N'...');`],
+             ['Command prompt (SSRS server): back up the Reporting Services encryption key', `"C:\\Program Files\\Microsoft SQL Server Reporting Services\\Shared Tools\\rskeymgmt.exe" -e -f C:\\Install\\ssrs_key.snk -p <strong password>`]],
+      expect: 'a .key, .cer/.pvk pair per certificate, and the SSRS .snk file, all stored off the servers with the passwords in your vault.' },
+  ];
+  el.innerHTML = `<div class="rintro">Connection encryption (TLS), TDE and the keys behind them. Filled in for ${R.insts.map(i => esc(i.Instance)).join(', ')}.</div>` + steps.map((s, i) => stepCard(i + 1, s)).join('');
+}
+
+function renderRegression(D, R){
+  const el = document.getElementById('regression'); if (!el) return;
+  const up = planMode === 'upgrade', dbh = D.DbHealth || {}, Q = qsInfo(D);
+  const target = up ? 160 : null;
+  const userDbs = Q.dbs;
+  const base = arr(dbh.Baseline).slice().sort((a, b) => (+b.AvgCpuMs * +b.Executions) - (+a.AvgCpuMs * +a.Executions));
+  const top = base.slice(0, 10);
+  const owners = [...new Set(userDbs.map(d => d.DatabaseName))];
+  const steps = [
+    { title: 'What "no regression" means: agree the rule before you start', on: 'change board and application owners',
+      why: `Write the pass/fail rule into the change record so nobody argues afterwards. Suggested: <b>no top query more than 20% slower</b> in average duration or CPU, or doing more than 20% extra logical reads, compared with the baseline; <b>no new errors</b> in the application or SQL error log; <b>every scheduled job</b> runs in its usual time (±20%); and <b>each application owner signs off</b>. Anything outside the rule is fixed, or accepted in writing, before the next step.`, cmds: [] },
+    { title: 'Capture the baseline on the current version', on: [...new Set(userDbs.map(d => d.Instance))].join(', ') || 'each primary',
+      why: `Three sources, all from normal business days: <b>Query Store</b> history (see runbook step 1; ${Q.off.length ? `<span class="bad">not capturing yet on ${Q.off.map(d => esc(d.DatabaseName)).join(', ')}</span>` : 'capturing on every user database'}), the <b>exported top-query list</b> per database, and <b>job durations</b> from SQL Agent history. ${top.length ? `This assessment's own baseline already holds the top queries by CPU; the heaviest: ${top.slice(0, 5).map(q => `${esc(q.DatabaseName || '?')} ${esc(q.AvgCpuMs)} ms CPU × ${esc(q.Executions)} runs`).join('; ')}.` : ''}`,
+      cmds: [['T-SQL (job duration baseline, msdb, per instance)', `SELECT j.name, COUNT(*) AS runs,
+       AVG((h.run_duration / 10000) * 3600 + ((h.run_duration / 100) % 100) * 60 + h.run_duration % 100) AS avg_seconds,
+       MAX((h.run_duration / 10000) * 3600 + ((h.run_duration / 100) % 100) * 60 + h.run_duration % 100) AS max_seconds
+FROM msdb.dbo.sysjobhistory h JOIN msdb.dbo.sysjobs j ON j.job_id = h.job_id
+WHERE h.step_id = 0 AND h.run_status = 1 AND h.run_date >= CONVERT(int, CONVERT(char(8), DATEADD(DAY, -30, GETDATE()), 112))
+GROUP BY j.name ORDER BY avg_seconds DESC;`]],
+      expect: 'a saved CSV of top queries per database and of job durations, dated, in the change folder.' },
+    { title: up ? 'Test on SQL Server 2022 before production' : 'Test the CU before production', on: 'a test server',
+      why: up ? `Restore the latest full backups onto a <b>SQL Server 2022 test instance</b>. They come up at their <b>current compatibility level</b> (${userDbs.slice(0, 6).map(d => `${esc(d.DatabaseName)} = ${esc(d.Compat == null ? '?' : d.Compat)}`).join(', ') || 'see the query'}). Turn Query Store on, then run the application's test suite and the exported top queries <b>twice</b>: once at the current level, once at <b>160</b>. That shows, before production, which queries change at 160.`
+              : 'Install the CU on a test server with a restored copy of the databases, run the application test suite and the top queries, and compare with the baseline. CUs rarely change plans, but they can.',
+      cmds: [['T-SQL (on the test instance, per database)', `-- run 1: current level (what production will run right after the upgrade)
+ALTER DATABASE [<db>] SET QUERY_STORE = ON (OPERATION_MODE = READ_WRITE);
+-- ... run the test suite and the top queries ...
+${up ? `-- run 2: the new level
+ALTER DATABASE [<db>] SET COMPATIBILITY_LEVEL = 160;
+-- ... run the same tests again ...
+-- compare: SSMS > database > Query Store > Regressed Queries, or:
+SELECT TOP (20) q.query_id, qt.query_sql_text, p.plan_id, rs.avg_duration / 1000.0 AS avg_ms, rs.avg_cpu_time / 1000.0 AS avg_cpu_ms, rs.avg_logical_io_reads
+FROM sys.query_store_runtime_stats rs JOIN sys.query_store_plan p ON p.plan_id = rs.plan_id
+JOIN sys.query_store_query q ON q.query_id = p.query_id JOIN sys.query_store_query_text qt ON qt.query_text_id = q.query_text_id
+ORDER BY rs.avg_duration DESC;` : ''}`]],
+      expect: 'every top query within the agreed rule, or on a list with a fix or a forced plan.' },
+    { title: 'Production, right after the change: watch for regressions daily', on: 'each primary',
+      why: `For the first week, check <b>Regressed Queries</b> and <b>Top Resource Consuming Queries</b> in Query Store every morning, compare job durations with the baseline, and read the error log. A regressed query has an instant fix: <b>force its previous good plan</b>, then find the real cause calmly.${up ? ' The databases stay at their old compatibility level in this period, so most plans do not change.' : ''}`,
+      cmds: [['T-SQL', `-- force the last good plan for a regressed query (ids from Query Store > Regressed Queries)
+EXEC sp_query_store_force_plan @query_id = <query_id>, @plan_id = <good_plan_id>;
+-- undo later
+EXEC sp_query_store_unforce_plan @query_id = <query_id>, @plan_id = <good_plan_id>;`]],
+      expect: 'no unresolved regressions after a week of normal business.' },
+    ...(up ? [{ title: 'Raise the compatibility level to 160, one database at a time', on: [...new Set(userDbs.map(d => d.Instance))].join(', ') || 'each primary',
+      why: `After the owners sign off on the upgrade, raise each database to <b>160</b> as its own small change, ideally within two to four weeks. Do the least critical database first. With Query Store on, compare the next few days with the days before. If one query regresses, force its old plan; if many do, go back to the old level (it is instant and safe) and investigate. In SQL Server 2022, <b>Query Store hints</b> can also pin a single query to the old behaviour without touching the database.`,
+      cmds: [['T-SQL (per database, on the primary)', (userDbs.length ? userDbs : [{ DatabaseName: '<db>', Compat: '?' }]).map(d => `-- ${d.Instance || ''} ${d.DatabaseName}: today ${d.Compat == null ? '?' : d.Compat}
+ALTER DATABASE [${d.DatabaseName}] SET COMPATIBILITY_LEVEL = 160;`).join('\n') + `
+
+-- rollback for one database (instant):
+-- ALTER DATABASE [<db>] SET COMPATIBILITY_LEVEL = <previous level>;
+-- or keep 160 and pin one query to the old estimator:
+-- EXEC sys.sp_query_store_set_hints @query_id = <query_id>, @query_hints = N'OPTION (USE HINT (''QUERY_OPTIMIZER_COMPATIBILITY_LEVEL_140''))';`]],
+      expect: 'compatibility_level = 160 and no regression outside the rule after a few business days.' }] : []),
+    { title: 'Sign-off', on: 'application owners',
+      why: `Each owner confirms, in writing with a date, that their application works and performs as before: ${owners.length ? owners.map(esc).join(', ') : 'one line per database'}${up ? ', once after the upgrade and once after the move to 160' : ''}. Put the sign-offs in the change record next to the waiver report.`, cmds: [] },
+  ];
+  el.innerHTML = `<div class="rintro">${up ? 'Version upgrade' : 'Cumulative update'}: how to prove nothing got slower, with the rule, the baseline, the tests, the daily checks${up ? ', the move to compatibility level 160' : ''} and sign-off.</div>` + steps.map((s, i) => stepCard(i + 1, s)).join('');
+}
+
+function renderRunbook(D){
+  const el = document.getElementById('runbook'); if (!el) return;
+  RB.codes = [];
+  const up = planMode === 'upgrade', R = rbData(D), steps = [];
+  const target = up ? 'SQL Server 2022 (with its latest CU)' : 'the new cumulative update';
+  const media = up ? 'D:\\SQL2022\\setup.exe' : 'C:\\Patches\\SQLServer2017-KBxxxxxxx-x64.exe';
+  const share = '\\\\<backup-share>\\SQLBackups';
+  const allInst = R.insts.map(i => i.Instance);
+
+  // 0. Query Store baseline (weeks before, does not block the change)
+  const Q = qsInfo(D);
+  const qsTargets = [...Q.off, ...Q.shortRet.filter(d => !Q.off.includes(d))];
+  steps.push({ title: 'Weeks before: make sure Query Store holds a performance baseline', on: [...new Set(Q.dbs.map(d => d.Instance))].join(', ') || 'each primary',
+    why: `Query Store records every query's plans and timings, so after the ${up ? 'upgrade' : 'patch'} you can compare and, if a query got slower, force its old plan. Turn it on now on every user database that does not have it, keep at least <b>30 days</b> of history and enough space, and let it run for one to two weeks of normal business before the change. ${Q.off.length ? `<b>Not capturing today:</b> ${Q.off.map(d => esc(d.Instance + ' / ' + d.DatabaseName)).join(', ')}.` : 'Every user database is capturing.'} ${Q.shortRet.length ? `<b>Retention under 30 days:</b> ${Q.shortRet.map(d => esc(d.DatabaseName) + ' (' + esc(d.QSRetentionDays) + ' days)').join(', ')}.` : ''} ${Q.shortHist.length ? `<b>Less than 7 days of history so far:</b> ${Q.shortHist.map(d => esc(d.DatabaseName) + ' (' + esc(d.QSHistoryDays) + ' days)').join(', ')}.` : ''} <b>This does not hold up the change:</b> if the window comes before there is much history, go ahead anyway. Keeping the old compatibility level keeps plans as they were, Query Store keeps capturing after the change, and the exported top-query list below is your fallback baseline. For AG databases run it on the primary; the setting travels to the secondaries.`,
+    cmds: [['T-SQL (current settings and history)', `SELECT DB_NAME() AS db, actual_state_desc, stale_query_threshold_days AS retention_days, max_storage_size_mb, current_storage_size_mb, query_capture_mode_desc,
+       DATEDIFF(DAY, (SELECT MIN(start_time) FROM sys.query_store_runtime_stats_interval), SYSDATETIMEOFFSET()) AS history_days
+FROM sys.database_query_store_options;   -- run in each database`],
+           ['T-SQL (turn on / fix retention)', (qsTargets.length ? qsTargets : Q.dbs.slice(0, 1)).map(d => `-- on ${d.Instance}
+ALTER DATABASE [${d.DatabaseName}] SET QUERY_STORE = ON;
+ALTER DATABASE [${d.DatabaseName}] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30),
+    MAX_STORAGE_SIZE_MB = 1024, SIZE_BASED_CLEANUP_MODE = AUTO, QUERY_CAPTURE_MODE = AUTO, INTERVAL_LENGTH_MINUTES = 60);`).join('\n') || '-- no user databases found'],
+           ['PowerShell (DC01): export the top queries per database as a fallback baseline file', `$Share = '\\\\<backup-share>\\SQLBackups'
+${[...new Set(Q.dbs.map(d => d.Instance))].map(i => `Invoke-DbaQuery -SqlInstance '${i}' -Query "SELECT TOP (50) DB_NAME() AS db, qt.query_sql_text, SUM(rs.count_executions) AS execs, AVG(rs.avg_duration)/1000.0 AS avg_ms, AVG(rs.avg_cpu_time)/1000.0 AS avg_cpu_ms, AVG(rs.avg_logical_io_reads) AS avg_reads FROM sys.query_store_runtime_stats rs JOIN sys.query_store_plan p ON p.plan_id = rs.plan_id JOIN sys.query_store_query q ON q.query_id = p.query_id JOIN sys.query_store_query_text qt ON qt.query_text_id = q.query_text_id GROUP BY qt.query_sql_text ORDER BY SUM(rs.avg_cpu_time * rs.count_executions) DESC" -Database ${Q.dbs.filter(d => d.Instance === i).map(d => `'${d.DatabaseName}'`).join(', ')} |
+    Export-Csv (Join-Path $Share "QS_baseline_${i.replace('\\', '_')}_$(Get-Date -Format yyyyMMdd).csv") -NoTypeInformation`).join('\n')}`]],
+    expect: 'actual_state_desc = READ_WRITE, retention_days = 30 or more, and a baseline CSV per instance in the share.' });
+
+  // 1. backups: what, when and how
+  const BK = backupSet(D, R);
+  steps.push({ title: 'The backup plan for this change: what to back up, and when', on: 'read first',
+    why: `Three moments matter. <b>The day before:</b> a normal full backup of every user database, which also becomes the base for differentials. <b>At the start of the window:</b> a differential of every user database and a full backup of master, model and msdb. <b>Right before the first server is touched, and again right before the ${up ? 'AG fails over to the upgraded server (the point of no return)' : 'AG fails over'}:</b> a transaction log backup of every database in FULL recovery. That last log backup is the latest moment you can restore to. Back up AG databases on the <b>primary</b>. Databases to protect: ${BK.list.length ? BK.list.map(x => `${esc(x.inst)}: ${x.dbs.map(d => esc(d.name) + (d.full ? '' : ' <span class="muted">(SIMPLE: no log backups)</span>')).join(', ')}`).join('; ') : 'none found'}.`,
+    cmds: [['PowerShell (DC01): create one backup folder per instance first; BACKUP does not create folders', `$Share = '${BK.share}'
+foreach ($i in ${R.insts.map(i => `'${i.Instance}'`).join(', ')}) { New-Item -ItemType Directory -Force (Join-Path $Share ($i -replace '\\\\', '_')) | Out-Null }
+Get-ChildItem $Share -Directory | Select-Object Name`]] });
+  steps.push({ title: 'Pause the scheduled backup jobs for the window', on: BK.jobs.length ? [...new Set(BK.jobs.map(j => j.Instance))].join(', ') : 'every instance',
+    why: `Scheduled differential and log backups must not run in the middle of the change: they can fail while a server reboots, run on the wrong replica after a failover, or create files that you then need for a restore chain without knowing about them. Disable them now and enable them again in the last step. ${BK.jobs.length ? `Found: ${BK.jobs.map(j => `<b>${esc(j.Job)}</b> on ${esc(j.Instance)}`).join(', ')}.` : 'No backup job was found in SQL Agent: if a backup product (Veeam, Commvault, Azure Backup, Rubrik...) takes the backups, pause its schedule there.'}`,
+    cmds: [['T-SQL (on each instance listed)', BK.jobs.length
+      ? BK.jobs.map(j => `-- on ${j.Instance}\nEXEC msdb.dbo.sp_update_job @job_name = N'${String(j.Job).replace(/'/g, "''")}', @enabled = 0;`).join('\n')
+      : `-- list backup jobs and their state
+SELECT j.name, j.enabled FROM msdb.dbo.sysjobs j WHERE j.name LIKE '%backup%' OR j.name LIKE '%log%' OR j.name LIKE '%diff%';
+-- disable one:  EXEC msdb.dbo.sp_update_job @job_name = N'<job name>', @enabled = 0;`]],
+    expect: 'enabled = 0 for every backup job (SELECT name, enabled FROM msdb.dbo.sysjobs).' });
+  steps.push({ title: 'Full backup of every user database (the day before)', on: BK.list.map(x => x.inst).join(', ') || 'each primary',
+    why: 'A normal (not copy-only) full backup. It is the starting point of every restore and the base for the differential taken at the start of the window.',
+    cmds: [['T-SQL', BK.list.map(x => `-- on ${x.inst}\nDECLARE @f nvarchar(400);\n` + x.dbs.map(d => bkSql('FULL', d.name, BK.dir(x.inst))).join('\n')).join('\n\n') || '-- no user databases found'],
+           ['PowerShell (DC01, dbatools: same thing for all of them)', BK.list.map(x => `Backup-DbaDatabase -SqlInstance '${x.inst}' -Database ${x.dbs.map(d => `'${d.name}'`).join(', ')} -Type Full -Path '${BK.dir(x.inst)}' -CompressBackup -Checksum`).join('\n') || '# no user databases found']],
+    expect: 'BACKUP DATABASE successfully processed ... for each database; RESTORE VERIFYONLY on one file to be sure.' });
+  steps.push({ title: 'At the start of the window: differential backups and system databases', on: BK.list.map(x => x.inst).join(', ') || 'each instance',
+    why: 'The differential holds every change since yesterday\'s full, so a restore is full + differential + a few logs instead of a day of logs. master, model and msdb are backed up now on <b>every</b> instance, because a rebuild needs them from the exact same build.',
+    cmds: [['T-SQL', BK.list.map(x => `-- on ${x.inst}\nDECLARE @f nvarchar(400);\n` + x.dbs.map(d => bkSql('DIFF', d.name, BK.dir(x.inst))).join('\n')).join('\n\n')
+            + '\n\n-- system databases, on every instance\n' + R.insts.map(i => `-- on ${i.Instance}\nDECLARE @f nvarchar(400);\n` + ['master', 'model', 'msdb'].map(d => bkSql('FULL', d, BK.dir(i.Instance))).join('\n')).join('\n\n')],
+           ['PowerShell (DC01, dbatools)', BK.list.map(x => `Backup-DbaDatabase -SqlInstance '${x.inst}' -Database ${x.dbs.map(d => `'${d.name}'`).join(', ')} -Type Differential -Path '${BK.dir(x.inst)}' -CompressBackup -Checksum`).join('\n')
+            + '\n' + R.insts.map(i => `Backup-DbaDatabase -SqlInstance '${i.Instance}' -Database master, model, msdb -Type Full -Path '${BK.dir(i.Instance)}' -CompressBackup -Checksum`).join('\n')]],
+    expect: 'one DIFF file per user database and three system database files per instance.' });
+  steps.push({ title: 'Transaction log backup: right before the change (repeat right before the failover)', on: BK.list.map(x => x.inst).join(', ') || 'each primary',
+    why: `Only for databases in FULL recovery. Run it just before you touch the first server, and run it <b>again just before the AG fails over</b>${up ? ' to the upgraded server: after that failover the databases are on the new version and cannot go back' : ''}. Together with the full and differential, this lets you restore to that exact moment.`,
+    cmds: [['T-SQL', BK.list.filter(x => x.dbs.some(d => d.full)).map(x => `-- on ${x.inst}\nDECLARE @f nvarchar(400);\n` + x.dbs.filter(d => d.full).map(d => bkSql('LOG', d.name, BK.dir(x.inst))).join('\n')).join('\n\n') || '-- no databases in FULL recovery'],
+           ['PowerShell (DC01, dbatools)', BK.list.filter(x => x.dbs.some(d => d.full)).map(x => `Backup-DbaDatabase -SqlInstance '${x.inst}' -Database ${x.dbs.filter(d => d.full).map(d => `'${d.name}'`).join(', ')} -Type Log -Path '${BK.dir(x.inst)}' -CompressBackup -Checksum`).join('\n') || '# no databases in FULL recovery']],
+    expect: 'one .trn file per database; note the time: it is your restore point.' });
+  steps.push({ title: 'Save the configuration as scripts and record the builds', on: 'DC01 (dbatools)',
+    why: 'Logins with their passwords hashed, jobs, linked servers, credentials, settings and replication: everything a rebuilt server needs that is not inside a user database.',
+    cmds: [['PowerShell', `$Share = '${BK.share}'
+foreach ($i in ${R.insts.map(i => `'${i.Instance}'`).join(', ')}) {
+    Export-DbaInstance -SqlInstance $i -Path (Join-Path $Share "Scripts\\$($i -replace '\\\\', '_')")
+}
+Invoke-DbaQuery -SqlInstance ${R.insts.map(i => `'${i.Instance}'`).join(', ')} -Query "SELECT @@SERVERNAME AS Server, SERVERPROPERTY('ProductVersion') AS Build, SERVERPROPERTY('ProductLevel') AS Level, SERVERPROPERTY('ProductUpdateLevel') AS CU, SERVERPROPERTY('Collation') AS Collation" | Format-Table`]],
+    expect: `a Scripts folder per instance and today's builds: ${R.insts.map(i => `${esc(i.Instance)} ${esc(R.build(i.Instance))}`).join(', ')}.` });
+  const SN = arr((D.Dependencies || {}).NativeClient);
+  steps.push({ title: 'Move everything off SQL Server Native Client', on: [...new Set(SN.map(x => x.Target))].join(', ') || 'every server',
+    why: `SQL Server Native Client (SQLNCLI11) is out of support and not shipped with SQL Server 2022. Install the <b>Microsoft OLE DB Driver 19 for SQL Server</b> and <b>ODBC Driver 18 for SQL Server</b> on every server first (side by side; nothing breaks), then move each user below, then test. The new drivers <b>encrypt connections by default</b>: either the servers have a trusted certificate, or add <code>TrustServerCertificate=yes</code> while you test. ${SN.length ? `Found ${SN.length} place${SN.length > 1 ? 's' : ''}: ${SN.slice(0, 6).map(x => `<b>${esc(x.Where)}</b> ${esc(x.Item)} on ${esc(x.Target)}`).join('; ')}${SN.length > 6 ? ' ...' : ''}. The full list with what to change is in "What touches these servers".` : 'Nothing found on these servers; still ask application owners to check their connection strings for SQLNCLI.'}`,
+    cmds: [['T-SQL (linked servers still on Native Client)', `SELECT name, provider, data_source FROM sys.servers WHERE is_linked = 1 AND provider LIKE 'SQLNCLI%';`
+      + SN.filter(x => x.Where === 'Linked server').map(x => `\n\n-- ${x.Target}: ${x.Item}\n-- 1. script it out first (SSMS: right-click > Script Linked Server as > CREATE)\nEXEC sp_dropserver N'${x.Item}', 'droplogins';\nEXEC sp_addlinkedserver @server = N'${x.Item}', @srvproduct = N'', @provider = N'MSOLEDBSQL', @datasrc = N'${String(x.Detail).replace(/^.*data source /, '')}';\n-- 2. re-add the login mappings from the script, then:\nEXEC sp_testlinkedserver N'${x.Item}';`).join('')]],
+    expect: 'no rows from the first query, and every re-created linked server passes sp_testlinkedserver.' });
+  steps.push({ title: 'Client and BI tools that install separately', on: 'admin workstations and the BI servers',
+    why: `These do not come with ${up ? 'SQL Server 2022 setup' : 'a CU'}, so plan them: <b>SSMS</b> (separate download; use a version that supports ${up ? 'SQL Server 2022' : 'your build'}); <b>SSDT</b>, which is Visual Studio plus the <i>SQL Server Integration Services Projects</i> extension, to open, upgrade and redeploy SSIS packages${up ? ' to the 2022 catalog' : ''}; <b>SSRS</b> and Power BI Report Server, separate installers since 2017${up ? ', so SSRS 2022 is installed and migrated on its own' : ', patched by their own updates'}; <b>Report Builder</b>; and on every application server the <b>client drivers</b> (OLE DB, ODBC, Oracle client) that the linked servers and SSIS packages use.`,
+    cmds: [] });
+
+  if (R.repl.length) steps.push({ title: 'Check replication is fully caught up and script it out', on: R.repl.filter(r => /Distributor/i.test(r.Roles)).map(r => r.Instance).join(', ') || 'the distributor',
+    why: 'Undelivered commands must be zero before you start, and a script of every publication and subscription lets you rebuild replication if needed. In SSMS: Replication > right-click Local Publications > Generate Scripts.',
+    cmds: [['T-SQL (on the distributor, distribution database)', `USE distribution;
+SELECT a.publication, a.subscriber_db, s.UndelivCmdsInDistDB
+FROM dbo.MSdistribution_status s
+JOIN dbo.MSdistribution_agents a ON a.id = s.agent_id
+WHERE s.UndelivCmdsInDistDB > 0;   -- should return no rows`]],
+    expect: 'no rows (nothing waiting to be delivered).' });
+
+  // 2. manual failover
+  for (const g of R.ags) steps.push({ title: `Set availability group ${esc(g.AG)} to manual failover`, on: `${g.primary} (the current primary)`,
+    why: 'While a server is being patched and rebooted, the cluster must not fail the AG over to it by itself. Manual failover stops that. You switch it back at the end.',
+    cmds: [['T-SQL', g.all.map(r => `ALTER AVAILABILITY GROUP [${g.AG}] MODIFY REPLICA ON N'${r.Replica}' WITH (FAILOVER_MODE = MANUAL);`).join('\n') + `
+
+SELECT ar.replica_server_name, ar.failover_mode_desc, ar.availability_mode_desc
+FROM sys.availability_replicas ar JOIN sys.availability_groups ag ON ag.group_id = ar.group_id
+WHERE ag.name = N'${g.AG}';`]],
+    expect: 'failover_mode_desc = MANUAL on every replica.' });
+
+  // 3. rolling per node
+  const done = new Set();
+  for (const x of R.P.info){
+    for (const f of x.ownFci){
+      const t = String(f.InstalledOn || '').split(',').map(s => s.trim()).find(s => s && done.has(s.toUpperCase()));
+      if (t) steps.push({ title: `Move clustered instance ${esc(f.FCI)} from ${esc(x.node)} to ${esc(t)}`, on: 'DC01 or any cluster node',
+        why: `${esc(t)} has already been ${up ? 'upgraded' : 'patched'}, so the FCI moves there while ${esc(x.node)} is worked on. Applications see a short outage (about a minute) and reconnect to the same name.`,
+        cmds: [['PowerShell', `Move-ClusterGroup -Cluster '${(D.Discovery.Cluster || {}).Cluster || '<cluster>'}' -Name '${f.Role || 'SQL Server (' + iName(f.FCI) + ')'}' -Node '${t}'
+Get-ClusterGroup -Cluster '${(D.Discovery.Cluster || {}).Cluster || '<cluster>'}' | Format-Table Name, OwnerNode, State`]],
+        expect: `the FCI role Online with OwnerNode ${esc(t)}.` });
+    }
+    for (const p of x.prim){
+      const partner = R.reps.find(r => r.AG === p.AG && r.Role !== 'PRIMARY' && done.has(R.hostOf(r.Replica).toUpperCase()));
+      if (partner) steps.push({ title: `Fail over availability group ${esc(p.AG)} to ${esc(partner.Replica)}`, on: `${partner.Replica} (the new primary, already ${up ? 'upgraded' : 'patched'})`,
+        why: `First confirm every database is SYNCHRONIZED, then run a planned manual failover <b>on the secondary that becomes primary</b>. No data is lost.${up ? ' <b class="bad">This is the point of no return:</b> the databases are upgraded to SQL Server 2022 as they open, and cannot go back to 2017.' : ''}`,
+        cmds: [['T-SQL', `-- 1. must say SYNCHRONIZED for every database
+SELECT DB_NAME(database_id) AS db, synchronization_state_desc, synchronization_health_desc
+FROM sys.dm_hadr_database_replica_states WHERE is_local = 1;
+
+-- 2. planned failover (run on ${partner.Replica})
+ALTER AVAILABILITY GROUP [${p.AG}] FAILOVER;`]],
+        expect: `${esc(partner.Replica)} shows PRIMARY in the AG dashboard, and the listener connects to it.` });
+    }
+    const instHere = R.insts.filter(i => R.hostOf(i.Instance).toUpperCase() === x.N || arr((R.nodes.find(n => String(n.Node).toUpperCase() === x.N) || {}).InstanceDetail).some(d => iName(i.Instance) === d.InstanceName));
+    steps.push({ title: `${up ? 'Upgrade' : 'Patch'} ${esc(x.node)}`, on: x.node,
+      why: up ? `Run SQL Server 2022 setup once per instance on this server (${instHere.map(i => esc(i.Instance)).join(', ') || x.installed + ' instance(s)'}). For a clustered instance, setup upgrades this node only. Reboot afterwards.`
+              : `One CU installer updates every instance on the server (${instHere.map(i => esc(i.Instance)).join(', ') || x.installed + ' instance(s)'}) and the shared components. Copy the installer to the server first, then reboot when it finishes.`,
+      cmds: [['PowerShell (as administrator on ' + x.node + ')', up
+        ? instHere.map(i => `& '${media}' /q /ACTION=Upgrade /INSTANCENAME=${iName(i.Instance)} /IACCEPTSQLSERVERLICENSETERMS /UpdateEnabled=False`).join('\n') + `\nRestart-Computer -Force`
+        : `& '${media}' /quiet /IAcceptSQLServerLicenseTerms /Action=Patch /AllInstances
+# setup log: C:\\Program Files\\Microsoft SQL Server\\140\\Setup Bootstrap\\Log\\Summary.txt  ->  "Final result: Passed"
+Restart-Computer -Force`]],
+      expect: '"Final result: Passed" in Summary.txt, and the server back up after the reboot.' });
+    steps.push({ title: `Check ${esc(x.node)} before moving on`, on: x.node,
+      why: 'Do not continue to the next server until this one is healthy.',
+      cmds: [['T-SQL (on each instance of ' + x.node + ')', `SELECT @@SERVERNAME, SERVERPROPERTY('ProductVersion') AS Build, SERVERPROPERTY('ProductUpdateLevel') AS CU;
+SELECT DB_NAME(database_id) AS db, synchronization_state_desc FROM sys.dm_hadr_database_replica_states WHERE is_local = 1;
+EXEC xp_readerrorlog 0, 1, N'error';`], ['PowerShell', `Get-Service -ComputerName ${x.node} | Where-Object { $_.Name -like 'MSSQL*' -or $_.Name -like 'SQLAgent*' } | Format-Table Name, Status`]],
+      expect: 'the new build, databases SYNCHRONIZED (or SYNCHRONIZING for async), SQL Server and Agent Running, no new errors.' });
+    done.add(x.N);
+  }
+
+  // 4. back to automatic
+  for (const g of R.ags) steps.push({ title: `Put ${esc(g.AG)} back to automatic failover`, on: 'the current primary',
+    why: 'Only after every server is done. Automatic failover needs synchronous commit on both partners.',
+    cmds: [['T-SQL', g.all.filter(r => r.Mode === 'SYNCHRONOUS_COMMIT').map(r => `ALTER AVAILABILITY GROUP [${g.AG}] MODIFY REPLICA ON N'${r.Replica}' WITH (FAILOVER_MODE = AUTOMATIC);`).join('\n') || '-- no synchronous replicas: leave manual']],
+    expect: 'failover_mode_desc = AUTOMATIC on the synchronous replicas.' });
+
+  // 5. backups back on
+  steps.push({ title: 'Turn the backup jobs back on and take a new full backup', on: BK.jobs.length ? [...new Set(BK.jobs.map(j => j.Instance))].join(', ') : 'every instance',
+    why: `Re-enable every job you disabled, then take a full backup of every user database straight away${up ? ': it is the first backup in the SQL Server 2022 format and the new base for differentials. Backups taken before the upgrade can still be restored onto 2022, but not the other way round' : ''}. Check that the next log backup job succeeds on the replica your backup preference points to.`,
+    cmds: [['T-SQL', (BK.jobs.length ? BK.jobs.map(j => `-- on ${j.Instance}\nEXEC msdb.dbo.sp_update_job @job_name = N'${String(j.Job).replace(/'/g, "''")}', @enabled = 1;`).join('\n') : '-- EXEC msdb.dbo.sp_update_job @job_name = N\'<job name>\', @enabled = 1;')
+      + '\n\n' + BK.list.map(x => `-- on ${x.inst}\nDECLARE @f nvarchar(400);\n` + x.dbs.map(d => bkSql('FULL', d.name, BK.dir(x.inst))).join('\n')).join('\n\n')]],
+    expect: 'jobs enabled = 1, a new FULL file per database, and the next scheduled log backup succeeds.' });
+
+  if (up){
+    const c = R.compat;
+    steps.push({ title: 'Keep the compatibility level where it was, then raise it after user sign-off', on: 'every instance',
+      why: `After the upgrade every database keeps its old compatibility level, so query plans behave as before. That is the safe start, not the end state: once the users have tested and signed off (user acceptance), raise each database to the next level, <b>160 for SQL Server 2022</b>, in a timely manner, ideally within two to four weeks, as its own small change. Do it one database at a time with Query Store on, compare with the baseline, and force the previous plan for any query that regresses. Staying on the old level for months means running 2022 without its query improvements. Today: ${c.length ? c.slice(0, 8).map(d => `${esc(d.DatabaseName)} = ${esc(d.Compat == null ? '?' : d.Compat)}`).join(', ') + (c.length > 8 ? ' ...' : '') : 'see the query'}.`,
+      cmds: [['T-SQL', `SELECT name, compatibility_level FROM sys.databases ORDER BY name;
+-- after testing, per database:
+-- ALTER DATABASE [YourDb] SET COMPATIBILITY_LEVEL = 160;
+-- ALTER DATABASE [YourDb] SET QUERY_STORE = ON;   -- compare plans before/after
+-- EXEC sp_updatestats;                            -- refresh statistics after the upgrade`]],
+      expect: 'the same compatibility levels as before the upgrade.' });
+    steps.push({ title: 'Upgrade SSISDB and move SSRS', on: 'the SSIS and SSRS servers',
+      why: 'SSISDB is upgraded with the SSISDB Upgrade Wizard (ISDBUpgradeWizard.exe) after the engine upgrade; then run each package once. SSRS 2022 is a separate install: install it, restore the ReportServer databases and the encryption key, and test a few reports.',
+      cmds: [], expect: 'packages succeed and reports render.' });
+  }
+  if (R.repl.length && up) steps.push({ title: 'Replication order for an upgrade', on: 'distributor, then publisher, then subscriber',
+    why: `Upgrade the <b>distributor</b> (${esc(R.repl.filter(r => /Distributor/i.test(r.Roles)).map(r => r.Instance).join(', '))}) first, then the <b>publisher</b> (${esc(R.repl.filter(r => /Publisher/i.test(r.Roles)).map(r => r.Instance).join(', '))}), then the <b>subscriber</b> (${esc(R.repl.filter(r => /Subscriber/i.test(r.Roles)).map(r => r.Instance).join(', '))}). The distributor must always be the same version or newer than the publisher. If the rolling order above does not match this, stop the replication agents during the window.`, cmds: [] });
+
+  el.innerHTML = `<div class="rintro">Every value below is filled in from this assessment. Commands are ready to copy; run them in order and check the "You should see" line before moving on.</div>` + steps.map((s, i) => stepCard(i + 1, s)).join('');
+  renderValidation(D, R); renderLastResort(D, R); renderQuorum(D, R); try { renderEncryption(D, R); } catch(e){ console.error(e); } try { renderRegression(D, R); } catch(e){ console.error(e); }
+}
+
+function vKey(){ return 'vchk:' + (S.selected || '') + ':' + planMode; }
+function vChecked(i){ try { return (JSON.parse(sessionStorage.getItem(vKey()) || '{}'))[i]; } catch(e){ return false; } }
+function vSet(i, on){ try { const o = JSON.parse(sessionStorage.getItem(vKey()) || '{}'); o[i] = on; sessionStorage.setItem(vKey(), JSON.stringify(o)); } catch(e){} }
+function renderValidation(D, R){
+  const el = document.getElementById('validation'); if (!el) return;
+  const up = planMode === 'upgrade';
+  const L = R.lis.map(l => `${l.Listener},${l.Port}`);
+  const items = [
+    ['Every instance shows the new build', `SELECT @@SERVERNAME, SERVERPROPERTY('ProductVersion'), SERVERPROPERTY('ProductUpdateLevel');`, 'T-SQL on ' + R.insts.map(i => i.Instance).join(', ')],
+    ['SQL Server and SQL Agent services are running on every server', `Get-Service -ComputerName ${R.nodes.map(n => n.Node).join(',')} | Where-Object { $_.Name -like 'MSSQL*' -or $_.Name -like 'SQLAgent*' } | Format-Table MachineName, Name, Status`, 'PowerShell'],
+    ['All cluster nodes up, witness online', `Get-ClusterNode -Cluster ${(D.Discovery.Cluster || {}).Cluster || '<cluster>'}; Get-ClusterQuorum -Cluster ${(D.Discovery.Cluster || {}).Cluster || '<cluster>'}`, 'PowerShell'],
+    ...R.ags.map(g => [`${g.AG}: every database SYNCHRONIZED and HEALTHY`, `SELECT ar.replica_server_name, DB_NAME(drs.database_id) AS db, drs.synchronization_state_desc, drs.synchronization_health_desc
+FROM sys.dm_hadr_database_replica_states drs JOIN sys.availability_replicas ar ON ar.replica_id = drs.replica_id;`, 'T-SQL on the primary']),
+    ...R.ags.map(g => [`${g.AG}: failover mode is back to AUTOMATIC`, `SELECT replica_server_name, failover_mode_desc FROM sys.availability_replicas;`, 'T-SQL on the primary']),
+    ...L.map(l => [`Applications can connect through the listener ${l}`, `sqlcmd -S ${l} -E -Q "SELECT @@SERVERNAME"`, 'Command prompt']),
+    ...R.fcis.map(f => [`${f.FCI} is online and can run on ${f.InstalledOn}`, `Get-ClusterGroup -Cluster ${(D.Discovery.Cluster || {}).Cluster || '<cluster>'} | Format-Table Name, OwnerNode, State
+Get-ClusterResource -Cluster ${(D.Discovery.Cluster || {}).Cluster || '<cluster>'} | Where-Object ResourceType -like 'SQL Server' | Get-ClusterOwnerNode`, 'PowerShell']),
+    ...(R.repl.length ? [['Replication: agents running and a tracer token arrives', `-- on the publisher, in the published database:
+EXEC sys.sp_posttracertoken @publication = N'<publication>';
+-- then Replication Monitor > Tracer Tokens: latency shown for every subscriber`, 'T-SQL']] : []),
+    ['SQL Agent jobs: nothing failed since the change', `SELECT j.name, h.run_date, h.run_time, h.message
+FROM msdb.dbo.sysjobhistory h JOIN msdb.dbo.sysjobs j ON j.job_id = h.job_id
+WHERE h.run_status = 0 AND h.step_id = 0 AND h.run_date >= CONVERT(int, CONVERT(char(8), GETDATE(), 112));`, 'T-SQL on every instance'],
+    ['The next backup jobs succeed (full and log)', `SELECT database_name, type, MAX(backup_finish_date) AS last_finished FROM msdb.dbo.backupset GROUP BY database_name, type ORDER BY 1, 2;`, 'T-SQL'],
+    ['No new errors in the SQL Server error log', `EXEC xp_readerrorlog 0, 1, N'error';`, 'T-SQL on every instance'],
+    ['Linked servers still answer', `EXEC sp_testlinkedserver N'<linked server name>';`, 'T-SQL'],
+    ['SSIS packages run and SSRS reports render', 'Run one package from the SSIS catalog and open two reports in the Report Server web portal.', 'Manual'],
+    ...(up ? [['Compatibility levels unchanged until tested', `SELECT name, compatibility_level FROM sys.databases;`, 'T-SQL'],
+              ['Query Store: no regressed queries against the baseline', `-- SSMS > database > Query Store > Regressed Queries (last 1 day vs previous week)`, 'SSMS'],
+              ['Integrity check after the upgrade', `DBCC CHECKDB WITH NO_INFOMSGS, DATA_PURITY;`, 'T-SQL per database']] : []),
+    ['Press Re-assess now on this page and compare with the "before" findings', 'Command Center > SQL01 > Re-assess now', 'This page'],
+    ['Application owners sign off after a smoke test', 'Ask each application owner to log in and run a normal transaction.', 'Manual'],
+  ];
+  el.innerHTML = `<div class="rintro">Tick each line as you check it. The ticks stay only in this browser tab.</div><div class="vlist">` + items.map(([t, c, w], i) =>
+    `<div class="vitem"><input type="checkbox" data-v="${i}" ${vChecked(i) ? 'checked' : ''} onchange="vSet(${i}, this.checked)"> <span><b>${esc(t)}</b><span class="muted"> · ${esc(w)}</span>${code(w.split(' ')[0], c)}</span></div>`).join('') + '</div>';
+}
+
+function renderLastResort(D, R){
+  const el = document.getElementById('lastresort'); if (!el) return;
+  const target = R.spare.length ? R.spare[0] : (R.secHost || (R.nodes[0] || {}).Node || '<server>');
+  const why = R.spare.length ? `<b>${esc(target)}</b> has no SQL Server installed: it is the spare (N+1) server, so it can be rebuilt without touching anything that is still working.`
+                             : `There is no spare (N+1) server in this cluster, so the plan rebuilds <b>${esc(target)}</b>, the server that holds the AG secondary, and brings it back on the old version.`;
+  const agInst = R.ags.flatMap(g => g.all).find(r => R.hostOf(r.Replica).toUpperCase() === String(target).toUpperCase());
+  const inst = agInst ? agInst.Replica : (R.insts.find(i => R.hostOf(i.Instance).toUpperCase() === String(target).toUpperCase()) || R.insts.find(i => R.ags.some(g => g.primary === i.Instance)) || R.insts[0] || {}).Instance || `${target}\\<INSTANCE>`;
+  const src = R.ags.length ? R.ags[0].primary : inst;
+  const oldBuild = R.build(src);
+  const share = '\\\\<backup-share>\\SQLBackups';
+  const bdir = share + '\\' + String(inst).replace('\\', '_'), udir = share + '\\' + String(src).replace('\\', '_');
+  const dbsToRestore = R.ags.length ? [...new Set(R.ags.flatMap(g => R.userDbs(g.primary)))] : R.userDbs(inst);
+  const restoreMin = R.dbs.filter(d => d.Instance === src).reduce((a, d) => a + (+d.RestoreMinutes || 0), 0);
+  const lis = R.lis[0];
+  const steps = [
+    { title: 'Declare the rollback and stop the applications', on: 'change bridge',
+      why: 'Agree with the application owners that you are rolling back, note the time, and stop the applications or jobs that write to the databases so nothing new is lost after the last backup.', cmds: [] },
+    { title: `Free up ${esc(target)}`, on: target, why: why + (agInst ? ` First remove its replica from the availability group so the AG keeps running on the other server.` : ''),
+      cmds: [...(agInst ? [['T-SQL (on the current primary)', `ALTER AVAILABILITY GROUP [${agInst ? R.ags.find(g => g.all.some(r => r.Replica === agInst.Replica)).AG : '<AG>'}] REMOVE REPLICA ON N'${agInst.Replica}';`]] : []),
+             ['PowerShell (on ' + target + ', as administrator) - remove the failed version', `& 'D:\\setup.exe' /q /ACTION=Uninstall /FEATURES=SQLENGINE,REPLICATION,FULLTEXT /INSTANCENAME=${iName(inst)}`]] },
+    { title: `Install the old version exactly as it was: ${esc(oldBuild)}`, on: target,
+      why: `Install the same version, the same CU, the same instance name (<b>${esc(iName(inst))}</b>), the same collation, the same service accounts and the same data and log folders as before. master can only be restored onto the <b>exact same build</b>. The collation and folders are in the Scripts folder you exported before the change.`,
+      cmds: [['PowerShell (on ' + target + ')', `& 'D:\\SQL2017\\setup.exe' /q /ACTION=Install /FEATURES=SQLENGINE,REPLICATION /INSTANCENAME=${iName(inst)} \`
+  /SQLSVCACCOUNT='${R.acct(inst, 'MSSQL|SQL Server \\(')}' /SQLSVCPASSWORD='<type it>' \`
+  /AGTSVCACCOUNT='${R.acct(inst, 'Agent')}' /AGTSVCPASSWORD='<type it>' \`
+  /SQLCOLLATION=<same as before> /SQLSYSADMINACCOUNTS='LAB\\Domain Admins' /TCPENABLED=1 /IACCEPTSQLSERVERLICENSETERMS
+# then install the same CU as before (today: ${oldBuild}); check:
+sqlcmd -S ${target}\\${iName(inst)} -E -Q "SELECT SERVERPROPERTY('ProductVersion')"`]],
+      expect: `ProductVersion = ${esc(oldBuild.split(' ')[0])}.` },
+    { title: 'Restore master (brings back logins, linked servers and settings)', on: target,
+      why: 'master can only be restored with the instance in single-user mode. SQL Server stops by itself when the restore finishes; then start it normally.',
+      cmds: [['PowerShell (on ' + target + ', as administrator)', `$bak = (Get-ChildItem '${bdir}' -Filter 'master_*.bak' | Sort-Object LastWriteTime -Descending)[0].FullName   # this instance's own master backup
+Stop-Service '${agtName(inst)}', '${svcName(inst)}' -Force
+net start '${svcName(inst)}' /m"SQLCMD"
+sqlcmd -S ${target}\\${iName(inst)} -E -Q "RESTORE DATABASE master FROM DISK = N'$bak' WITH REPLACE"
+Start-Service '${svcName(inst)}'`]],
+      expect: '"The master database has been successfully restored. Shutting down SQL Server." then the service starts normally.' },
+    { title: 'Restore msdb and model (brings back jobs, backup history and the template)', on: target,
+      why: 'Stop SQL Agent first, because msdb holds the jobs it runs.',
+      cmds: [['PowerShell (on ' + target + ', as administrator)', `Stop-Service '${agtName(inst)}' -Force
+foreach ($db in 'msdb', 'model') {
+    $bak = (Get-ChildItem '${bdir}' -Filter "$($db)_*.bak" | Sort-Object LastWriteTime -Descending)[0].FullName
+    sqlcmd -S ${target}\\${iName(inst)} -E -Q "RESTORE DATABASE [$db] FROM DISK = N'$bak' WITH REPLACE"
+}
+Start-Service '${agtName(inst)}'`]],
+      expect: 'both restores finish and your jobs appear under SQL Server Agent.' },
+    { title: `Restore the user databases (estimated ${fmin(restoreMin) || 'see the restore table'})`, on: target,
+      why: `Restore the chain taken <b>before</b> the change: the full backup, then the latest differential, then every log backup after it in order, all WITH NORECOVERY, and finally RECOVERY. dbatools finds the right files in the folder and builds the chain for you; the T-SQL shows what it does, for one database${dbsToRestore.length ? ` (databases: ${dbsToRestore.map(esc).join(', ')})` : ''}. To stop at an exact moment, add -RestoreTime (dbatools) or STOPAT (T-SQL) on the last log.`,
+      cmds: [['PowerShell (DC01, dbatools): full + diff + logs, automatically', `Restore-DbaDatabase -SqlInstance '${target}\\${iName(inst)}' -Path '${udir}' -WithReplace ${dbsToRestore.length ? '-DatabaseName ' + dbsToRestore.map(d => `'${d}'`).join(', ') : ''}
+# to stop at a point in time:  -RestoreTime '2026-12-18 02:15:00'
+Repair-DbaDbOrphanUser -SqlInstance '${target}\\${iName(inst)}'   # re-link database users to logins`],
+             ['T-SQL (the same chain by hand, for ' + (dbsToRestore[0] || '<db>') + ')', `RESTORE DATABASE [${dbsToRestore[0] || '<db>'}] FROM DISK = N'${udir}\\${dbsToRestore[0] || '<db>'}_FULL_<time>.bak' WITH NORECOVERY, REPLACE, STATS = 10;
+RESTORE DATABASE [${dbsToRestore[0] || '<db>'}] FROM DISK = N'${udir}\\${dbsToRestore[0] || '<db>'}_DIFF_<time>.bak' WITH NORECOVERY;
+RESTORE LOG      [${dbsToRestore[0] || '<db>'}] FROM DISK = N'${udir}\\${dbsToRestore[0] || '<db>'}_LOG_<time1>.trn' WITH NORECOVERY;
+RESTORE LOG      [${dbsToRestore[0] || '<db>'}] FROM DISK = N'${udir}\\${dbsToRestore[0] || '<db>'}_LOG_<time2>.trn' WITH NORECOVERY;   -- , STOPAT = '2026-12-18T02:15:00'
+RESTORE DATABASE [${dbsToRestore[0] || '<db>'}] WITH RECOVERY;
+-- which files: SELECT database_name, type, backup_finish_date, physical_device_name
+--              FROM msdb.dbo.backupset b JOIN msdb.dbo.backupmediafamily m ON m.media_set_id = b.media_set_id
+--              WHERE database_name = N'${dbsToRestore[0] || '<db>'}' ORDER BY backup_finish_date;`]],
+      expect: 'every database ONLINE: SELECT name, state_desc FROM sys.databases;' },
+    ...(R.ags.length ? [{ title: `Rebuild availability group ${esc(R.ags[0].AG)} on the rebuilt server${lis ? ' and bring back the listener ' + esc(lis.Listener) : ''}`, on: `${target}\\${iName(inst)}`,
+      why: `Create the AG with the rebuilt server as primary${lis ? ` and re-create the listener with the <b>same name, IP and port</b> (${esc(lis.Listener)}, ${esc(lis.IP)}:${esc(lis.Port)}), so applications connect without any change` : ''}. Drop the old AG and listener first if they still exist in the cluster. Other servers are added back as secondaries once they are rebuilt the same way.`,
+      cmds: [['PowerShell (DC01, dbatools)', `Enable-DbaAgHadr -SqlInstance '${target}\\${iName(inst)}' -Force
+New-DbaAvailabilityGroup -Primary '${target}\\${iName(inst)}' -Name '${R.ags[0].AG}' -Database ${dbsToRestore.map(d => `'${d}'`).join(', ') || "'<db>'"} \`
+  -ClusterType Wsfc -FailoverMode Manual -SeedingMode Automatic -Confirm:$false
+${lis ? `Add-DbaAgListener -SqlInstance '${target}\\${iName(inst)}' -AvailabilityGroup '${R.ags[0].AG}' -Name '${lis.Listener}' -IPAddress '${lis.IP}' -SubnetMask 255.255.255.0 -Port ${lis.Port}` : ''}`]],
+      expect: `the AG online with ${esc(target)} as primary${lis ? ` and sqlcmd -S ${esc(lis.Listener)},${esc(lis.Port)} connecting` : ''}.` }] : []),
+    ...(R.fcis.length ? [{ title: `Clustered instance ${esc(R.fcis.map(f => f.FCI).join(', '))}`, on: 'every FCI node',
+      why: `An FCI cannot run two versions. If it must go back: uninstall the FCI from every node (setup /ACTION=RemoveNode on the passive nodes, then /ACTION=Uninstall on the last one), install the old version again with the <b>same network name and IP</b>, re-add the other nodes with /ACTION=AddNode, then restore master, msdb, model and the user databases exactly as in the steps above.`, cmds: [] }] : []),
+    ...(R.repl.length ? [{ title: 'Rebuild replication from the scripts', on: 'distributor, then publisher, then subscriber',
+      why: 'Run the scripts saved before the change in this order: distributor configuration, publications, subscriptions. Then reinitialize the subscriptions from a new snapshot and post a tracer token to confirm data flows.', cmds: [] }] : []),
+    { title: 'Validate, then reopen the applications', on: 'everyone',
+      why: 'Work through the validation checklist above on the rolled-back servers, press Re-assess now on this page, and let the application owners sign off before reopening.', cmds: [] },
+  ];
+  el.innerHTML = `<div class="rintro">Use this only if the change cannot be fixed forward and the quick rollbacks in the plan do not work. ${why}</div>` + steps.map((s, i) => stepCard(i + 1, s)).join('');
+}
+
+// =============================================================================== detail
+function detailHtml(D){
+  const disc = D.Discovery, dbh = D.DbHealth || {}, lc = D.LogsConfig || {};
+  const head = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap">
+    <div><div class="muted" style="font-size:12px"><a onclick="go(null)">Home</a> / <a onclick="go('${jsq(D.Name)}', 'card')">${esc(D.Name)} summary</a> / Full assessment</div>
+    <div style="font-size:20px;font-weight:700">${esc(D.Name)}</div>
+    <div class="dtitle">Full upgrade readiness assessment</div>
+    ${(() => { const A = arr(D.Findings).filter(f => !f.Waived), h = A.filter(f => f.Severity === 'High').length, m = A.filter(f => f.Severity === 'Medium').length, w = arr(D.Findings).filter(f => f.Waived).length;
+       if (!(D.Summary && D.Summary.Complete)) return '';
+       return h ? `<div class="dstatus n">&#x2716; Not ready to patch or upgrade<small>${h} must-fix issue${h > 1 ? 's' : ''} open${w ? ', ' + w + ' waived' : ''}</small></div>`
+                : `<div class="dstatus r">&#x2714; Ready to patch or upgrade<small>${m ? m + ' warning' + (m > 1 ? 's' : '') + ' to review' : 'no open issues'}${w ? ', ' + w + ' waived with a reason' : ''}</small></div>`; })()}
+    <div class="dsub">Top to bottom: how ${esc(D.Name)} and everything around it is built, the verdict, what to fix, the detailed inventory (servers, high availability, databases, dependencies, logs, configuration and services), then the patch plan, runbook, validation checklist and last-resort recovery.</div></div>
+    <div class="row">${stateHtml(D.Summary || D)}<button class="btn small primary" onclick="assess('${jsq(D.Name)}', false)">Assess now</button>
+    <button class="btn small" onclick="assess('${jsq(D.Name)}', true)" title="Also reads the Windows cluster log (slower)">Full assessment</button></div></div>`;
+  if (!disc || !(D.Summary && D.Summary.Complete)) return head + `<div class="empty">${D.State === 'Failed' ? '<span class="bad">' + esc(D.Error) + '</span>'
+      : D.State === 'Collecting' ? '<span class="spin"></span>Assessment running. This page fills in by itself.' : 'Not assessed yet. Click <b>Assess now</b>.'}</div>`;
+
+  const F = arr(D.Findings).filter(f => !f.Waived), high = F.filter(f => f.Severity === 'High'), med = F.filter(f => f.Severity === 'Medium');
+  const cls = high.length ? 'n' : med.length ? 'w' : 'r';
+  const title = high.length ? `Not ready to patch or upgrade: ${high.length} issue${high.length > 1 ? 's' : ''} must be fixed first`
+              : med.length ? `Ready, with ${med.length} warning${med.length > 1 ? 's' : ''} to review` : 'Ready to patch or upgrade';
+  const top = high.slice(0, 4).map(f => `<li><b>${esc(f.Target)}</b>: ${esc(f.Message)}</li>`).join('');
+  const banner = `<details class="banner ${cls}" id="verdictBanner" open><summary><h2 class="verdict ${cls}">${title}</h2></summary>
+    <div class="muted">${disc.Cluster ? `Windows cluster <b>${esc(disc.Cluster.Cluster)}</b> with ${arr(disc.Nodes).length} servers, ` : ''}${arr(disc.Instances).length} SQL Server instance(s). Last assessed ${ago(D.LastCollected)} (${fdate(D.LastCollected)}).</div>
+    ${top ? `<ul>${top}</ul>` : ''}</details>`;
+
+  return head + `<details class="panel" open><summary><h2>Architecture</h2></summary><p class="why">What is installed where, who is active, and how data flows. Solid boxes are running; dashed boxes are standby copies that can take over.</p>
+    <div class="archwrap" id="arch"></div>
+    <div class="legend"><span><i style="background:var(--ag)"></i>Availability group data flow (primary to secondary)</span>
+      <span><i style="background:var(--fci)"></i>Clustered instance (FCI): runs on one server at a time</span>
+      <span><i style="background:var(--repl)"></i>Replication</span><span><i style="background:#64748b"></i>Client connection point</span></div></details>
+  ${banner}<div class="tiles" id="tiles"></div>
+  <details class="panel green" open><summary><h2>Readiness per SQL Server instance</h2></summary><p class="why">Each instance is judged on its own open issues plus those of every server it can run on. Waived findings are not counted.</p><div id="ready"></div></details>
+  <details class="panel" open><summary><h2>What to fix or review before the change</h2></summary><p class="why">Every rule that fired, with the reason. Fix it and press Assess now, and it disappears. If you decide not to fix one, click <b>Won't fix</b> and give the reason: it leaves the verdict and is recorded in the waiver report below.</p>
+    <div class="chips" id="chips"></div><div id="findings"></div>
+    <div class="sub">Waived findings: accepted, with the reason</div><div id="waivers"></div></details>
+  <details class="panel" open><summary><h2>Servers and SQL Server instances</h2></summary>
+    <p class="why">Windows and SQL Server versions and patch levels, memory, pending reboots, and which SQL Servers can run on each server.</p>
+    <div id="instances"></div><div class="sub">Servers</div><div id="nodes"></div><div class="sub">Memory: can every SQL Server that may run on a server fit in its memory?</div>
+    <p class="why" style="margin:0 0 8px">Each row is one server. It lists every SQL Server instance that can run there at the same time, including a clustered instance (FCI) that fails over onto it. Their <b>max server memory</b> settings are added up and compared with the server's physical memory. "Not set" means the instance is at the default (unlimited): each one will try to use all the memory, so after a failover two instances fight over it and the operating system gets squeezed. Fix: set max server memory on each instance so the total leaves about 20% (at least 4 GB) for Windows.</p><div id="nodemem"></div></details>
+  <details class="panel" open><summary><h2>High availability</h2></summary>
+    <p class="why">Clustered instances, availability groups, listeners and the failover history.</p>
+    <div class="sub">Clustered instances (FCI)</div><div id="fcis"></div><div class="sub">Availability group replicas</div><div id="ags"></div>
+    <div class="grid2"><div><div class="sub">Listeners (what applications connect to)</div><div id="listeners"></div></div><div><div class="sub">Data movement endpoints</div><div id="endpoints"></div></div></div>
+    <div class="sub">Replica state changes and failovers</div>
+    <p class="why" style="margin:0 0 8px">Every time a replica stops, starts, loses or regains its connection, or changes role, the AG writes a state change. A single restart of one SQL Server produces two or three rows (offline, resolving, back to secondary), so this list grows quickly in a lab where servers are restarted often. Only rows marked <b>Failover</b> mean the primary moved.</p>
+    <div id="agsum" style="margin:0 0 8px;font-size:13px"></div><div id="agchanges"></div></details>
+  <details class="panel" open><summary><h2>Databases, backups and rollback time</h2></summary>
+    <p class="why">Backups, integrity checks and statistics per database, and how long restoring them would take if a change had to be rolled back.</p>
+    <div id="dbs"></div><div class="sub">Rollback by restore: total per instance (databases restored one after another)</div><div id="rtotals"></div>
+    <div class="sub">Performance baseline kept for the comparison after the change</div><div id="baseline"></div></details>
+  <details class="panel" open><summary><h2>What touches these servers</h2></summary>
+    <p class="why">Replication, scheduled jobs and ETL, connected applications, linked servers, drivers, SSIS and SSRS. Their owners need to know about the change.</p>
+    <div class="grid2"><div><div class="sub">Replication roles</div><div id="replroles"></div></div><div><div class="sub">Publications</div><div id="pubs"></div></div></div>
+    <div class="sub">Subscriptions</div><div id="subs"></div><div class="sub">SQL Agent jobs</div><div id="jobs"></div>
+    <div class="sub">Who is connected right now</div><div id="sessions"></div>
+    <div class="grid2"><div><div class="sub">Linked servers and remote servers</div><p class="why" style="margin:0 0 8px">Login mapping says who you are on the far side: <b>self</b> passes the caller's own login (Windows logins need Kerberos delegation), a <b>named login</b> such as distributor_admin means everyone connects as that one stored account, and <b>(all)</b> is the default rule for every local login without its own mapping.</p><div id="linked"></div></div><div><div class="sub">Oracle client and drivers on each server</div><div id="drivers"></div></div></div>
+    <div class="grid2"><div><div class="sub">SSIS</div><div id="ssis"></div></div><div><div class="sub">SSRS</div><div id="ssrs"></div></div></div>
+    <div class="sub">Analysis Services (SSAS), Reporting Services (SSRS) and SSIS services on each server</div><div id="bi"></div>
+    <div class="sub">SQL Server Native Client (SQLNCLI): where it is used and what to change it to</div>
+    <p class="why" style="margin:0 0 8px">SQL Server Native Client is out of support and is not included with SQL Server 2022 or recent SSMS versions. Everything that still uses it (linked servers, SSIS connection managers, job steps, ODBC data sources) should move to the <b>Microsoft OLE DB Driver for SQL Server (MSOLEDBSQL)</b> or <b>ODBC Driver 18</b> before or during the change. Application connection strings on other servers are not visible from here: ask each application owner to search for <code>SQLNCLI</code> and <code>Native Client</code>.</p><div id="snac"></div></details>
+  <details class="panel" open><summary><h2>Logs</h2></summary>
+    <p class="why">SQL Server, SQL Agent, Windows and cluster logs from the last ${lc.WindowHours || 72} hours, grouped so patterns stand out.</p>
+    <div class="sub">SQL Server error log</div><div id="errlog"></div><div class="sub">SQL Agent log</div><div id="agentlog"></div>
+    <div class="sub">Windows events</div><div id="winev"></div><div class="sub">Cluster events</div><div id="clev"></div><div class="sub">Cluster log: files collected for the last ${lc.WindowHours || 12} hours</div><div id="clusterfiles"></div>
+    <div class="sub">Cluster log errors (most frequent messages)</div><div id="clusterlog"></div>
+    <div class="sub">Cluster validation report</div>
+    <p class="why" style="margin:0 0 8px">The newest validation report found on each server, plus the one this tool runs on a <b>Full assessment</b>. The tool only runs the non-disruptive tests (Inventory, Network, System Configuration). Storage tests take the shared disks offline, so run those yourself in a maintenance window (Failover Cluster Manager &gt; Validate Configuration).</p><div id="clustervalid"></div></details>
+  <details class="panel" open><summary><h2>Configuration</h2></summary>
+    <p class="why">Server settings compared with recommended values for this hardware.</p>
+    <div id="config"></div><div class="grid2"><div><div class="sub">Disks</div><div id="disks"></div></div><div><div class="sub">tempdb</div><div id="tempdb"></div></div></div>
+    <div class="sub">Services</div><div id="services"></div>
+    <div class="sub">Encryption: connection settings per instance</div><div id="encinst"></div>
+    <div class="sub">Who is connected encrypted and who is not, right now</div><div id="encconn"></div>
+    <div class="grid2"><div><div class="sub">Transparent Data Encryption (TDE)</div><div id="tde"></div></div><div><div class="sub">Certificates in master</div><div id="certs"></div></div></div></details>
+  <div class="panel"><h2>Patch plan and rollback</h2><p class="why">A rolling plan built from what runs where today: servers with nothing active go first, workloads move to an already-patched server before its old one is patched, and every step has its rollback and timing. Times are planning estimates; replace them with your own measured timings.</p><div id="plan"></div></div>
+  <details class="panel violet" open><summary><h2>Step-by-step runbook</h2></summary><p class="why">Every step of the change in order, with the exact command, where to run it and what you should see. Follows the change type chosen in the patch plan.</p><div id="runbook"></div></details>
+  <details class="panel green" open><summary><h2>Validation checklist: is everything working?</h2></summary><p class="why">Run after every server and again at the end. Each line has the check to run.</p><div id="validation"></div></details>
+  <details class="panel green" open><summary><h2>Regression testing plan</h2></summary><p class="why">How to prove nothing got slower: the pass/fail rule, the baseline, testing before production, daily checks after the change, the move to the new compatibility level and sign-off. Follows the change type chosen in the patch plan.</p><div id="regression"></div></details>
+  <details class="panel red" open><summary><h2>Last resort: rebuild and restore</h2></summary><p class="why">If the change fails and cannot be undone: rebuild a server on the old version, restore the system databases and then the user databases, and bring the AG and listener back under the same names.</p><div id="lastresort"></div></details>
+  <details class="panel violet" open><summary><h2>Encryption plan for SQL Server 2022: when, how and rollback</h2></summary><p class="why">Connection encryption (TLS, Force Encryption, Strict Encryption) as a separate change after the upgrade, plus the certificates and keys a restore depends on.</p><div id="encplan"></div></details>
+  <details class="panel amber" open><summary><h2>Emergency: the cluster lost quorum</h2></summary><p class="why">What to do if too many servers or the witness go offline and the cluster stops, during the change or at any other time: recognise it, force the cluster back up safely, bring the AG and FCI online, rejoin the other servers and fix the witness.</p><div id="quorum"></div></details>`;
+}
+
+function afterDetail(D){
+  const disc = D.Discovery; if (!disc) return;
+  WV = [];
+  try { renderPlan(D); } catch(e){ console.error(e); const p = document.getElementById('plan'); if (p) p.innerHTML = '<div class="bad">Could not build the plan: ' + esc(e.message) + '</div>'; }
+  const deps = D.Dependencies || {}, dbh = D.DbHealth || {}, lc = D.LogsConfig || {};
+  const F = arr(D.Findings).filter(f => !f.Waived), nodes = arr(disc.Nodes), dbs = arr(dbh.Databases), ags = arr(disc.AGReplicas);
+  const now = Date.now(), within = (v, days) => { const d = toDate(v); return d && (now - d) < days * 86400000; };
+  const userDbs = dbs.filter(d => !['master','model','msdb'].includes(d.DatabaseName));
+  const worst = dbs.reduce((a, d) => (!a || d.RestoreMinutes > a.RestoreMinutes) ? d : a, null);
+  const builds = [...new Set(arr(disc.Instances).map(i => `${i.Build} ${i.Level}${i.CU && i.CU !== 'none' ? ' ' + i.CU : ''}`))];
+  const tiles = [
+    [F.filter(f => f.Severity === 'High').length, 'issues must be fixed', 'var(--high)', "showFindings(['High'])"],
+    [F.filter(f => f.Severity === 'Medium').length, 'warnings to review', 'var(--med)', "showFindings(['Medium'])"],
+    [`${nodes.filter(n => n.State === 'Up' || n.State === 'standalone').length}/${nodes.length}`, 'servers up', '', "navGo('nodes')"],
+    disc.Cluster ? [disc.Cluster.NodeFailuresTolerated, `server failure(s) the cluster survives (${disc.Cluster.ActiveVotes} votes, witness ${String(disc.Cluster.WitnessState).toLowerCase()})`, '', "navGo('arch')"] : ['-', 'not clustered'],
+    ags.length ? [`${ags.filter(a => a.Health === 'HEALTHY').length}/${ags.length}`, 'availability group replicas healthy', '', "navGo('ags')"] : ['-', 'no availability groups'],
+    [`${dbs.filter(d => within(d.LastFull, 7)).length}/${dbs.length}`, 'databases with a full backup in the last 7 days', '', "navGo('dbs')"],
+    [`${dbs.filter(d => within(d.CheckDbLKG, 7)).length}/${dbs.length}`, 'databases with a clean CHECKDB in the last 7 days', '', "navGo('dbs')"],
+    [worst ? worst.RestoreEstimate : '-', worst ? `longest single restore (${worst.DatabaseName})` : 'restore time', '', "navGo('rtotals')"],
+    [builds.length === 1 ? builds[0].split(' ').slice(1).join(' ') || builds[0] : builds.length, builds.length === 1 ? `patch level on every instance (${builds[0].split(' ')[0]})` : 'different patch levels in use', '', "navGo('instances')"]
+  ];
+  document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile${t[3] ? ' click' : ''}" ${t[3] ? `onclick="${t[3]}" title="Click to open"` : ''}><div class="v" style="${t[2] ? 'color:' + t[2] : ''}">${esc(t[0])}</div><div class="l">${esc(t[1])}</div></div>`).join('');
+  document.getElementById('arch').innerHTML = drawArchitecture(disc, deps);
+
+  table('ready', D.Readiness, ['Instance','Role','HostNodes','Build','Level','CU','Databases','Verdict','High','Medium'], {cell:{HostNodes: v => esc(v)}});
+  let fSev = new Set(['High','Medium']);
+  showFindings = sevs => {
+    fSev = new Set(sevs);
+    document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', fSev.has(c.dataset.s)));
+    const q = document.getElementById('fq'); if (q) q.value = '';
+    drawF(); navGo('findings');
+    const p = document.getElementById('findings').closest('.panel'); if (p){ p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); }
+  };
+  const drawF = () => { const q = (document.getElementById('fq') || {}).value || '';
+    table('findings', F.filter(f => fSev.has(f.Severity) && (!q || (f.Target + f.Message + f.Area).toLowerCase().includes(q.toLowerCase()))).map(f => Object.assign({}, f, { Action: f.Key })), ['Severity','Area','Target','Message','Action'],
+      {sort:'Severity', empty:'No open findings at this severity.', cell:{ Action: (v, row) => `<button class="btn small" onclick="askWaive('${jsq(D.Name)}', ${WV.push(row) - 1})">Won't fix</button>` }}); };
+  const WVL = arr(D.Waivers);
+  const wvEl = document.getElementById('waivers');
+  if (wvEl) wvEl.innerHTML = WVL.length ? `<div class="row" style="margin-bottom:8px"><a class="btn small primary" href="/api/waivers/report?name=${encodeURIComponent(D.Name)}" download>Download waiver report (read-only HTML)</a><span class="muted" style="font-size:12px;align-self:center">Each report carries a SHA-256 fingerprint; a copy and the fingerprint are kept on the server and in the log.</span></div>` + '<div id="wvt"></div>' : '<div class="muted" style="font-size:13px">None. Every open finding still counts toward the verdict.</div>';
+  WVR = WVL; if (WVL.length) table('wvt', WVL.map(w => Object.assign({}, w, { Undo: w.Key })), ['Severity','Area','Target','Message','Reason','By','At','StillFound','Undo'],
+      { cell:{ StillFound: v => v ? 'still found' : '<span class="ok">fixed since</span>', Undo: (v, row) => `<button class="btn small" onclick="undoWaive('${jsq(D.Name)}', ${WV.push(row) - 1})">Undo</button>` } });
+  document.getElementById('chips').innerHTML = ['High','Medium','Low','Info'].map(s => `<span class="chip ${fSev.has(s) ? 'on' : ''}" data-s="${s}">${s === 'High' ? 'Must fix' : s === 'Medium' ? 'Warning' : s} (${F.filter(f => f.Severity === s).length})</span>`).join('') + `<input class="search" id="fq" placeholder="Search server, database or text"><a class="btn small primary" style="margin-left:auto" href="/api/findings/report?name=${encodeURIComponent(D.Name)}" download title="All open findings by severity, readiness per instance and waivers, as a read-only HTML report">&#x2193; Download findings report (HTML)</a>`;
+  document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { const s = c.dataset.s; fSev.has(s) ? fSev.delete(s) : fSev.add(s); c.classList.toggle('on'); drawF(); });
+  document.getElementById('fq').oninput = drawF; drawF();
+
+  table('instances', disc.Instances, ['Instance','ActiveNode','Build','Level','CU','Edition','IsHadrEnabled','UserDatabases','UserDataGB']);
+  table('nodes', nodes, ['Node','State','OS','OSBuild','LastBoot','MemoryGB','RebootPending','LastHotfix','NodeWeight','SqlInstances']);
+  table('nodemem', lc.NodeMemory, ['Node','PhysicalGB','InstancesThatCanRunHere','SumMaxMemoryGB','Unlimited'], { cell: {
+    SumMaxMemoryGB: (v, row) => row.Unlimited ? `<span class="bad">not set (unlimited)</span>${+v ? ' + ' + esc(v) + ' GB' : ''}` : (+v > +row.PhysicalGB * 0.8 ? `<span class="bad">${esc(v)} GB: too much</span>` : `<span class="ok">${esc(v)} GB</span>`),
+    Unlimited: v => v ? `<span class="bad">${esc(v)}</span>` : '<span class="ok">none</span>' } });
+  table('fcis', disc.FCIs, ['FCI','OwnerNode','State','PossibleOwners','PreferredOwners','InstalledOn'], {empty:'No clustered instances.'});
+  table('ags', ags, ['AG','Replica','Role','Mode','Failover','Connected','Health','ReadableSecondary'], {empty:'No availability groups.'});
+  table('listeners', disc.Listeners, null, {empty:'No listeners.'});
+  table('endpoints', disc.Endpoints, ['Instance','Endpoint','State','Port','Encryption','Owner']);
+  const agMeaning = (p, c) => {
+    p = String(p || ''); c = String(c || '');
+    if (/^PRIMARY/.test(c) && !/^PRIMARY/.test(p)) return ['Failover', 'Became the PRIMARY: the AG moved here'];
+    if (/^PRIMARY/.test(p) && !/^PRIMARY/.test(c)) return ['Failover', 'Gave up the PRIMARY role (failover away, or the instance stopped)'];
+    if (c === 'NOT_AVAILABLE') return ['Offline', 'Replica went offline: SQL Server stopped, restarted or lost its connection'];
+    if (p === 'NOT_AVAILABLE' && /^RESOLVING/.test(c)) return ['Restart', 'Replica came back: SQL Server started or reconnected'];
+    if (/^RESOLVING/.test(p) && /^SECONDARY/.test(c)) return ['Restart', 'Rejoined as SECONDARY: data movement resumes'];
+    if (/^SECONDARY/.test(p) && /^RESOLVING/.test(c)) return ['Reconnect', 'Lost contact with the primary for a moment (network, cluster or restart of the primary)'];
+    return ['Change', `${p} to ${c}`];
+  };
+  const agRows = arr(lc.AgStateChanges).map(r => { const [k, m] = agMeaning(r.PreviousState, r.CurrentState); const d = toDate(r.UtcTime) || (r.UtcTime ? new Date(String(r.UtcTime).replace(' ', 'T') + 'Z') : null);
+    return Object.assign({}, r, { Event: k, Kind: k, Meaning: m, LocalTime: d && !isNaN(d) ? d : r.UtcTime }); }).sort((a, b) => String(b.UtcTime).localeCompare(String(a.UtcTime)));
+  const nF = agRows.filter(r => r.Kind === 'Failover' && /^PRIMARY/.test(String(r.CurrentState))).length, nR = agRows.filter(r => r.Kind === 'Offline').length;
+  const agS = document.getElementById('agsum');
+  if (agS) agS.innerHTML = agRows.length ? `In the last ${esc(lc.WindowHours || 12)} hours: <b class="${nF ? 'bad' : 'ok'}">${nF} failover${nF === 1 ? '' : 's'}</b> and <b>${nR}</b> replica restart${nR === 1 ? '' : 's'} or disconnect${nR === 1 ? '' : 's'}.` : '';
+  table('agchanges', agRows, ['LocalTime','Instance','AG','Event','Meaning','PreviousState','CurrentState'], {empty:'No replica state changes in this window.',
+    cell:{ Event: v => `<span class="sev ${v === 'Failover' ? 'High' : v === 'Offline' ? 'Medium' : 'Info'}">${esc(v)}</span>` }});
+  table('dbs', dbs, ['Instance','DatabaseName','AG','Recovery','DataMB','LastFull','LastLog','CheckDbLKG','StaleStats','QueryStore','RestoreEstimate','RestoreBasis']);
+  table('rtotals', dbh.RestoreTotals, ['Instance','UserDatabases','DataGB','SerialRestoreEstimate']);
+  table('baseline', dbh.Baseline, ['Instance','DatabaseName','Executions','AvgCpuMs','AvgDurationMs','AvgReads','SampleText']);
+  table('replroles', deps.ReplicationRoles, null, {empty:'No replication.'});
+  table('pubs', deps.Publications, ['Publisher','PublisherDb','Publication','Type','Articles'], {empty:'No publications.'});
+  table('subs', arr(deps.Subscriptions), ['Publication','PublisherDb','Subscriber','SubscriberDb','SubscriptionType','Status'], {empty:'No subscriptions.'});
+  table('jobs', deps.Jobs, ['Instance','Job','Type','Enabled','Subsystems','Schedules','LastOutcome','LastRun','AvgSeconds']);
+  table('sessions', deps.Sessions, ['Instance','HostName','Program','LoginName','DatabaseName','Sessions','ETL']);
+  table('linked', deps.LinkedServers, ['Instance','LinkedServer','Kind','Provider','DataSource','LoginMapping'], {empty:'No linked or remote servers.', head:{ Kind:'Type', LinkedServer:'Name' }});
+  table('drivers', deps.Nodes, ['Node','OracleClient','OdbcDsns']);
+  (() => { const el = document.getElementById('ssis'); if (!el) return;
+    const cats = arr(deps.SsisCatalogs), proj = arr(deps.SsisProjects), pk = arr(deps.MsdbPackages);
+    if (!cats.length && !proj.length && !pk.length){ el.innerHTML = '<div class="muted">No SSIS catalog (SSISDB) or packages in msdb.</div>'; return; }
+    el.innerHTML = '<div id="ssiscat"></div><div id="ssisproj" style="margin-top:8px"></div><div id="ssispk" style="margin-top:8px"></div>';
+    if (cats.length) table('ssiscat', cats.map(c => Object.assign({}, c, { Catalog: 'SSISDB' })), ['Instance','Catalog','Projects','InAG'], { head:{ InAG:'In an AG' } });
+    if (proj.length) table('ssisproj', proj, null); else document.getElementById('ssisproj').innerHTML = cats.length ? '<div class="muted" style="font-size:13px">The catalog has no projects deployed yet.</div>' : '';
+    if (pk.length) table('ssispk', pk, null);
+  })();
+  table('ssrs', deps.SsrsCatalogs, null, {empty:'No Report Server catalog.'});
+  table('bi', deps.BiServices, ['Node','Kind','Service','State','StartMode','Version','Mode','Databases','Account'], {empty:'No SSAS, SSRS or SSIS services found.', head:{ Kind:'Component', Mode:'Server mode', StartMode:'Start mode' }});
+  table('snac', deps.NativeClient, ['Where','Target','Item','Detail','Change'], {empty:'SQL Server Native Client is not installed or used anywhere that was checked.', head:{ Where:'Where it is used', Target:'Server / instance', Item:'Object', Detail:'Found', Change:'What to change it to' }});
+  table('errlog', lc.ErrorLogSummary, ['Instance','Category','Count','LastSeen','Sample'], {sort:'Count', asc:false, empty:'Nothing significant.'});
+  table('agentlog', lc.AgentLog, null, {empty:'Nothing significant.'});
+  table('winev', lc.NodeEvents, ['Node','Log','Source','EventId','Level','Count','LastSeen','Message'], {sort:'Count', asc:false});
+  table('clev', lc.ClusterEvents, ['Node','EventId','Level','Count','LastSeen','Message'], {empty:'No cluster warnings or errors.'});
+  table('clusterlog', lc.ClusterLogErr, null, {empty:'No ERR lines in the cluster log for this window.'});
+  const fileLink = (p, label) => p ? `<a href="/api/file?p=${encodeURIComponent(p)}" target="_blank" rel="noopener">${esc(label)}</a>` : '<span class="muted">not copied</span>';
+  table('clusterfiles', lc.ClusterLogFiles, ['Node','File','SizeKB','ErrLines','WarnLines','Path'], {empty:'The cluster log was not collected in this assessment. Press Assess now (the next run collects it).',
+    head:{ SizeKB:'Size (KB)', ErrLines:'ERR lines', WarnLines:'WARN lines', Path:'Open' }, cell:{ Path: (v, r) => fileLink(v, 'Download log'), ErrLines: v => +v ? `<span class="bad">${esc(v)}</span>` : '0' }});
+  table('clustervalid', lc.ClusterValidation, ['Source','Node','Created','Result','Path'], {empty:'No validation report found on the servers. Press Full assessment to run the non-disruptive validation.',
+    head:{ Created:'Created', Result:'Result', Path:'Open' }, cell:{ Path: (v, r) => fileLink(v, 'Open report'),
+      Result: v => !v ? '<span class="muted">open the report</span>' : /^Failed/.test(v) ? `<span class="bad">${esc(v)}</span>` : /warnings/.test(v) ? `<span style="color:var(--med)">${esc(v)}</span>` : `<span class="ok">${esc(v)}</span>` }});
+  table('config', arr(lc.Configuration).filter(c => c.Note), ['Instance','Setting','InUse','Recommended','Note'], {empty:'All checked settings are at recommended values.'});
+  table('disks', lc.Volumes, ['Node','DriveLetter','Label','SizeGB','FreeGB','FreePct']);
+  table('tempdb', lc.TempDb);
+  table('services', lc.Services, ['Instance','Service','Startup','Status','Account','IFI']);
+  table('encinst', lc.Encryption, ['Instance','ForceEncryption','ForceStrict','Certificate','EncryptedConnections','PlainConnections'], {empty:'Not collected yet: press Assess now.',
+    head:{ ForceEncryption:'Force Encryption', ForceStrict:'Strict (2022)', Certificate:'TLS certificate', EncryptedConnections:'Encrypted now', PlainConnections:'Not encrypted now' }});
+  table('encconn', lc.EncryptionConnections, ['Instance','HostName','Program','Encrypted','Transport','Auth','Connections'], {empty:'Not collected yet.', head:{ HostName:'Client machine', Program:'Application', Encrypted:'Encrypted', Auth:'Authentication' },
+    cell:{ Encrypted: v => String(v) === 'TRUE' ? '<span class="ok">yes</span>' : '<span class="bad">no</span>' }});
+  table('tde', arr(lc.Tde).filter(x => x.State !== 'Unencrypted'), ['Instance','DatabaseName','State','KeyAlgorithm','Certificate'], {empty:'No database uses TDE.'});
+  table('certs', lc.Certificates, ['Instance','Certificate','Expires','PrivateKeyBackedUp'], {empty:'No user certificates in master.', head:{ PrivateKeyBackedUp:'Private key backed up' },
+    cell:{ PrivateKeyBackedUp: v => v ? esc(fmt(v)) : '<span class="bad">never</span>' }});
+}
+
+// =============================================================================== architecture diagram (SVG)
+function drawArchitecture(disc, deps){
+  const nodes = arr(disc.Nodes), fcis = arr(disc.FCIs), ags = arr(disc.AGReplicas), listeners = arr(disc.Listeners);
+  const roles = arr(deps.ReplicationRoles), subs = arr(deps.Subscriptions);
+  const NW = 330, GAP = 150, PILL = 38, X0 = 175;
+  const nodeY = 200;
+  const pills = {};                    // instanceName@node -> {x,y,w,h}
+  const nodeBoxes = [];
+  let maxH = 0;
+  nodes.forEach((n, i) => {
+    const det = arr(n.InstanceDetail);
+    const h = 66 + Math.max(1, det.length) * (PILL + 12);
+    maxH = Math.max(maxH, h);
+    nodeBoxes.push({ n, x: X0 + i * (NW + GAP), y: nodeY, w: NW, h, det });
+  });
+  const W = Math.max(900, X0 + nodes.length * (NW + GAP) - GAP + (disc.Cluster ? 30 + 30 + 170 : 60)), H = nodeY + maxH + 110;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;height:auto;display:block" font-family="Segoe UI, Arial" font-size="13">
+  <defs>${['ag','fci','repl','conn'].map(k => `<marker id="m-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${({ag:'#38bdf8',fci:'#a78bfa',repl:'#f5a524',conn:'#94a3b8'})[k]}"/></marker>`).join('')}
+  <style>
+    .march{stroke-dasharray:6 6;animation:march 1.1s linear infinite}.march.slow{animation-duration:2.2s}
+    @keyframes march{to{stroke-dashoffset:-24}}
+    .glow{animation:glow 2.6s ease-in-out infinite}@keyframes glow{0%,100%{opacity:.15}50%{opacity:.75}}
+    .blink{animation:blink 1.8s ease-in-out infinite}@keyframes blink{50%{opacity:.35}}
+    .alarm{animation:alarm 1s ease-in-out infinite}@keyframes alarm{50%{opacity:.2}}
+    .beat{animation:beat 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.35)}30%{transform:scale(1)}}
+    @media (prefers-reduced-motion: reduce){.march,.glow,.blink,.alarm,.beat{animation:none}.dot{display:none}}
+  </style></defs><!--UNDER-->`;
+
+  // cluster frame
+  if (disc.Cluster){
+    const c = disc.Cluster, fx = X0 - 30, fw = nodes.length * (NW + GAP) - GAP + 60;
+    s += `<rect x="${fx}" y="${nodeY - 44}" width="${fw}" height="${maxH + 74}" rx="16" fill="none" stroke="#2b3b5e" stroke-dasharray="6 5"/>
+      <text x="${fx + 16}" y="${nodeY - 20}" fill="#9aa8c3" font-size="13"><tspan font-weight="700" fill="#e8edf7">Windows cluster ${esc(c.Cluster)}</tspan>  ·  ${c.ActiveVotes} votes  ·  survives the loss of ${c.NodeFailuresTolerated} server(s)</text>`;
+    // witness
+    const wx = fx + fw + 30, wy = nodeY + 20, ok = c.WitnessState === 'Online';
+    s += `<rect x="${wx}" y="${wy}" width="150" height="62" rx="10" fill="#0d1527" stroke="${ok ? '#31c48d' : '#f05252'}"/>
+      <text x="${wx + 12}" y="${wy + 24}" fill="#e8edf7" font-weight="700">Witness</text>
+      <text x="${wx + 12}" y="${wy + 44}" fill="#9aa8c3" font-size="12">${esc(String(c.Witness).replace('File Share Witness', 'File share'))} · ${esc(c.WitnessState)}</text>
+      <path d="M${fx + fw},${wy + 31} L${wx},${wy + 31}" stroke="${ok ? '#31c48d' : '#f05252'}" stroke-width="1.6" fill="none" class="${ok ? 'march slow' : 'alarm'}"/>
+      <circle cx="${wx + 136}" cy="${wy + 16}" r="4" fill="${ok ? '#31c48d' : '#f05252'}" class="${ok ? 'beat' : 'alarm'}"/>`;
+  }
+
+  // nodes + instance pills
+  for (const b of nodeBoxes){
+    const n = b.n, up = n.State === 'Up' || n.State === 'standalone';
+    s += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="14" fill="#111a2e" stroke="${up ? '#2b3b5e' : '#f05252'}" stroke-width="1.5"/>
+      <text x="${b.x + 16}" y="${b.y + 26}" fill="#e8edf7" font-weight="700" font-size="15">${esc(n.Node)}</text>
+      <text x="${b.x + b.w - 16}" y="${b.y + 26}" fill="${up ? '#31c48d' : '#f05252'}" text-anchor="end" font-size="12" class="${up ? 'blink' : 'alarm'}">● ${up ? 'Up' : esc(n.State)}</text>
+      <text x="${b.x + 16}" y="${b.y + 45}" fill="#9aa8c3" font-size="11.5">Windows build ${esc(n.OSBuild)} · ${esc(n.MemoryGB)} GB${n.RebootPending ? ' · reboot pending' : ''}</text>`;
+    if (!b.det.length) s += `<text x="${b.x + 16}" y="${b.y + 80}" fill="#f05252" font-size="12">No SQL Server installed (spare / quorum / other role?)</text>`;
+    b.det.forEach((d, k) => {
+      const px = b.x + 14, py = b.y + 60 + k * (PILL + 12), pw = b.w - 28;
+      let name, label, color, dash = '', fill = '#0d1527', txt = '#e8edf7';
+      let live = false, bad = false;
+      if (d.Clustered){
+        name = d.InstanceName === 'MSSQLSERVER' ? d.VirtualName : d.VirtualName + '\\' + d.InstanceName;
+        const f = fcis.find(x => x.FCI === name), active = f && f.OwnerNode === n.Node;
+        color = '#a78bfa'; label = active ? 'clustered instance · RUNNING here' : 'clustered instance · standby here';
+        if (!active){ dash = '5 4'; txt = '#9aa8c3'; } else { fill = 'rgba(167,139,250,.12)'; live = true; }
+      } else {
+        name = d.InstanceName === 'MSSQLSERVER' ? n.Node : n.Node + '\\' + d.InstanceName;
+        const r = ags.find(a => a.Replica === name);
+        if (r){ color = r.Role === 'PRIMARY' ? '#2dd4bf' : '#38bdf8'; label = `${r.AG} · ${r.Role.toLowerCase()} · ${r.Health === 'HEALTHY' ? 'healthy' : String(r.Health).toLowerCase()}`;
+                if (r.Role === 'PRIMARY'){ fill = 'rgba(45,212,191,.10)'; live = true; } if (r.Health && r.Health !== 'HEALTHY') bad = true; }
+        else { color = '#64748b'; label = 'standalone instance'; }
+      }
+      pills[name + '@' + n.Node] = { x: px, y: py, w: pw, h: PILL, name };
+      if (live || bad) s += `<rect x="${px - 3}" y="${py - 3}" width="${pw + 6}" height="${PILL + 6}" rx="11" fill="none" stroke="${bad ? '#f05252' : color}" stroke-width="3" class="${bad ? 'alarm' : 'glow'}"/>`;
+      s += `<rect x="${px}" y="${py}" width="${pw}" height="${PILL}" rx="9" fill="${fill}" stroke="${color}" stroke-width="1.5" ${dash ? `stroke-dasharray="${dash}"` : ''}/>
+        <text x="${px + 12}" y="${py + 16}" fill="${txt}" font-weight="600" font-size="13">${esc(name)}</text>
+        <text x="${px + 12}" y="${py + 31}" fill="#9aa8c3" font-size="11">${esc(label)}</text>`;
+    });
+  }
+  const findPill = (inst) => {
+    const f = fcis.find(x => x.FCI === inst);
+    if (f) return pills[inst + '@' + f.OwnerNode];
+    return Object.values(pills).find(p => p.name === inst);
+  };
+  const dots = (d, color, n, dur) => Array.from({ length: n }, (_, i) => `<circle r="3.6" fill="${color}" class="dot" opacity=".95"><animateMotion dur="${dur}s" begin="${(i * dur / n).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`).join('');
+  const curve = (a, b, color, marker, label, dashed, dy = -8, anim = '') => {
+    if (!a || !b) return '';
+    let x1, y1, x2, y2, d, lx, ly, anchor = 'middle';
+    if (Math.abs(a.x - b.x) < 5){
+      x1 = a.x; y1 = a.y + a.h / 2; x2 = b.x; y2 = b.y + b.h / 2;
+      d = `M${x1},${y1} C${x1 - 70},${y1} ${x2 - 70},${y2} ${x2 - 2},${y2}`;
+      lx = x1 - 62; ly = (y1 + y2) / 2 + 4; anchor = 'end';
+    } else {
+      const ltr = a.x < b.x; x1 = ltr ? a.x + a.w : a.x; y1 = a.y + a.h / 2; x2 = ltr ? b.x : b.x + b.w; y2 = b.y + b.h / 2;
+      const mx = (x1 + x2) / 2; d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2 + (ltr ? -2 : 2)},${y2}`;
+      lx = mx; ly = (y1 + y2) / 2 + dy;
+    }
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" ${dashed ? 'class="march slow"' : ''} marker-end="url(#m-${marker})"/>` +
+           (anim === 'sync' ? dots(d, color, 3, 1.8) : anim === 'async' ? dots(d, color, 2, 3.2) : anim === 'repl' ? dots(d, color, 2, 2.6) : '') +
+           (label ? `<text x="${lx}" y="${ly}" fill="${color}" font-size="11.5" text-anchor="${anchor}" paint-order="stroke" stroke="#0b1325" stroke-width="5">${esc(label)}</text>` : '');
+  };
+
+  // AG data flow: primary -> each secondary
+  const agNames = [...new Set(ags.map(a => a.AG))];
+  for (const ag of agNames){
+    const prim = ags.find(a => a.AG === ag && a.Role === 'PRIMARY'); if (!prim) continue;
+    for (const sec of ags.filter(a => a.AG === ag && a.Role !== 'PRIMARY'))
+      s += curve(findPill(prim.Replica), findPill(sec.Replica), sec.Health && sec.Health !== 'HEALTHY' ? '#f05252' : '#38bdf8', 'ag', `${ag} · ${sec.Mode === 'SYNCHRONOUS_COMMIT' ? 'synchronous' : 'asynchronous'}`, false, -14, sec.Health && sec.Health !== 'HEALTHY' ? '' : (sec.Mode === 'SYNCHRONOUS_COMMIT' ? 'sync' : 'async'));
+  }
+  // Replication: publisher -> distributor -> subscriber
+  const pubInst = roles.filter(r => /Publisher/.test(r.Roles));
+  for (const p of pubInst){
+    const dist = p.Distributor || p.Instance;
+    s += curve(findPill(p.Instance), findPill(dist), '#f5a524', 'repl', 'publisher → distributor', true, 18, 'repl');
+    const subsOf = [...new Set(subs.map(x => x.Subscriber).filter(Boolean))];
+    for (const sb of subsOf) s += curve(findPill(dist), findPill(sb), '#f5a524', 'repl', 'distributor → subscriber', true, 18, 'repl');
+  }
+  // Connection points on top: FCI network names and AG listeners, placed above what they point to
+  const tops = [];
+  for (const f of fcis){ const own = pills[f.FCI + '@' + f.OwnerNode]; if (own) tops.push({ t: own, color: '#a78bfa', mk: 'fci', title: f.FCI, sub: 'Applications connect here', sub2: `runs on ${f.OwnerNode}; moves on failover` }); }
+  for (const l of listeners){ const prim = ags.find(a => a.AG === l.AG && a.Role === 'PRIMARY'); const pp = prim && findPill(prim.Replica);
+    if (pp) tops.push({ t: pp, color: '#94a3b8', mk: 'conn', title: 'Listener ' + l.Listener, sub: `${l.IP} : ${l.Port}`, sub2: 'always points to the primary' }); }
+  const BW = 250, BH = 66; let lastRight = -1e9, under = '';
+  tops.sort((a, b) => a.t.x - b.t.x).forEach(o => {
+    let bx = Math.max(o.t.x + o.t.w / 2 - BW / 2, lastRight + 24, 20); lastRight = bx + BW; o.bx = bx;
+  });
+  for (const o of tops){
+    const by = 24;
+    s += `<rect x="${o.bx}" y="${by}" width="${BW}" height="${BH}" rx="10" fill="#0d1527" stroke="${o.color}"/>
+      <text x="${o.bx + 12}" y="${by + 21}" fill="#e8edf7" font-weight="700">${esc(o.title)}</text>
+      <text x="${o.bx + 12}" y="${by + 39}" fill="#9aa8c3" font-size="11.5">${esc(o.sub)}</text>
+      <text x="${o.bx + 12}" y="${by + 55}" fill="#9aa8c3" font-size="11.5">${esc(o.sub2)}</text>
+`;
+    const cd = `M${o.bx + BW / 2},${by + BH} C${o.bx + BW / 2},${by + BH + 60} ${o.t.x + o.t.w / 2},${o.t.y - 70} ${o.t.x + o.t.w / 2},${o.t.y - 2}`;
+    under += `<path d="${cd}" stroke="${o.color}" stroke-width="1.6" fill="none" marker-end="url(#m-${o.mk})" opacity=".8"/>` + dots(cd, o.color === '#94a3b8' ? '#cbd5e1' : o.color, 2, 2.4);
+  }
+  // shared storage under the FCI owner
+  for (const f of fcis){
+    const box = nodeBoxes.find(b => b.n.Node === f.OwnerNode); if (!box) continue;
+    const sy = nodeY + maxH + 46;
+    s += `<rect x="${box.x + 40}" y="${sy}" width="${box.w - 80}" height="46" rx="10" fill="#0d1527" stroke="#a78bfa" stroke-dasharray="4 4"/>
+      <text x="${box.x + box.w / 2}" y="${sy + 20}" fill="#e8edf7" text-anchor="middle" font-size="12" font-weight="600">Shared cluster disks</text>
+      <text x="${box.x + box.w / 2}" y="${sy + 36}" fill="#9aa8c3" text-anchor="middle" font-size="11">attached to ${esc(f.OwnerNode)} for ${esc(f.FCI)}</text>
+`;
+    under += `<path d="M${box.x + box.w / 2},${sy} L${box.x + box.w / 2},${box.y + box.h}" stroke="#a78bfa" stroke-width="1.2" class="march slow"/>`;
+  }
+  return s.replace('<!--UNDER-->', under) + '</svg>';
+}
+
+render();
+refresh(true);
+</script>
+</body>
+</html>
