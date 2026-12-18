@@ -202,13 +202,76 @@ main.fit{height:calc(100vh - 66px);overflow:auto;display:flex;flex-direction:col
 .spinning{animation:sp 1s linear infinite;display:inline-block}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--ag);border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-1px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.hamb,.sidex,#fab,#sideBack,.swipe{display:none}
+.brand b .cc{color:inherit;font-size:inherit}
+.grid2>*,.vlist>*,.lgrid>*,.secgrid>*,.g4>*,.rbody,.ckl>*{min-width:0}
+@media(max-width:820px){
+  html,body{font-size:14px}
+  .hamb{display:inline-block;font-size:17px;padding:4px 10px;flex:none}
+  .top{height:56px;padding:8px 10px;gap:8px}
+  .brand{gap:8px;min-width:0;flex:1}.brand .cc,.brand span{display:none}.brand b{font-size:14.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logo{width:32px;height:32px;font-size:11px;border-radius:8px;flex:none}
+  .brand>div{min-width:0;overflow:hidden}
+  .live{gap:6px;font-size:12px;flex:none}.live .clk,#updated,#liveTxt{display:none}.live .dot{margin-right:0}
+  .live .btn.small{padding:4px 8px}
+  .wrap{min-height:calc(100dvh - 56px)}
+  .side{position:fixed;top:0;left:0;bottom:0;height:100dvh;width:min(310px,86vw);z-index:70;transform:translateX(-105%);transition:transform .22s ease;box-shadow:8px 0 30px rgba(0,0,0,.5);padding-top:14px}
+  body.sideopen .side{transform:none}
+  #sideBack{position:fixed;inset:0;background:rgba(3,7,18,.6);z-index:65}
+  body.sideopen #sideBack{display:block}
+  .sidex{display:block;position:absolute;top:8px;right:10px;padding:2px 10px;font-size:16px}
+  main,main.home{padding:12px}
+  main.fit{height:auto;overflow:visible;padding:12px}
+  .land .hero h1,.hero h1{font-size:21px}
+  .add{flex-direction:column}
+  .lcard{padding:12px 14px}
+  .login{margin:5vh 4px;padding:22px 18px}
+  .one{padding:14px 14px;border-radius:12px}
+  .onehead .nm{font-size:20px}.onehead .cnt{gap:14px;flex-wrap:wrap}.onehead .cnt b{font-size:20px}
+  .onefoot{flex-wrap:wrap;gap:8px}.onefoot .btn{min-width:0;flex:1 1 100%}
+  .g4 .line .k,.line .k{min-width:96px}
+  .kv{grid-template-columns:92px 1fr}
+  .dtitle{font-size:20px}.dstatus{font-size:15.5px}.dstatus small{display:block;margin:2px 0 0}
+  .panel{padding:14px 13px;border-left-width:4px;border-radius:12px}
+  .panel h2{font-size:18px}
+  details.panel>summary,details.banner>summary{align-items:flex-start}
+  details.panel>summary:after,details.banner>summary:after{padding:4px 9px;font-size:11.5px}
+  .banner{padding:14px}.banner h2{font-size:18px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .search{min-width:0;width:100%}
+  .tw{max-height:420px;-webkit-overflow-scrolling:touch}
+  th,td{padding:7px 8px}
+  .tw:has(table.rt){border:none;border-radius:0;max-height:560px}
+  table.rt,table.rt tbody,table.rt tr,table.rt td{display:block;width:100%}
+  table.rt thead{display:none}
+  table.rt tr{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:7px 11px;background:var(--panel2)}
+  table.rt tr:last-child{margin-bottom:0}
+  table.rt td{display:flow-root;border:none;padding:3px 0 3px 112px;overflow-wrap:anywhere;white-space:normal!important}
+  table.rt td:before{content:attr(data-l);float:left;width:102px;margin-left:-112px;padding-top:1px;color:var(--muted);font-size:11.5px;line-height:1.35}
+  table.rt td:empty{display:none}
+  tbody tr:hover td{background:none}
+  table{font-size:12.5px}
+  .archwrap svg{min-width:820px;max-width:none!important}
+  .swipe{display:block;font-size:11.5px;color:var(--muted);margin:6px 0 0}
+  .prow{flex-wrap:wrap;margin:0 0 10px}.prow .btn{flex:1 1 auto}
+  .rstep{gap:10px}.rnum{width:26px;height:26px;font-size:12px}
+  .code pre{font-size:11.5px}
+  .ckl{grid-template-columns:1fr}
+  .modal .box{width:min(380px,92vw);padding:18px}
+  .vitem{padding:10px}
+  body.isdetail #fab{display:block;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;background:linear-gradient(135deg,#14b8a6,#2563eb);color:#fff;border:none;border-radius:24px;padding:11px 18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #navmenu.sheet{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-height:72dvh;border-radius:16px 16px 0 0;padding:10px 10px calc(14px + env(safe-area-inset-bottom));z-index:75}
+  #navmenu a{padding:11px 12px;font-size:14px}
+  .panel,details.banner,.tiles{scroll-margin-top:66px}
+}
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="brand" onclick="go(null)"><div class="logo">SQL</div><div><b>Upgrade Readiness Command Center</b><span>SQL IT Tech Solutions &middot; read-only assessment</span></div></div>
+  <button class="btn small hamb" onclick="toggleSide()" aria-label="Servers and menu">&#9776;</button>
+  <div class="brand" onclick="go(null)"><div class="logo">SQL</div><div><b>Upgrade Readiness<span class="cc"> Command Center</span></b><span>SQL IT Tech Solutions &middot; read-only assessment</span></div></div>
   <div class="live">
-    <span><span class="dot" id="dot"></span><span id="liveTxt">Live</span> &middot; <span id="clock"></span></span>
+    <span><span class="dot" id="dot"></span><span id="liveTxt">Live</span><span class="clk"> &middot; <span id="clock"></span></span></span>
     <span id="updated"></span>
     <button class="btn small" id="pauseBtn" onclick="togglePause()">Pause</button>
     <button class="btn small" id="refreshBtn" onclick="manualRefresh()" title="Pull the latest results now">&#x21bb; Refresh</button>
@@ -216,8 +279,10 @@ main.fit{height:calc(100vh - 66px);overflow:auto;display:flex;flex-direction:col
 </div>
 <div class="wrap">
   <aside class="side" id="side"></aside>
+  <div id="sideBack" onclick="toggleSide(false)"></div>
   <main id="main"></main>
 </div>
+<button id="fab" onclick="navShow(null)">&#9776; Sections</button>
 <script src="demo-api.js"></script>
 <script>
 // =============================================================================== helpers
@@ -267,13 +332,14 @@ function table(el, rows, cols, opts = {}){
     let r = rows.slice();
     if (sortCol) r.sort((a, b) => { let x = a[sortCol], y = b[sortCol]; if (sortCol === 'Severity'){ x = sevRank[x]; y = sevRank[y]; }
       return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1); });
-    let h = '<div class="tw"><table><thead><tr>' + cols.map(c => `<th data-c="${c}">${(opts.head && opts.head[c]) || HEAD[c] || c}</th>`).join('') + '</tr></thead><tbody>';
+    let h = '<div class="tw"><table class="rt"><thead><tr>' + cols.map(c => `<th data-c="${c}">${(opts.head && opts.head[c]) || HEAD[c] || c}</th>`).join('') + '</tr></thead><tbody>';
+    const lab = c => esc(String((opts.head && opts.head[c]) || HEAD[c] || c).replace(/<[^>]*>/g, ''));
     for (const row of r) h += '<tr>' + cols.map(c => {
-      const v = row[c];
-      if (c === 'Severity') return `<td><span class="sev ${esc(v)}">${esc(v)}</span></td>`;
-      if (c === 'Verdict') return `<td class="verdict ${vClass(v)}">${esc(v)}</td>`;
-      if (opts.cell && opts.cell[c]) return `<td>${opts.cell[c](v, row)}</td>`;
-      return `<td>${fmt(v)}</td>`; }).join('') + '</tr>';
+      const v = row[c], L = ` data-l="${lab(c)}"`;
+      if (c === 'Severity') return `<td${L}><span class="sev ${esc(v)}">${esc(v)}</span></td>`;
+      if (c === 'Verdict') return `<td${L} class="verdict ${vClass(v)}">${esc(v)}</td>`;
+      if (opts.cell && opts.cell[c]) return `<td${L}>${opts.cell[c](v, row)}</td>`;
+      return `<td${L}>${fmt(v)}</td>`; }).join('') + '</tr>';
     el.innerHTML = h + '</tbody></table></div>';
     el.querySelectorAll('th').forEach(th => th.onclick = () => { const c = th.dataset.c; asc = sortCol === c ? !asc : true; sortCol = c; draw(); });
   };
@@ -303,7 +369,10 @@ function togglePause(){
   document.getElementById('liveTxt').textContent = S.paused ? 'Paused' : 'Live';
   if (!S.paused) refresh(true);
 }
+function toggleSide(force){ document.body.classList.toggle('sideopen', force === undefined ? !document.body.classList.contains('sideopen') : !!force); }
+const isMobile = () => window.matchMedia('(max-width:820px)').matches;
 function go(name, view){
+  toggleSide(false);
   S.selected = name; S.view = name ? (view || 'card') : 'home'; S.data = null;
   try { name ? sessionStorage.setItem('sel', name) : sessionStorage.removeItem('sel'); sessionStorage.setItem('view', S.view); } catch(e){}
   render(); refresh(true);
@@ -420,7 +489,7 @@ function verdictText(t){
 function render(){
   const side = document.getElementById('side');
   if (S.authed === false){
-    side.style.display = 'none'; document.getElementById('main').classList.remove('fit');
+    side.style.display = 'none'; document.body.classList.remove('isdetail', 'sideopen'); document.getElementById('main').classList.remove('fit');
     document.getElementById('main').innerHTML = `<div class="login"><div class="logo" style="margin-bottom:14px">SQL</div>
       <h1>Sign in</h1><p>Use your domain account. Access is limited to the assessment group. Your password is checked against Active Directory and never stored.</p>
       <label>User name</label><input id="lu" placeholder="e.g. LAB\\assess.demo" autocomplete="username" value="${esc((() => { try { return localStorage.getItem('lastUser') || ''; } catch(e){ return ''; } })())}">
@@ -435,6 +504,7 @@ function render(){
     return;
   }
   side.style.display = '';
+  document.body.classList.toggle('isdetail', !!S.selected && S.view === 'detail');
   renderSide();
   const m = document.getElementById('main');
   m.classList.toggle('fit', !!S.selected && S.view === 'card');
@@ -458,14 +528,20 @@ function navShow(anchor){
   clearTimeout(navTimer);
   let m = document.getElementById('navmenu');
   if (!m){ m = document.createElement('div'); m.id = 'navmenu'; m.onmouseenter = () => clearTimeout(navTimer); m.onmouseleave = navHideSoon; document.body.appendChild(m); }
-  m.innerHTML = NAV.map(([g, items]) => `<h6>${g}</h6>` + items.filter(([, id]) => document.getElementById(id))
+  const sheet = !anchor || isMobile();
+  m.innerHTML = (sheet ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 8px 4px"><b style="font-size:14px">Jump to a section</b><button class="btn small" onclick="navClose()">Close</button></div>` : '')
+    + NAV.map(([g, items]) => `<h6>${g}</h6>` + items.filter(([, id]) => document.getElementById(id))
       .map(([label, id, col]) => `<a onclick="navGo('${id}')"><span>${label}</span><i style="background:${col}"></i></a>`).join('')).join('');
+  m.classList.toggle('sheet', sheet);
+  if (sheet){ toggleSide(false); m.style.left = m.style.top = ''; m.classList.add('show'); return; }
   const r = anchor.getBoundingClientRect();
   m.style.left = (r.right + 10) + 'px';
   m.style.top = Math.max(76, Math.min(r.top, window.innerHeight - Math.min(m.scrollHeight, window.innerHeight - 90) - 12)) + 'px';
   m.classList.add('show');
 }
-function navHideSoon(){ clearTimeout(navTimer); navTimer = setTimeout(() => { const m = document.getElementById('navmenu'); if (m) m.classList.remove('show'); }, 350); }
+function navClose(){ const m = document.getElementById('navmenu'); if (m) m.classList.remove('show'); }
+document.addEventListener('click', e => { const m = document.getElementById('navmenu'); if (m && m.classList.contains('sheet') && m.classList.contains('show') && !m.contains(e.target) && !e.target.closest('#fab, .jump, .inst')) navClose(); });
+function navHideSoon(){ if (isMobile()) return;  clearTimeout(navTimer); navTimer = setTimeout(() => { const m = document.getElementById('navmenu'); if (m) m.classList.remove('show'); }, 350); }
 let showFindings = () => navGo('findings');
 // ---- print: open the chosen sections as a clean, light document and print it (or save as PDF)
 function printSecs(ids, pack){
@@ -523,7 +599,7 @@ function navGo(id){
 }
 function renderSide(){
   const s = document.getElementById('side');
-  let h = `<h4>Servers</h4>`;
+  let h = `<button class="btn small sidex" onclick="toggleSide(false)" aria-label="Close">&#x2715;</button><h4>Servers</h4>`;
   h += showAdd ? `<div class="addbox"><input id="seed" name="urcc-seed-${Date.now()}" placeholder="Server name, e.g. SQL01" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')addTarget()">
       <div class="row"><button class="btn small primary" onclick="addTarget()">Add</button><button class="btn small" onclick="toggleAdd()">Cancel</button></div>
       <div class="err" id="addErr" style="margin:0;font-size:12px"></div></div>`
@@ -532,14 +608,14 @@ function renderSide(){
   for (const t of S.targets){
     const busy = t.State === 'Collecting' || t.State === 'Queued';
     const nav = S.selected === t.Name && S.view === 'detail';
-    h += `<div class="tgt ${S.selected === t.Name ? 'on' : ''}" ${nav ? 'onmouseenter="navShow(this)" onmouseleave="navHideSoon()"' : ''}>
+    h += `<div class="tgt ${S.selected === t.Name ? 'on' : ''}" ${nav ? 'onmouseenter="if(!isMobile())navShow(this)" onmouseleave="navHideSoon()"' : ''}>
       <b style="cursor:pointer" title="Show the summary" onclick="go('${jsq(t.Name)}', 'card')"><span class="vd ${t.Complete ? vClass(t.Verdict) : 'x'}" style="display:inline-block;margin-right:6px"></span>${esc(t.Name)}</b>
       <small>${t.ClusterName ? 'Cluster ' + esc(t.ClusterName) : t.Complete ? 'Standalone' : 'Not assessed yet'}</small>
       ${busy ? `<div class="prog"><i style="width:${Math.max(8, (t.Progress || 0) / STEPS * 100)}%"></i></div><small>Step ${Math.min(STEPS, (t.Progress || 0) + 1)} of ${STEPS}: ${esc(t.Step || 'discovery')}</small>` : ''}
       <div class="acts"><small>${t.LastCollected ? 'Assessed ' + ago(t.LastCollected) : ''}</small>
         <button class="btn small ${t.LastCollected ? '' : 'primary'}" ${busy ? 'disabled' : ''} onclick="openAssess('${jsq(t.Name)}')">${busy ? 'Assessing...' : 'Assess'}</button></div>
       ${nav ? `<span class="jump" onclick="navShow(this.closest('.tgt'))">Jump to a section &#x25B8;</span>` : ''}</div>`;
-    if (S.selected === t.Name && S.view === 'detail' && S.data) for (const r of arr(S.data.Readiness)) h += `<div class="inst" style="cursor:pointer" onmouseenter="navShow(this)" onmouseleave="navHideSoon()"><span class="vd ${vClass(r.Verdict)}"></span>${esc(r.Instance)}</div>`;
+    if (S.selected === t.Name && S.view === 'detail' && S.data) for (const r of arr(S.data.Readiness)) h += `<div class="inst" style="cursor:pointer" onclick="if(isMobile())navShow(null)" onmouseenter="if(!isMobile())navShow(this)" onmouseleave="navHideSoon()"><span class="vd ${vClass(r.Verdict)}"></span>${esc(r.Instance)}</div>`;
   }
   h += `<div class="grow"></div>
     <div class="note"><b style="color:var(--text)">Read-only.</b> Nothing is changed on the servers and no passwords are collected.
@@ -821,10 +897,10 @@ function renderPlan(D){
       ${repl.length ? `<div><span class="muted">&#x25CB;</span> Replication: ${up ? `upgrade in this order: <b>distributor</b> ${esc(dist.join(', ') || '-')} first, then <b>publisher</b> ${esc(pub.join(', ') || '-')}, then <b>subscriber</b> ${esc(sub.join(', ') || '-')}` : 'check every agent is running and latency is low before and after each server'}</div>` : ''}
     </div>
     <div class="sub">Rolling order (computed from what runs where today)</div>
-    <div class="tw"><table><thead><tr><th style="width:44px">#</th><th>Server</th><th>What to do</th><th>Client impact</th><th>Time</th><th>If it goes wrong: rollback</th><th>Rollback time</th></tr></thead><tbody>`;
+    <div class="tw"><table class="rt"><thead><tr><th style="width:44px">#</th><th>Server</th><th>What to do</th><th>Client impact</th><th>Time</th><th>If it goes wrong: rollback</th><th>Rollback time</th></tr></thead><tbody>`;
   P.steps.forEach((s, i) => {
-    h += `<tr${s.pnr ? ' style="background:rgba(240,82,82,.08)"' : ''}><td><span class="stepn ${s.kind}">${icon[s.kind]}</span> ${i + 1}</td><td><b>${esc(s.node)}</b></td><td>${s.what}${s.pnr ? '<div class="bad" style="font-weight:600;margin-top:4px">Point of no return: once the databases open on SQL Server 2022, they cannot go back to 2017.</div>' : ''}</td>
-      <td>${s.impact}</td><td style="white-space:nowrap">${fmin(s.time)}</td><td>${s.rb || '<span class="muted">-</span>'}</td><td style="white-space:nowrap">${esc(s.rbTime) || '<span class="muted">-</span>'}</td></tr>`;
+    h += `<tr${s.pnr ? ' style="background:rgba(240,82,82,.08)"' : ''}><td data-l="Step"><span class="stepn ${s.kind}">${icon[s.kind]}</span> ${i + 1}</td><td data-l="Server"><b>${esc(s.node)}</b></td><td data-l="What to do">${s.what}${s.pnr ? '<div class="bad" style="font-weight:600;margin-top:4px">Point of no return: once the databases open on SQL Server 2022, they cannot go back to 2017.</div>' : ''}</td>
+      <td data-l="Client impact">${s.impact}</td><td data-l="Time" style="white-space:nowrap">${fmin(s.time)}</td><td data-l="Rollback">${s.rb || '<span class="muted">-</span>'}</td><td data-l="Rollback time" style="white-space:nowrap">${esc(s.rbTime) || '<span class="muted">-</span>'}</td></tr>`;
   });
   h += `</tbody></table></div>
     <div class="sub">Rollback summary</div>
@@ -1396,7 +1472,7 @@ function detailHtml(D){
     ${top ? `<ul>${top}</ul>` : ''}</details>`;
 
   return head + `<details class="panel" open><summary><h2>Architecture</h2></summary><p class="why">What is installed where, who is active, and how data flows. Solid boxes are running; dashed boxes are standby copies that can take over.</p>
-    <div class="archwrap" id="arch"></div>
+    <div class="archwrap" id="arch"></div><div class="swipe">Swipe sideways to see the whole diagram.</div>
     <div class="legend"><span><i style="background:var(--ag)"></i>Availability group data flow (primary to secondary)</span>
       <span><i style="background:var(--fci)"></i>Clustered instance (FCI): runs on one server at a time</span>
       <span><i style="background:var(--repl)"></i>Replication</span><span><i style="background:#64748b"></i>Client connection point</span></div></details>
