@@ -197,6 +197,7 @@ main.fit{height:calc(100vh - 66px);overflow:auto;display:flex;flex-direction:col
 .tile.click{cursor:pointer;transition:border-color .15s,transform .15s}.tile.click:hover{border-color:var(--accent);transform:translateY(-1px)}
 @keyframes flash{0%{box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}.panel.flash{animation:flash 1.6s ease-out}
 #findings td .btn{white-space:nowrap}
+.prow{display:flex;gap:8px;justify-content:flex-end;margin:-6px 0 10px}
 .bigprog{max-width:520px;margin:30px auto;text-align:center;color:var(--muted)}.bigprog .prog{height:8px;margin:12px 0}
 .spinning{animation:sp 1s linear infinite;display:inline-block}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--ag);border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-1px;margin-right:6px}
@@ -466,6 +467,53 @@ function navShow(anchor){
 }
 function navHideSoon(){ clearTimeout(navTimer); navTimer = setTimeout(() => { const m = document.getElementById('navmenu'); if (m) m.classList.remove('show'); }, 350); }
 let showFindings = () => navGo('findings');
+// ---- print: open the chosen sections as a clean, light document and print it (or save as PDF)
+function printSecs(ids, pack){
+  const D = S.data || {}, sum = D.Summary || {};
+  const mode = planMode === 'upgrade' ? 'Version upgrade (for example SQL Server 2017 to 2022)' : 'Cumulative or security update (same version)';
+  const parts = ids.map(id => {
+    const el = document.getElementById(id); if (!el) return '';
+    const sec = el.closest('details.panel') || el.closest('.panel');
+    const title = sec ? (sec.querySelector('h2') || {}).textContent : id;
+    const why = sec ? (sec.querySelector('p.why') || {}).innerHTML || '' : '';
+    const c = el.cloneNode(true);
+    c.querySelectorAll('button, .chips .search').forEach(b => b.remove());
+    c.querySelectorAll('.chip:not(.on)').forEach(b => b.remove());
+    c.querySelectorAll('input[type=checkbox]').forEach(x => { const sp = document.createElement('span'); sp.className = 'box'; sp.textContent = x.checked ? '\u2611' : '\u2610'; x.replaceWith(sp); });
+    return `<section><h2>${esc(title)}</h2>${why ? `<p class="why">${why}</p>` : ''}${c.innerHTML}</section>`;
+  }).join('');
+  const w = window.open('', '_blank');
+  if (!w){ alert('Allow pop-ups for this page to print.'); return; }
+  const name = esc(D.Name || S.selected || '');
+  w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${pack ? 'Change pack' : 'Runbook'} - ${name}</title><style>
+  body{font:12.5px/1.5 "Segoe UI",Arial,sans-serif;color:#111;margin:24px 32px}
+  h1{font-size:21px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 6px;padding-top:10px;border-top:2px solid #0e7490;color:#0e7490}
+  .meta{color:#555;margin:2px 0}.why{color:#444}.rintro{color:#555;font-style:italic}
+  .rstep{display:flex;gap:12px;padding:10px 0;border-top:1px solid #ddd;break-inside:avoid}
+  .rnum{flex:none;width:24px;height:24px;border-radius:50%;background:#0e7490;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+  .rtitle{font-weight:700;font-size:13.5px}.ron{color:#0e7490;font-size:12px}.rexp{margin-top:4px}.rexp b{color:#15803d}
+  .code{margin-top:6px;border:1px solid #ccc;border-radius:6px;break-inside:avoid}.codeh{background:#f1f4f9;padding:3px 8px;font-size:11px;color:#555}
+  pre{margin:0;padding:8px 10px;font:11px/1.45 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word;background:#fafbfc}
+  table{border-collapse:collapse;width:100%;font-size:11.5px;margin:6px 0}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f1f4f9}
+  .tw{max-height:none!important;overflow:visible!important;border:0}
+  .tiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.tile{border:1px solid #ccc;border-radius:6px;padding:6px 10px;min-width:140px}.tile .v{font-weight:700;font-size:15px}.tile .l{font-size:11px;color:#555}
+  .ckl{columns:2;column-gap:24px}.ckl div{break-inside:avoid;margin:2px 0}.ok{color:#15803d}.bad{color:#b91c1c}.warnc{color:#b45309}.muted{color:#666}
+  .vitem{display:flex;gap:8px;padding:6px 0;border-top:1px solid #eee;break-inside:avoid}.box{font-size:15px;line-height:1}
+  .stepn{display:inline-block;width:18px;text-align:center}.sub{font-weight:700;margin:12px 0 4px;color:#333;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+  .chip{display:inline-block;border:1px solid #0e7490;border-radius:12px;padding:1px 8px;font-size:11px;margin-right:6px}
+  .sign{margin-top:30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}.sign div{border-top:1px solid #333;padding-top:4px;font-size:11px;color:#555}
+  @page{margin:14mm}@media print{.noprint{display:none}}
+  </style></head><body>
+  <div class="noprint" style="text-align:right;margin-bottom:8px"><button onclick="print()" style="font:inherit;padding:6px 14px">Print / Save as PDF</button></div>
+  <h1>${pack ? 'Change pack' : esc(ids.length === 1 ? (document.getElementById(ids[0]).closest('.panel') || {}).querySelector('h2').textContent : 'Plan')}: ${name}</h1>
+  <p class="meta">Change: <b>${esc(mode)}</b> &middot; Cluster: ${esc(sum.ClusterName || '-')} &middot; Verdict at print time: <b>${esc(sum.Verdict || '-')}</b> (${esc(sum.High == null ? '?' : sum.High)} must fix, ${esc(sum.Medium == null ? '?' : sum.Medium)} warnings${sum.Waived ? ', ' + esc(sum.Waived) + ' waived' : ''})</p>
+  <p class="meta">Last assessed: ${esc(fdate(D.LastCollected))} &middot; Printed: ${esc(fdate(new Date()))} by ${esc((S.me || {}).User || '')} &middot; Upgrade Readiness Command Center, SQL-IT-Tech Solutions</p>
+  ${parts}
+  ${pack ? '<div class="sign"><div>Prepared by / date</div><div>Reviewed by (DBA lead) / date</div><div>Approved by (change board) / date</div></div>' : ''}
+  </body></html>`);
+  w.document.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch(e){} }, 400);
+}
 function navGo(id){
   const el = document.getElementById(id); if (!el) return;
   const sec = el.id === 'verdictBanner' || el.id === 'tiles' ? el : (el.closest('details.panel') || el.closest('.panel') || el);
@@ -1396,13 +1444,13 @@ function detailHtml(D){
     <div class="sub">Encryption: connection settings per instance</div><div id="encinst"></div>
     <div class="sub">Who is connected encrypted and who is not, right now</div><div id="encconn"></div>
     <div class="grid2"><div><div class="sub">Transparent Data Encryption (TDE)</div><div id="tde"></div></div><div><div class="sub">Certificates in master</div><div id="certs"></div></div></div></details>
-  <div class="panel"><h2>Patch plan and rollback</h2><p class="why">A rolling plan built from what runs where today: servers with nothing active go first, workloads move to an already-patched server before its old one is patched, and every step has its rollback and timing. Times are planning estimates; replace them with your own measured timings.</p><div id="plan"></div></div>
-  <details class="panel violet" open><summary><h2>Step-by-step runbook</h2></summary><p class="why">Every step of the change in order, with the exact command, where to run it and what you should see. Follows the change type chosen in the patch plan.</p><div id="runbook"></div></details>
-  <details class="panel green" open><summary><h2>Validation checklist: is everything working?</h2></summary><p class="why">Run after every server and again at the end. Each line has the check to run.</p><div id="validation"></div></details>
-  <details class="panel green" open><summary><h2>Regression testing plan</h2></summary><p class="why">How to prove nothing got slower: the pass/fail rule, the baseline, testing before production, daily checks after the change, the move to the new compatibility level and sign-off. Follows the change type chosen in the patch plan.</p><div id="regression"></div></details>
-  <details class="panel red" open><summary><h2>Last resort: rebuild and restore</h2></summary><p class="why">If the change fails and cannot be undone: rebuild a server on the old version, restore the system databases and then the user databases, and bring the AG and listener back under the same names.</p><div id="lastresort"></div></details>
-  <details class="panel violet" open><summary><h2>Encryption plan for SQL Server 2022: when, how and rollback</h2></summary><p class="why">Connection encryption (TLS, Force Encryption, Strict Encryption) as a separate change after the upgrade, plus the certificates and keys a restore depends on.</p><div id="encplan"></div></details>
-  <details class="panel amber" open><summary><h2>Emergency: the cluster lost quorum</h2></summary><p class="why">What to do if too many servers or the witness go offline and the cluster stops, during the change or at any other time: recognise it, force the cluster back up safely, bring the AG and FCI online, rejoin the other servers and fix the witness.</p><div id="quorum"></div></details>`;
+  <div class="panel"><h2>Patch plan and rollback</h2><p class="why">A rolling plan built from what runs where today: servers with nothing active go first, workloads move to an already-patched server before its old one is patched, and every step has its rollback and timing. Times are planning estimates; replace them with your own measured timings.</p><div class="prow"><button class="btn small" onclick="printSecs(['plan'])">&#x1F5A8; Print / Save as PDF</button><button class="btn small primary" onclick="printSecs(['plan','runbook','validation','regression','lastresort','encplan','quorum'], true)">&#x1F5A8; Print the full change pack</button></div><div id="plan"></div></div>
+  <details class="panel violet" open><summary><h2>Step-by-step runbook</h2></summary><p class="why">Every step of the change in order, with the exact command, where to run it and what you should see. Follows the change type chosen in the patch plan.</p><div class="prow"><button class="btn small " onclick="printSecs(['runbook'])">&#x1F5A8; Print / Save as PDF</button></div><div id="runbook"></div></details>
+  <details class="panel green" open><summary><h2>Validation checklist: is everything working?</h2></summary><p class="why">Run after every server and again at the end. Each line has the check to run.</p><div class="prow"><button class="btn small " onclick="printSecs(['validation'])">&#x1F5A8; Print / Save as PDF</button></div><div id="validation"></div></details>
+  <details class="panel green" open><summary><h2>Regression testing plan</h2></summary><p class="why">How to prove nothing got slower: the pass/fail rule, the baseline, testing before production, daily checks after the change, the move to the new compatibility level and sign-off. Follows the change type chosen in the patch plan.</p><div class="prow"><button class="btn small " onclick="printSecs(['regression'])">&#x1F5A8; Print / Save as PDF</button></div><div id="regression"></div></details>
+  <details class="panel red" open><summary><h2>Last resort: rebuild and restore</h2></summary><p class="why">If the change fails and cannot be undone: rebuild a server on the old version, restore the system databases and then the user databases, and bring the AG and listener back under the same names.</p><div class="prow"><button class="btn small " onclick="printSecs(['lastresort'])">&#x1F5A8; Print / Save as PDF</button></div><div id="lastresort"></div></details>
+  <details class="panel violet" open><summary><h2>Encryption plan for SQL Server 2022: when, how and rollback</h2></summary><p class="why">Connection encryption (TLS, Force Encryption, Strict Encryption) as a separate change after the upgrade, plus the certificates and keys a restore depends on.</p><div class="prow"><button class="btn small " onclick="printSecs(['encplan'])">&#x1F5A8; Print / Save as PDF</button></div><div id="encplan"></div></details>
+  <details class="panel amber" open><summary><h2>Emergency: the cluster lost quorum</h2></summary><p class="why">What to do if too many servers or the witness go offline and the cluster stops, during the change or at any other time: recognise it, force the cluster back up safely, bring the AG and FCI online, rejoin the other servers and fix the witness.</p><div class="prow"><button class="btn small " onclick="printSecs(['quorum'])">&#x1F5A8; Print / Save as PDF</button></div><div id="quorum"></div></details>`;
 }
 
 function afterDetail(D){
