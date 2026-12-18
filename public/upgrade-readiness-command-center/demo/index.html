@@ -444,27 +444,28 @@ async function addTarget(){
   try { await api('POST', '/api/targets', { seed, assess: false }); inp.value = ''; showAdd = false; await refresh(true); }
   catch(e){ err.textContent = e.message; inp.select(); }
 }
-let WV = [], WVR = [];
+let WV = [], WVR = [], WV_CUR = null;   // WV_CUR: the finding the open Won't fix dialog is for (the list is rebuilt on every refresh)
 function askWaive(name, i){
-  const f = WV[i]; if (!f) return;
+  const f = WV[i]; if (!f) return; WV_CUR = Object.assign({}, f);
   const d = document.createElement('div'); d.className = 'modal'; d.id = 'modal';
   d.innerHTML = `<div class="box" style="width:520px"><h3>Won't fix this finding</h3>
     <p><span class="sev ${esc(f.Severity)}">${esc(f.Severity)}</span> <b>${esc(f.Target)}</b>: ${esc(f.Message)}</p>
     <label class="muted" style="font-size:12px">Why? This goes into the waiver report with your name and the time.</label>
     <textarea id="wvReason" rows="4" style="width:100%;margin:6px 0 4px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px;font:inherit" placeholder="e.g. Lab server: memory overcommit accepted; only one instance runs at a time. Approved by the change board."></textarea>
     <div class="err" id="wvErr" style="margin:0 0 8px;font-size:12px"></div>
-    <div class="row" style="flex-wrap:nowrap"><button class="btn primary" style="flex:1" onclick="doWaive('${jsq(name)}', ${i})">Record and remove from the verdict</button><button class="btn" style="flex:1" onclick="closeModal()">Cancel</button></div></div>`;
+    <div class="row" style="flex-wrap:nowrap"><button class="btn primary" style="flex:1" onclick="doWaive('${jsq(name)}')">Record and remove from the verdict</button><button class="btn" style="flex:1" onclick="closeModal()">Cancel</button></div></div>`;
   d.onclick = e => { if (e.target === d) closeModal(); };
   document.body.appendChild(d); setTimeout(() => document.getElementById('wvReason').focus(), 0);
 }
-async function doWaive(name, i){
-  const f = WV[i], r = document.getElementById('wvReason').value.trim(), e = document.getElementById('wvErr');
+async function doWaive(name){
+  const f = WV_CUR, r = document.getElementById('wvReason').value.trim(), e = document.getElementById('wvErr');
+  if (!f || !f.Key){ e.textContent = 'This finding is no longer listed. Close this and click Won\'t fix again.'; return; }
   if (r.length < 5){ e.textContent = 'Give a reason; it goes into the report.'; return; }
-  try { await api('POST', '/api/waive?name=' + encodeURIComponent(name), { key: f.Key, reason: r }); closeModal(); await refresh(true); }
+  try { await api('POST', '/api/waive?name=' + encodeURIComponent(name), { key: f.Key, reason: r }); WV_CUR = null; closeModal(); await refresh(true); }
   catch(x){ e.textContent = x.message; }
 }
 async function undoWaive(name, i){
-  const w = WV[i]; if (!w || !confirm('Put this finding back into the verdict?')) return;
+  const w = WV[i] && Object.assign({}, WV[i]); if (!w || !confirm('Put this finding back into the verdict?')) return;
   try { await api('DELETE', '/api/waive?name=' + encodeURIComponent(name) + '&key=' + encodeURIComponent(w.Key)); await refresh(true); } catch(x){ alert(x.message); }
 }
 function downloadWaivers(){
