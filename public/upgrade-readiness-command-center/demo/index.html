@@ -203,6 +203,13 @@ main.fit{height:calc(100vh - 66px);overflow:auto;display:flex;flex-direction:col
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--ag);border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-1px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .hamb,.sidex,#fab,#sideBack,.swipe{display:none}
+#beforeafter .banner h2.verdict.n{color:var(--high)}#beforeafter .banner h2.verdict.w{color:var(--med)}#beforeafter .banner h2.verdict.r{color:var(--ok)}
+details.bas{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--panel2)}
+details.bas>summary{cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap}details.bas>summary::-webkit-details-marker{display:none}
+details.bas[open]>summary{margin-bottom:8px}details.bas2{margin-top:8px}details.bas2>summary{cursor:pointer;font-size:12.5px}
+.bast{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:1px 8px;border:1px solid;white-space:nowrap}
+.bast.same,.bast.updated,.bast.better{color:var(--ok);border-color:rgba(49,196,141,.45)}.bast.moved,.bast.changed{color:var(--med);border-color:rgba(245,165,36,.5)}
+.bast.worse,.bast.missing{color:#ff8a8a;border-color:var(--high)}.bast.new{color:#8db6ff;border-color:rgba(79,143,247,.5)}
 .brand b .cc{color:inherit;font-size:inherit}
 .grid2>*,.vlist>*,.lgrid>*,.secgrid>*,.g4>*,.rbody,.ckl>*{min-width:0}
 @media(max-width:820px){
@@ -518,7 +525,7 @@ const NAV = [
   ['See what you have', [['Architecture', 'arch', 'var(--ag)'], ['Verdict', 'verdictBanner', 'var(--high)'], ['Summary tiles', 'tiles', 'var(--muted)'], ['Readiness per instance', 'ready', 'var(--ok)'],
     ['What to fix or review', 'findings', 'var(--ag)'], ['Servers and instances', 'instances', 'var(--ag)'], ['High availability', 'fcis', 'var(--ag)'], ['Databases, backups, restore times', 'dbs', 'var(--ag)'],
     ['What touches these servers', 'replroles', 'var(--ag)'], ['Logs and cluster validation', 'errlog', 'var(--ag)'], ['Configuration, services, encryption', 'config', 'var(--ag)']]],
-  ['Plan the change', [['Patch plan and rollback', 'plan', 'var(--ag)'], ['Step-by-step runbook', 'runbook', 'var(--fci)'], ['Validation checklist', 'validation', 'var(--ok)'],
+  ['Plan the change', [['Patch plan and rollback', 'plan', 'var(--ag)'], ['Step-by-step runbook', 'runbook', 'var(--fci)'], ['Validation checklist', 'validation', 'var(--ok)'], ['Before and after validation', 'beforeafter', 'var(--ok)'],
     ['Regression testing plan', 'regression', 'var(--ok)'], ['Encryption plan', 'encplan', 'var(--fci)']]],
   ['When things go wrong', [['Last resort: rebuild and restore', 'lastresort', 'var(--high)'], ['Emergency: lost quorum', 'quorum', 'var(--med)']]]
 ];
@@ -553,7 +560,9 @@ function printSecs(ids, pack){
     const title = sec ? (sec.querySelector('h2') || {}).textContent : id;
     const why = sec ? (sec.querySelector('p.why') || {}).innerHTML || '' : '';
     const c = el.cloneNode(true);
-    c.querySelectorAll('button, .chips .search').forEach(b => b.remove());
+    c.querySelectorAll('button, select, .chips .search').forEach(b => b.remove());
+    c.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+    c.querySelectorAll('[data-l]').forEach(d => d.removeAttribute('data-l'));
     c.querySelectorAll('.chip:not(.on)').forEach(b => b.remove());
     c.querySelectorAll('input[type=checkbox]').forEach(x => { const sp = document.createElement('span'); sp.className = 'box'; sp.textContent = x.checked ? '\u2611' : '\u2610'; x.replaceWith(sp); });
     return `<section><h2>${esc(title)}</h2>${why ? `<p class="why">${why}</p>` : ''}${c.innerHTML}</section>`;
@@ -577,6 +586,8 @@ function printSecs(ids, pack){
   .vitem{display:flex;gap:8px;padding:6px 0;border-top:1px solid #eee;break-inside:avoid}.box{font-size:15px;line-height:1}
   .stepn{display:inline-block;width:18px;text-align:center}.sub{font-weight:700;margin:12px 0 4px;color:#333;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
   .chip{display:inline-block;border:1px solid #0e7490;border-radius:12px;padding:1px 8px;font-size:11px;margin-right:6px}
+  .bast{font-weight:700;font-size:11px;white-space:nowrap}.bast.same,.bast.updated,.bast.better{color:#15803d}.bast.moved,.bast.changed{color:#b45309}.bast.worse,.bast.missing{color:#b91c1c}.bast.new{color:#1d4ed8}
+  details.bas{border:1px solid #ddd;border-radius:6px;padding:6px 10px;margin:6px 0;break-inside:avoid}details summary{list-style:none}.banner h2{font-size:15px;margin:0}.steps{padding-left:18px}
   .sign{margin-top:30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}.sign div{border-top:1px solid #333;padding-top:4px;font-size:11px;color:#555}
   @page{margin:14mm}@media print{.noprint{display:none}}
   </style></head><body>
@@ -1226,6 +1237,9 @@ foreach ($i in ${R.insts.map(i => `'${i.Instance}'`).join(', ')}) {
 }
 Invoke-DbaQuery -SqlInstance ${R.insts.map(i => `'${i.Instance}'`).join(', ')} -Query "SELECT @@SERVERNAME AS Server, SERVERPROPERTY('ProductVersion') AS Build, SERVERPROPERTY('ProductLevel') AS Level, SERVERPROPERTY('ProductUpdateLevel') AS CU, SERVERPROPERTY('Collation') AS Collation" | Format-Table`]],
     expect: `a Scripts folder per instance and today's builds: ${R.insts.map(i => `${esc(i.Instance)} ${esc(R.build(i.Instance))}`).join(', ')}.` });
+  steps.push({ title: 'Capture the Before snapshot', on: 'this page (Before and after validation)',
+    why: 'Click <b>Full assessment</b> at the top and wait until it finishes, then open <b>Before and after validation</b> and click <b>Capture Before</b>. It freezes everything this page knows about the environment right now: builds, services, cluster roles and owners, AG roles and failover modes, databases, jobs, linked servers, replication, configuration, findings and the top queries. After the change you compare against it, so you can prove that only the planned things changed.',
+    cmds: [], expect: `a Before snapshot with today's date and your name, showing today's builds: ${R.insts.map(i => `${esc(i.Instance)} ${esc(R.build(i.Instance))}`).join(', ')}.` });
   const SN = arr((D.Dependencies || {}).NativeClient);
   steps.push({ title: 'Move everything off SQL Server Native Client', on: [...new Set(SN.map(x => x.Target))].join(', ') || 'every server',
     why: `SQL Server Native Client (SQLNCLI11) is out of support and not shipped with SQL Server 2022. Install the <b>Microsoft OLE DB Driver 19 for SQL Server</b> and <b>ODBC Driver 18 for SQL Server</b> on every server first (side by side; nothing breaks), then move each user below, then test. The new drivers <b>encrypt connections by default</b>: either the servers have a trusted certificate, or add <code>TrustServerCertificate=yes</code> while you test. ${SN.length ? `Found ${SN.length} place${SN.length > 1 ? 's' : ''}: ${SN.slice(0, 6).map(x => `<b>${esc(x.Where)}</b> ${esc(x.Item)} on ${esc(x.Target)}`).join('; ')}${SN.length > 6 ? ' ...' : ''}. The full list with what to change is in "What touches these servers".` : 'Nothing found on these servers; still ask application owners to check their connection strings for SQLNCLI.'}`,
@@ -1310,6 +1324,10 @@ EXEC xp_readerrorlog 0, 1, N'error';`], ['PowerShell', `Get-Service -ComputerNam
       + '\n\n' + BK.list.map(x => `-- on ${x.inst}\nDECLARE @f nvarchar(400);\n` + x.dbs.map(d => bkSql('FULL', d.name, BK.dir(x.inst))).join('\n')).join('\n\n')]],
     expect: 'jobs enabled = 1, a new FULL file per database, and the next scheduled log backup succeeds.' });
 
+  steps.push({ title: 'Capture the After snapshot and compare', on: 'this page (Before and after validation)',
+    why: `When every server is done, roles are back on their usual servers and the backup jobs are on again: run <b>Full assessment</b>, then <b>Capture After</b>. The comparison marks each check <b>Same</b>, <b>Updated</b> (the new build: expected), <b>Moved</b> (a role or AG primary on another server), <b>Changed</b>, or <b>Worse / Missing</b> in red: a service stopped, a database not online, a job disabled or failing, a replica not healthy, failover mode still manual, a new must-fix finding, or a top query more than 20% slower. Fix every red row, or explain it in the change record, then <b>download the before/after report</b> and attach it to the change.`,
+    cmds: [], expect: `no red rows; every instance shows Updated with the new build; ${R.ags.map(g => esc(g.AG)).join(', ') || 'roles'} back on the original primary with automatic failover.` });
+
   if (up){
     const c = R.compat;
     steps.push({ title: 'Keep the compatibility level where it was, then raise it after user sign-off', on: 'every instance',
@@ -1329,6 +1347,215 @@ EXEC xp_readerrorlog 0, 1, N'error';`], ['PowerShell', `Get-Service -ComputerNam
 
   el.innerHTML = `<div class="rintro">Every value below is filled in from this assessment. Commands are ready to copy; run them in order and check the "You should see" line before moving on.</div>` + steps.map((s, i) => stepCard(i + 1, s)).join('');
   renderValidation(D, R); renderLastResort(D, R); renderQuorum(D, R); try { renderEncryption(D, R); } catch(e){ console.error(e); } try { renderRegression(D, R); } catch(e){ console.error(e); }
+}
+
+// =============================================================================== before / after validation
+// A Before snapshot (taken right before the change) and an After snapshot (taken when it is done) of the whole assessment,
+// compared check by check: what is the same, what changed as planned, and what broke.
+const BA = { target: null, list: [], before: '', after: '', cache: {}, busy: false, err: '' };
+const BA_RANK = { same: 0, updated: 1, better: 1, new: 2, moved: 3, changed: 4, missing: 5, worse: 5 };
+const BA_LABEL = { same: '\u2714 Same', updated: '\u2191 Updated', better: '\u2714 Better', new: '+ New', moved: '\u21c4 Moved', changed: '~ Changed', missing: '\u2716 Missing', worse: '\u2716 Worse' };
+const baStr = v => { if (v == null) return ''; if (typeof v === 'object' && v.value !== undefined) v = v.value; if (typeof v === 'boolean') return v ? 'Yes' : 'No'; return String(v).trim(); };
+function baVer(v){ return baStr(v).split('.').map(x => parseInt(x, 10) || 0); }
+function baVerCmp(a, b){ const x = baVer(a), y = baVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) ? 1 : -1; } return 0; }
+// one field: [label, getter, kind]; kinds: build | moved | value | info | up (number: lower is worse) | down (number: higher is worse)
+// | ok:<regex> (healthy state) | fail (failed is worse) | yesbad (Yes is worse) | on (enabled 1 -> 0 is worse) | perf (+20% is worse)
+function baField(kind, a, b){
+  if (a === b) return 'same';
+  if (kind === 'build'){ const c = baVerCmp(b, a); return c > 0 ? 'updated' : c < 0 ? 'worse' : 'same'; }
+  if (kind === 'moved') return 'moved';
+  if (kind === 'info') return 'updated';
+  if (kind === 'up'){ return (+b < +a) ? 'worse' : 'better'; }
+  if (kind === 'down'){ return (+b > +a) ? 'worse' : 'better'; }
+  if (kind.startsWith('ok:')){ const re = new RegExp(kind.slice(3), 'i'), oa = re.test(a), ob = re.test(b); return oa && !ob ? 'worse' : !oa && ob ? 'better' : 'changed'; }
+  if (kind === 'fail'){ const fa = /fail/i.test(a), fb = /fail/i.test(b); return fb && !fa ? 'worse' : fa && !fb ? 'better' : 'same'; }
+  if (kind === 'yesbad'){ return /^(yes|true|1)$/i.test(b) ? 'worse' : 'better'; }
+  if (kind === 'on'){ const oa = /^(1|true|yes)$/i.test(a), ob = /^(1|true|yes)$/i.test(b); return oa && !ob ? 'worse' : !oa && ob ? 'better' : 'same'; }
+  if (kind === 'perf'){ const x = +a, y = +b; if (!(x > 0) || isNaN(y)) return 'same'; return y > x * 1.2 && (y - x) >= 1 ? 'worse' : y < x * 0.8 ? 'better' : 'same'; }
+  return 'changed';
+}
+function baList(sec, la, lb, keyFn, fields, opt = {}){
+  const A = new Map(), B = new Map();
+  arr(la).forEach(x => A.set(keyFn(x), x)); arr(lb).forEach(x => B.set(keyFn(x), x));
+  for (const k of new Set([...A.keys(), ...B.keys()])){
+    const a = A.get(k), b = B.get(k);
+    const show = x => fields.map(([l, g]) => { const v = baStr(g(x)); return v === '' ? '' : (l ? l + ': ' : '') + v; }).filter(Boolean).join(' \u00b7 ');
+    if (!b){ sec.rows.push({ item: k, before: show(a), after: '-', st: opt.missing || 'missing', note: opt.missingNote || 'Was there before the change, not found after it.' }); continue; }
+    if (!a){ sec.rows.push({ item: k, before: '-', after: show(b), st: opt.added || 'new', note: opt.addedNote || 'Not there before the change.' }); continue; }
+    let st = 'same'; const ch = [];
+    for (const [l, g, kind] of fields){
+      const va = baStr(g(a)), vb = baStr(g(b)), s = baField(kind || 'value', va, vb);
+      if (s !== 'same'){ ch.push(`${l ? l + ' ' : ''}${va || '(empty)'} \u2192 ${vb || '(empty)'}`); if (BA_RANK[s] > BA_RANK[st]) st = s; }
+    }
+    sec.rows.push({ item: k, before: show(a), after: show(b), st, note: st === 'same' ? '' : (opt.notes && opt.notes(a, b, st)) || ch.join('; ') });
+  }
+}
+function baCompare(A, B){
+  const S2 = [], sec = t => { const s = { title: t, rows: [] }; S2.push(s); return s; };
+  const dA = A.Discovery || {}, dB = B.Discovery || {}, cA = dA.Cluster || {}, cB = dB.Cluster || {};
+  const pA = A.Dependencies || {}, pB = B.Dependencies || {}, hA = A.DbHealth || {}, hB = B.DbHealth || {}, lA = A.LogsConfig || {}, lB = B.LogsConfig || {};
+  if (cA.Cluster || cB.Cluster){
+    const s = sec('Windows cluster and quorum');
+    baList(s, [cA], [cB], x => 'Cluster ' + baStr(x.Cluster), [['Votes', x => x.ActiveVotes, 'up'], ['survives', x => x.NodeFailuresTolerated, 'up'], ['witness', x => x.WitnessState, 'ok:online']]);
+    baList(s, dA.Nodes, dB.Nodes, x => 'Server ' + baStr(x.Node), [['', x => x.State, 'ok:^(up|standalone)$'], ['reboot pending', x => x.RebootPending, 'yesbad'], ['OS build', x => x.OSBuild, 'info'], ['last boot', x => x.LastBoot ? fdate(x.LastBoot) : '', 'info']],
+      { notes: (a, b, st) => st === 'updated' ? 'Restarted or patched during the change, as expected.' : '' });
+    baList(s, cA.Roles, cB.Roles, x => 'Role ' + baStr(x.Role), [['', x => x.State, 'ok:online'], ['on', x => x.OwnerNode, 'moved']],
+      { notes: (a, b, st) => st === 'moved' ? `Now runs on ${baStr(b.OwnerNode)} (was ${baStr(a.OwnerNode)}). Fail back if that is not the intended layout.` : '' });
+    baList(s, cA.Disks, cB.Disks, x => 'Disk ' + baStr(x.Disk), [['', x => x.State, 'ok:online'], ['on', x => x.OwnerNode, 'moved']]);
+    baList(s, cA.Networks, cB.Networks, x => 'Network ' + baStr(x.Network), [['', x => x.State, 'ok:^up$']]);
+  }
+  { const s = sec('SQL Server instances and services');
+    baList(s, dA.Instances, dB.Instances, x => baStr(x.Instance), [['build', x => x.Build, 'build'], ['', x => [baStr(x.Level), baStr(x.CU)].filter(v => v && v !== 'none').join(' '), 'info'], ['edition', x => x.Edition], ['running on', x => x.ActiveNode, 'moved']],
+      { notes: (a, b, st) => st === 'updated' ? `Build ${baStr(a.Build)} \u2192 ${baStr(b.Build)}: the change is in.` : st === 'worse' ? 'The build went backwards.' : st === 'moved' ? `Now runs on ${baStr(b.ActiveNode)} (was ${baStr(a.ActiveNode)}).` : '' });
+    baList(s, lA.Services, lB.Services, x => baStr(x.Instance) + ' / ' + baStr(x.Service), [['', x => x.Status, 'ok:running'], ['startup', x => x.Startup], ['account', x => x.Account]]);
+    baList(s, pA.BiServices, pB.BiServices, x => baStr(x.Node) + ' / ' + baStr(x.Kind), [['', x => x.State, 'ok:running'], ['version', x => x.Version, 'build']]);
+  }
+  if (arr(dA.AGReplicas).length || arr(dB.AGReplicas).length || arr(dA.FCIs).length){
+    const s = sec('High availability');
+    baList(s, dA.FCIs, dB.FCIs, x => 'FCI ' + baStr(x.FCI), [['', x => x.State, 'ok:online'], ['on', x => x.OwnerNode, 'moved']],
+      { notes: (a, b, st) => st === 'moved' ? `Now runs on ${baStr(b.OwnerNode)} (was ${baStr(a.OwnerNode)}). Move it back if that is not the intended layout.` : '' });
+    baList(s, dA.AGReplicas, dB.AGReplicas, x => baStr(x.AG) + ' / ' + baStr(x.Replica), [['', x => x.Role, 'moved'], ['', x => x.Mode], ['failover', x => x.Failover, 'ok:^automatic$'], ['', x => x.Connected, 'ok:^connected$'], ['', x => x.Health, 'ok:^healthy$']],
+      { notes: (a, b, st) => baStr(a.Failover) !== baStr(b.Failover) ? `Failover mode is ${baStr(b.Failover)} (was ${baStr(a.Failover)}): set it back.` : st === 'moved' ? `Role is ${baStr(b.Role)} (was ${baStr(a.Role)}). Fail back if that is not the intended layout.` : '' });
+    baList(s, dA.Listeners, dB.Listeners, x => 'Listener ' + baStr(x.Listener), [['', x => x.State, 'ok:online'], ['', x => `${baStr(x.IP)}:${baStr(x.Port)}`]]);
+    baList(s, dA.Endpoints, dB.Endpoints, x => baStr(x.Instance) + ' / ' + baStr(x.Endpoint), [['', x => x.State, 'ok:started'], ['port', x => x.Port], ['encryption', x => x.Encryption]]);
+  }
+  { const s = sec('Databases');
+    baList(s, hA.Databases, hB.Databases, x => baStr(x.Instance) + ' / ' + baStr(x.DatabaseName), [['', x => x.State, 'ok:online'], ['', x => x.Recovery], ['compat', x => x.Compat], ['AG', x => x.AG]],
+      { notes: (a, b, st) => baStr(a.Compat) !== baStr(b.Compat) ? `Compatibility level ${baStr(a.Compat)} \u2192 ${baStr(b.Compat)}: only after sign-off (see the regression plan).` : '' });
+  }
+  { const s = sec('SQL Agent jobs');
+    baList(s, pA.Jobs, pB.Jobs, x => baStr(x.Instance) + ' / ' + baStr(x.Job), [['enabled', x => /^(1|true|yes)$/i.test(baStr(x.Enabled)) ? 'Yes' : 'No', 'on'], ['last run', x => x.LastOutcome, 'fail']],
+      { notes: (a, b, st) => /^(1|true|yes)$/i.test(baStr(a.Enabled)) && !/^(1|true|yes)$/i.test(baStr(b.Enabled)) ? 'Disabled after the change: turn it back on (backup jobs especially).' : st === 'worse' ? 'Failed after the change: check its history.' : '' });
+  }
+  { const s = sec('Linked servers, replication, SSIS and SSRS');
+    baList(s, pA.LinkedServers, pB.LinkedServers, x => baStr(x.Instance) + ' / ' + baStr(x.LinkedServer), [['', x => x.Provider], ['', x => x.DataSource]]);
+    baList(s, pA.Publications, pB.Publications, x => 'Publication ' + baStr(x.Publisher) + ' / ' + baStr(x.Publication), [['', x => x.Type], ['articles', x => x.Articles]]);
+    baList(s, pA.Subscriptions, pB.Subscriptions, x => 'Subscription ' + baStr(x.Publication) + ' \u2192 ' + baStr(x.Subscriber) + ' / ' + baStr(x.SubscriberDb), [['status', x => x.Status]]);
+    baList(s, pA.SsisCatalogs, pB.SsisCatalogs, x => 'SSIS catalog on ' + baStr(x.Instance), [['projects', x => x.Projects]]);
+    baList(s, pA.SsrsCatalogs, pB.SsrsCatalogs, x => 'SSRS catalog ' + baStr(x.Instance) + ' / ' + baStr(x.CatalogDb), [['reports', x => x.Reports]]);
+  }
+  { const s = sec('Configuration and encryption');
+    baList(s, lA.Configuration, lB.Configuration, x => baStr(x.Instance) + ' / ' + baStr(x.Setting), [['in use', x => x.InUse]]);
+    baList(s, lA.Encryption, lB.Encryption, x => 'Encryption ' + baStr(x.Instance), [['force', x => x.ForceEncryption], ['strict', x => x.ForceStrict], ['certificate', x => x.Certificate]]);
+  }
+  { const s = sec('Findings');
+    const fa = arr(A.Findings).filter(f => !f.Waived), fb = arr(B.Findings).filter(f => !f.Waived);
+    baList(s, [{ k: 'Must-fix findings', v: fa.filter(f => f.Severity === 'High').length }], [{ k: 'Must-fix findings', v: fb.filter(f => f.Severity === 'High').length }], x => x.k, [['', x => x.v, 'down']]);
+    baList(s, [{ k: 'Warnings', v: fa.filter(f => f.Severity === 'Medium').length }], [{ k: 'Warnings', v: fb.filter(f => f.Severity === 'Medium').length }], x => x.k, [['', x => x.v, 'down']]);
+    const ka = new Set(fa.map(f => f.Key)), kb = new Set(fb.map(f => f.Key));
+    fb.filter(f => f.Severity === 'High' && !ka.has(f.Key)).forEach(f => s.rows.push({ item: `${baStr(f.Area)}: ${baStr(f.Target)}`, before: '-', after: baStr(f.Message), st: 'worse', note: 'New must-fix finding after the change.' }));
+    fa.filter(f => f.Severity === 'High' && !kb.has(f.Key)).forEach(f => s.rows.push({ item: `${baStr(f.Area)}: ${baStr(f.Target)}`, before: baStr(f.Message), after: '-', st: 'better', note: 'Fixed.' }));
+  }
+  { const s = sec('Performance: top queries (Query Store)');
+    baList(s, hA.Baseline, hB.Baseline, x => `${baStr(x.Instance)} / ${baStr(x.DatabaseName)} / ${baStr(x.QueryHash)}`,
+      [['avg ms', x => (+x.AvgDurationMs).toFixed(2), 'perf'], ['cpu ms', x => (+x.AvgCpuMs).toFixed(2), 'perf'], ['reads', x => Math.round(+x.AvgReads), 'perf']],
+      { missing: 'same', missingNote: 'No longer among the top queries.', added: 'new', addedNote: 'New among the top queries: check it.',
+        notes: (a, b, st) => st === 'worse' ? 'More than 20% slower or heavier than before (the pass/fail rule in the regression plan).' : st === 'better' ? 'Faster than before.' : '' });
+  }
+  { const s = sec('Error log (last ' + (lB.WindowHours || 12) + ' hours)');
+    baList(s, lA.ErrorLogSummary, lB.ErrorLogSummary, x => baStr(x.Instance) + ' / ' + baStr(x.Category), [['count', x => x.Count, 'info']],
+      { missing: 'better', missingNote: 'Gone.', added: 'changed', addedNote: 'New type of error after the change: read it.', notes: () => 'Count changed (normal: the window moves).' });
+  }
+  const all = S2.flatMap(s => s.rows), n = k => all.filter(r => r.st === k).length;
+  const bad = n('worse') + n('missing'), warn = n('changed') + n('moved');
+  return { sections: S2, total: all.length, bad, warn, same: n('same'), updated: n('updated') + n('better'), added: n('new') };
+}
+async function baLoad(name, force){
+  if (BA.target !== name){ BA.target = name; BA.list = []; BA.before = ''; BA.after = ''; BA.cache = {}; force = true; }
+  if (!force) return;
+  try { BA.list = arr(await api('GET', `/api/baselines?name=${encodeURIComponent(name)}`)); BA.err = ''; }
+  catch(e){ BA.err = e.message; }
+  const lb = BA.list.find(x => x.Label === 'Before'), la = BA.list.find(x => x.Label === 'After');
+  if (!BA.list.some(x => x.Id === BA.before)) BA.before = lb ? lb.Id : '';
+  if (BA.after !== 'current' && !BA.list.some(x => x.Id === BA.after)) BA.after = la && (!lb || la.Id > lb.Id) ? la.Id : 'current';
+}
+async function baGet(id){
+  if (id === 'current') return S.data;
+  if (!BA.cache[id]){ const r = await fetch(`/api/baseline?name=${encodeURIComponent(BA.target)}&id=${encodeURIComponent(id)}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('Could not read snapshot ' + id); BA.cache[id] = JSON.parse(await r.text()); }
+  return BA.cache[id];
+}
+async function baCapture(label){
+  const name = S.selected; if (!name || BA.busy) return;
+  BA.busy = true; BA.err = ''; renderBeforeAfter(S.data);
+  try { const m = await api('POST', `/api/baselines?name=${encodeURIComponent(name)}&label=${label}`); await baLoad(name, true);
+        if (label === 'Before') BA.before = m.Id; else BA.after = m.Id; }
+  catch(e){ BA.err = e.message; }
+  BA.busy = false; renderBeforeAfter(S.data);
+}
+function baPick(which, v){ BA[which] = v; renderBeforeAfter(S.data); }
+const baMeta = id => id === 'current' ? null : BA.list.find(x => x.Id === id);
+const baWhen = m => m ? `${fdate(m.TakenAt)} by ${esc(m.TakenBy)}` : 'the current assessment (not saved)';
+function baResultHtml(R, A, B, forReport){
+  const cls = R.bad ? 'n' : R.warn ? 'w' : 'r';
+  const head = R.bad ? `Not validated: ${R.bad} check${R.bad > 1 ? 's are' : ' is'} worse than before the change`
+            : R.warn ? `Validated, with ${R.warn} change${R.warn > 1 ? 's' : ''} to review` : 'Validated: everything matches the Before snapshot or improved';
+  const counts = `${R.total} checks: <b>${R.same}</b> same, <b>${R.updated}</b> updated or better, <b>${R.warn}</b> changed or moved, <b>${R.bad}</b> worse or missing, <b>${R.added}</b> new`;
+  let h = forReport ? `<p class="verdict ${cls}">${head}</p><p class="meta">${counts}</p>`
+                    : `<div class="banner ${cls}" style="margin:12px 0"><h2 class="verdict ${cls}" style="font-size:18px">${head}</h2><div class="muted">${counts}</div></div>`;
+  for (const s of R.sections){
+    if (!s.rows.length) continue;
+    const diff = s.rows.filter(r => r.st !== 'same').sort((a, b) => BA_RANK[b.st] - BA_RANK[a.st]), same = s.rows.filter(r => r.st === 'same');
+    const worst = diff.length ? diff[0].st : 'same';
+    const row = r => `<tr><td${forReport ? '' : ' data-l="Result"'}><span class="st ${r.st} ${forReport ? '' : 'bast'}">${BA_LABEL[r.st]}</span></td><td${forReport ? '' : ' data-l="Check"'}><b>${esc(r.item)}</b>${r.note ? `<div class="${forReport ? 'meta' : 'muted'}" style="font-size:12px">${esc(r.note)}</div>` : ''}</td><td${forReport ? '' : ' data-l="Before"'}>${esc(r.before)}</td><td${forReport ? '' : ' data-l="After"'}>${esc(r.after)}</td></tr>`;
+    const tbl = rows => `<div class="${forReport ? '' : 'tw'}" ${forReport ? '' : 'style="max-height:none"'}><table class="${forReport ? '' : 'rt'}"><thead><tr><th style="width:110px">Result</th><th>Check</th><th>Before</th><th>After</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
+    h += forReport
+      ? `<h2>${esc(s.title)}</h2>${diff.length ? tbl(diff) : '<p class="meta">No differences.</p>'}${same.length ? `<p class="same-list"><b>Same (${same.length}):</b> ${same.map(r => esc(r.item)).join(', ')}</p>` : ''}`
+      : `<details class="bas" ${diff.some(r => BA_RANK[r.st] >= 3) ? 'open' : ''}><summary><span class="st ${worst} bast">${BA_LABEL[worst]}</span> <b>${esc(s.title)}</b> <span class="muted">${diff.length} difference${diff.length === 1 ? '' : 's'}, ${same.length} same</span></summary>
+          ${diff.length ? tbl(diff) : ''}${same.length ? `<details class="bas2"><summary class="muted">Show the ${same.length} unchanged check${same.length === 1 ? '' : 's'}</summary>${tbl(same)}</details>` : ''}</details>`;
+  }
+  return h;
+}
+let BA_LAST = null;
+async function renderBeforeAfter(D){
+  const el = document.getElementById('beforeafter'); if (!el || !D) return;
+  const name = D.Name;
+  if (BA.target !== name){ el.innerHTML = '<div class="muted"><span class="spin"></span>Loading snapshots...</div>'; await baLoad(name); if (S.selected !== name) return; }
+  const busyT = (S.targets.find(t => t.Name === name) || {}), running = busyT.State === 'Collecting' || busyT.State === 'Queued';
+  const opt = (id, sel, lbl) => `<option value="${esc(id)}" ${id === sel ? 'selected' : ''}>${esc(lbl)}</option>`;
+  const list = BA.list.map(m => [m.Id, `${m.Label} \u00b7 ${fdate(m.TakenAt)} \u00b7 ${m.TakenBy}`]);
+  let h = `<div class="rintro">Take a <b>Before</b> snapshot right before the change and an <b>After</b> snapshot when it is finished. Each one freezes everything this page knows (cluster, servers, instances and builds, services, AGs and listeners, databases, jobs, linked servers, replication, SSIS, SSRS and SSAS, configuration, encryption, findings and the top queries), with who took it, when, and a SHA-256 fingerprint. The comparison then shows check by check what is the same, what changed as planned, and what broke.</div>
+    <ol class="steps" style="margin:4px 0 12px">
+      <li><b>Start of the window:</b> click <b>Full assessment</b> at the top, wait until it finishes, then <b>Capture Before</b>.</li>
+      <li><b>End of the window:</b> when the last server is done, roles are back where they belong and backups are on again, run <b>Full assessment</b> again, then <b>Capture After</b>.</li>
+      <li><b>Review:</b> every red row is worse than before and not explained by the change. Fix it, or explain it in the change record. Then download the report and attach it.</li></ol>
+    <div class="row" style="align-items:center;margin-bottom:10px">
+      <button class="btn small primary" ${running || BA.busy ? 'disabled style="opacity:.5"' : ''} onclick="baCapture('Before')">&#x1F4F8; Capture Before</button>
+      <button class="btn small primary" ${running || BA.busy ? 'disabled style="opacity:.5"' : ''} onclick="baCapture('After')">&#x1F4F8; Capture After</button>
+      <span class="muted" style="font-size:12px">${BA.busy ? '<span class="spin"></span>Saving the snapshot...' : running ? 'An assessment is running: capture when it finishes.' : `Uses the assessment from ${ago(D.LastCollected)}.`}</span></div>
+    ${BA.err ? `<div class="bad" style="margin-bottom:8px">${esc(BA.err)}</div>` : ''}`;
+  if (!BA.list.length){ el.innerHTML = h + `<div class="muted">No snapshots yet for ${esc(name)}. Capture Before at the start of the change window.</div>`; return; }
+  h += `<div class="row" style="align-items:center;gap:10px;margin-bottom:6px">
+      <label class="muted" style="font-size:12px">Before</label><select class="search" style="min-width:0;max-width:100%" onchange="baPick('before', this.value)">${list.map(([id, l]) => opt(id, BA.before, l)).join('')}</select>
+      <label class="muted" style="font-size:12px">After</label><select class="search" style="min-width:0;max-width:100%" onchange="baPick('after', this.value)">${opt('current', BA.after, 'Current assessment (not saved)')}${list.map(([id, l]) => opt(id, BA.after, l)).join('')}</select></div>`;
+  if (!BA.before){ el.innerHTML = h + '<div class="muted">Pick a Before snapshot.</div>'; return; }
+  el.innerHTML = h + '<div class="muted"><span class="spin"></span>Comparing...</div>';
+  try {
+    const [A, B] = await Promise.all([baGet(BA.before), baGet(BA.after)]);
+    if (S.selected !== name) return;
+    const R = baCompare(A, B); BA_LAST = { R, A, B, before: BA.before, after: BA.after };
+    const mb = baMeta(BA.before), ma = baMeta(BA.after);
+    el.innerHTML = h + `<div class="muted" style="font-size:12.5px">Before: ${baWhen(mb)}${mb ? ` (assessed ${fdate(mb.AssessedAt)})` : ''} &middot; After: ${baWhen(ma)}${ma ? ` (assessed ${fdate(ma.AssessedAt)})` : ''}</div>
+      ${BA.after === 'current' ? '<div class="warnc" style="font-size:12.5px;margin-top:4px">Comparing with the current assessment. Capture After at the end of the change so the report points at a saved snapshot.</div>' : ''}
+      ${baResultHtml(R, A, B, false)}
+      <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn small primary" onclick="baReport()">&#x2B07; Download the before/after report (HTML)</button></div>`;
+  } catch(e){ el.innerHTML = h + `<div class="bad">${esc(e.message)}</div>`; }
+}
+async function baReport(){
+  if (!BA_LAST) return;
+  const { R, before, after } = BA_LAST, D = S.data || {}, mb = baMeta(before), ma = baMeta(after);
+  const body = `<h1>Before and after validation: ${esc(D.Name)}</h1>
+    <p class="meta">Cluster: ${esc((D.Summary || {}).ClusterName || '-')} &middot; Change type: ${planMode === 'upgrade' ? 'version upgrade' : 'cumulative or security update'}</p>
+    <p class="meta"><b>Before:</b> ${mb ? `snapshot ${esc(mb.Id)} taken ${baWhen(mb)}, assessed ${esc(fdate(mb.AssessedAt))}; builds ${esc(mb.Builds || '')}` : 'current assessment'}</p>
+    <p class="meta"><b>After:</b> ${ma ? `snapshot ${esc(ma.Id)} taken ${baWhen(ma)}, assessed ${esc(fdate(ma.AssessedAt))}; builds ${esc(ma.Builds || '')}` : `the current assessment (${esc(fdate(D.LastCollected))}), not saved as a snapshot`}</p>
+    ${baResultHtml(R, null, null, true)}
+    <div style="margin-top:30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;font-size:11px;color:#555"><div style="border-top:1px solid #333;padding-top:4px">Validated by / date</div><div style="border-top:1px solid #333;padding-top:4px">Application owner sign-off / date</div><div style="border-top:1px solid #333;padding-top:4px">Change closed by / date</div></div>`;
+  try {
+    const r = await api('POST', `/api/compare/report?name=${encodeURIComponent(D.Name)}&before=${encodeURIComponent(before)}&after=${encodeURIComponent(after)}`, { html: body });
+    const blob = new Blob([r.html], { type: 'text/html' }), url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = r.file || `before-after_${D.Name}.html`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch(e){ alert(e.message); }
 }
 
 function vKey(){ return 'vchk:' + (S.selected || '') + ':' + planMode; }
@@ -1520,9 +1747,10 @@ function detailHtml(D){
     <div class="sub">Encryption: connection settings per instance</div><div id="encinst"></div>
     <div class="sub">Who is connected encrypted and who is not, right now</div><div id="encconn"></div>
     <div class="grid2"><div><div class="sub">Transparent Data Encryption (TDE)</div><div id="tde"></div></div><div><div class="sub">Certificates in master</div><div id="certs"></div></div></div></details>
-  <div class="panel"><h2>Patch plan and rollback</h2><p class="why">A rolling plan built from what runs where today: servers with nothing active go first, workloads move to an already-patched server before its old one is patched, and every step has its rollback and timing. Times are planning estimates; replace them with your own measured timings.</p><div class="prow"><button class="btn small" onclick="printSecs(['plan'])">&#x1F5A8; Print / Save as PDF</button><button class="btn small primary" onclick="printSecs(['plan','runbook','validation','regression','lastresort','encplan','quorum'], true)">&#x1F5A8; Print the full change pack</button></div><div id="plan"></div></div>
+  <div class="panel"><h2>Patch plan and rollback</h2><p class="why">A rolling plan built from what runs where today: servers with nothing active go first, workloads move to an already-patched server before its old one is patched, and every step has its rollback and timing. Times are planning estimates; replace them with your own measured timings.</p><div class="prow"><button class="btn small" onclick="printSecs(['plan'])">&#x1F5A8; Print / Save as PDF</button><button class="btn small primary" onclick="printSecs(['plan','runbook','validation','beforeafter','regression','lastresort','encplan','quorum'], true)">&#x1F5A8; Print the full change pack</button></div><div id="plan"></div></div>
   <details class="panel violet" open><summary><h2>Step-by-step runbook</h2></summary><p class="why">Every step of the change in order, with the exact command, where to run it and what you should see. Follows the change type chosen in the patch plan.</p><div class="prow"><button class="btn small " onclick="printSecs(['runbook'])">&#x1F5A8; Print / Save as PDF</button></div><div id="runbook"></div></details>
   <details class="panel green" open><summary><h2>Validation checklist: is everything working?</h2></summary><p class="why">Run after every server and again at the end. Each line has the check to run.</p><div class="prow"><button class="btn small " onclick="printSecs(['validation'])">&#x1F5A8; Print / Save as PDF</button></div><div id="validation"></div></details>
+  <details class="panel green" open><summary><h2>Before and after validation report</h2></summary><p class="why">Proof that the change did what it should and nothing else: a snapshot before, a snapshot after, compared check by check.</p><div id="beforeafter"></div></details>
   <details class="panel green" open><summary><h2>Regression testing plan</h2></summary><p class="why">How to prove nothing got slower: the pass/fail rule, the baseline, testing before production, daily checks after the change, the move to the new compatibility level and sign-off. Follows the change type chosen in the patch plan.</p><div class="prow"><button class="btn small " onclick="printSecs(['regression'])">&#x1F5A8; Print / Save as PDF</button></div><div id="regression"></div></details>
   <details class="panel red" open><summary><h2>Last resort: rebuild and restore</h2></summary><p class="why">If the change fails and cannot be undone: rebuild a server on the old version, restore the system databases and then the user databases, and bring the AG and listener back under the same names.</p><div class="prow"><button class="btn small " onclick="printSecs(['lastresort'])">&#x1F5A8; Print / Save as PDF</button></div><div id="lastresort"></div></details>
   <details class="panel violet" open><summary><h2>Encryption plan for SQL Server 2022: when, how and rollback</h2></summary><p class="why">Connection encryption (TLS, Force Encryption, Strict Encryption) as a separate change after the upgrade, plus the certificates and keys a restore depends on.</p><div class="prow"><button class="btn small " onclick="printSecs(['encplan'])">&#x1F5A8; Print / Save as PDF</button></div><div id="encplan"></div></details>
@@ -1533,6 +1761,7 @@ function afterDetail(D){
   const disc = D.Discovery; if (!disc) return;
   WV = [];
   try { renderPlan(D); } catch(e){ console.error(e); const p = document.getElementById('plan'); if (p) p.innerHTML = '<div class="bad">Could not build the plan: ' + esc(e.message) + '</div>'; }
+  renderBeforeAfter(D).catch(e => console.error(e));
   const deps = D.Dependencies || {}, dbh = D.DbHealth || {}, lc = D.LogsConfig || {};
   const F = arr(D.Findings).filter(f => !f.Waived), nodes = arr(disc.Nodes), dbs = arr(dbh.Databases), ags = arr(disc.AGReplicas);
   const now = Date.now(), within = (v, days) => { const d = toDate(v); return d && (now - d) < days * 86400000; };
