@@ -314,6 +314,7 @@ function fmt(v){
   const d = toDate(v); if (d) return fdate(d);
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (Array.isArray(v)) return v.map(fmt).join(', ');
+  if (typeof v === 'object' && !Object.keys(v).length) return '';
   if (typeof v === 'object') return v.DateTime ? esc(v.DateTime) : esc(JSON.stringify(v));
   return esc(v);
 }

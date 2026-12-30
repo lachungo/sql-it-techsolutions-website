@@ -14,7 +14,8 @@
   function shift(text) {
     if (delta === null) {
       let max = 0; text.replace(/\\?\/Date\((\d+)\)\\?\//g, (m, ms) => { max = Math.max(max, +ms); return m; });
-      delta = max ? Date.now() - 120000 - max : 0;
+      if (!max) return text; // me.json has no dates: wait for the first file that does
+      delta = Date.now() - 120000 - max;
     }
     return text.replace(/(\\?\/Date\()(\d+)(\)\\?\/)/g, (m, a, ms, b) => a + (+ms + delta) + b);
   }

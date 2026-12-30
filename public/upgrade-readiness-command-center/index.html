@@ -169,7 +169,7 @@ tr:last-child td{border-bottom:0}
         <a class="btn sec" href="https://github.com/lachungo/sql-server-upgrade-readiness-command-center">Source on GitHub</a>
       </div>
     </div>
-    <div class="facts" aria-label="Measured in the lab"><div><b>1 name</b><span>SQL01 was enough to find 2 servers, 3 instances, an FCI, an AG, replication and SSIS/SSRS/SSAS</span></div><div><b>15 must-fix</b><span>real issues found in the lab: missing backups, no CHECKDB, memory overcommit after failover</span></div><div><b>1 h 40 min</b><span>rolling CU window computed, about 3 min of client outage; about 3 h for a 2017 to 2022 upgrade</span></div></div>
+    <div class="facts" aria-label="Measured in the lab"><div><b>1 name</b><span>SQL01 was enough to find 2 servers, 3 instances, an FCI, an AG, replication and SSIS/SSRS/SSAS</span></div><div><b>15 must-fix</b><span>real issues found in the lab: missing backups, no CHECKDB, memory overcommit after failover</span></div><div><b>2 h 20 min</b><span>rolling CU window computed, about 3 min of client outage; about 3 h 40 min for a 2017 to 2022 upgrade</span></div></div>
   </div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -225,7 +225,7 @@ tr:last-child td{border-bottom:0}
   <div class="tbl"><table><thead><tr><th>What</th><th>Result</th></tr></thead><tbody>
   <tr><td><b>Discovery from one name (SQL01)</b></td><td>Cluster WSFC01 (3 votes, file share witness), 2 nodes, 3 instances: SQLFCI\FCI, SQL01\AG and SQL02\AG; AG2017 with listener AG2017L; replication distributor, publisher and subscriber; SSISDB, ReportServer and SSAS Tabular; 6 linked and remote servers.</td></tr>
   <tr><td><b>Verdict</b></td><td>Not ready: 15 must-fix (backups and CHECKDB missing on new databases, memory overcommit after an FCI failover, replication upgrade order), 16 warnings, 28 low.</td></tr>
-  <tr><td><b>Plan</b></td><td>Rolling CU: about 1 h 40 min, about 3 min of client outage. 2017 to 2022 upgrade: about 3 h, with the point of no return marked at the AG failover.</td></tr>
+  <tr><td><b>Plan</b></td><td>Rolling CU: about 2 h 20 min, about 3 min of client outage. 2017 to 2022 upgrade: about 3 h 40 min, with the point of no return marked at the AG failover.</td></tr>
   <tr><td><b>Recovery drills done in the same lab</b></td><td>msdb and master restored from backup; the AG reconnected healthy after the master restore.</td></tr>
   </tbody></table></div>
   <p class="cap">Lab results. Times in the plan are planning estimates to be replaced with timings measured in your environment.</p>
