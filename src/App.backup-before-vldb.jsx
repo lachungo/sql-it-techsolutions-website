@@ -19,12 +19,6 @@ export default function SQLITTechSolutionsWebsite() {
       focus: ["Mission-Critical SQL", "Compliance", "Data Integrity"],
     },
     {
-      company: "LucidHealth",
-      role: "Senior Database Consultant (Contract)",
-      text: "Provided dependable database support for healthcare systems where uptime and reporting accuracy were essential.",
-      focus: ["Healthcare Data Systems", "Reliability", "Performance Tuning"],
-    },
-    {
       company: "Park National Bank",
       role: "Lead SQL Server DBA (Contract)",
       text: "Led SQL Server operational support with performance optimization, backup strategy improvements, and HA/DR readiness work that reduced risk and improved resilience.",
